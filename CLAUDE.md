@@ -1,34 +1,57 @@
 # Nibiru Pulse — reguli pentru fiecare sesiune Claude Code
 
-Echipă de 3, hackathon HACKSTAGE, 12 dec 10:00 – 13 dec 10:00. Predare: 13 dec, 10:00 fix.
-Citește tot fișierul înainte de orice modificare.
+Echipă de 3, hackathon HACKSTAGE, 12 dec 10:00 – 13 dec 10:00. Selecția pentru demo live: azi la 20:00, pe ce e pe `main`. Predare: 13 dec, 10:00 fix.
+Citește tot fișierul și `docs/BRIEF.md` înainte de orice modificare. Brief-ul are ideea, arhitectura și prioritățile pe ore.
+
+## Rolurile
+
+| Rol | Ce face | Om | GitHub |
+|---|---|---|---|
+| **FE** | frontend: toate ecranele (`/app`, `/display/[zona]`, `/scanner`, `/command-center`), UI și UX | | |
+| **AI** | `ai/`: simulator, prognoză, rularea comparativă, motorul de oferte, semnarea Ed25519, FastAPI + WebSocket, apoi bandit, jurnalul LLM și agentul | | |
+| **OPS** | tot ce rămâne: scheletul și deploy-ul, backend-ul mereu pornit, `web/lib` (client API/WS, mock-uri, verificare Ed25519 în browser, Vault în IndexedDB, PWA), contractele, testul pe telefon, README, DISCLOSURE, prezentarea, video-ul și predarea | | |
+
+Rolul fiecărui laptop se setează o dată: `git config pulse.role FE` (sau `AI`, `OPS`).
+
+## Jurnalul echipei (obligatoriu)
+
+Toată echipa vede într-un singur loc ce vrea fiecare să facă: issue-ul [#1](https://github.com/raresprody/Hackstage_Path_to_Glory/issues/1), scris prin `scripts/pulse-log.sh`. Merge din orice branch, fără commit-uri și fără conflicte.
+
+- La începutul sesiunii, hook-ul din `.claude/settings.json` îți arată cine lucrează la ce și ultimele intrări. Ține cont de ele: nu începe ceva ce altcineva a anunțat deja.
+- **Înainte să începi** un task sau o bucată de muncă: `scripts/pulse-log.sh intent T05 "ce urmează să fac, într-o frază"`.
+- **Când termini:** `scripts/pulse-log.sh done T05 "ce merge acum și unde (branch, PR)"`.
+- **Dacă te blochezi:** `scripts/pulse-log.sh blocked T05 "de ce și de cine aștepți"`.
+- **Când schimbi ceva ce îi afectează pe ceilalți** (port, URL, un câmp din contract, o dependență nouă, ceva în zona altcuiva): `scripts/pulse-log.sh info - "ce s-a schimbat"`.
+- **Ca să vezi starea:** `scripts/pulse-log.sh active` arată cine e pe ce acum, iar `scripts/pulse-log.sh show 30` afișează ultimele 30 de intrări.
+
+Mesajele sunt scurte, la obiect și scrise pentru colegi, nu pentru tine. Fără chei, parole sau date personale în jurnal.
 
 ## Produsul, pe scurt
 
 Nibiru Pulse echilibrează mulțimea la festival. Un simulator generează traficul pe zone, un model prezice ce zonă se golește în 15–30 min, un bandit alege oferta (flash-deal de 15 min, stoc limitat), oferta ajunge pe telefonul participantului, iar barmanul validează voucherul QR offline. Quest-urile TikTok aduc oamenii în aplicație și le dau credite.
 
-Trei ecrane: `/app` (participant, mobil), `/command-center` (organizatori), `/scanner` (staff).
+Patru ecrane: `/app` (participant, mobil), `/display/[zona]` (QR-ul mare de lângă bar), `/scanner` (staff), `/command-center` (organizatori).
 
 ## Protocolul de rezervare a muncii (obligatoriu)
 
-1. Înainte de orice task: `git pull --rebase origin main`, apoi citește `TASKS.md`.
-2. Alege un singur task cu status `TODO` care nu are owner. Nu lua niciodată un task care are deja owner.
-3. Rezervă-l: pune numele omului tău la `Owner`, status `DOING`, ora la `Start`. Commit doar pe `TASKS.md` cu mesajul `claim: T07` și fă push imediat pe `main`.
+1. Înainte de orice task: `git pull --rebase origin main`, apoi citește `TASKS.md` și rulează `scripts/pulse-log.sh active`.
+2. Alege un singur task cu status `TODO`, fără owner, de preferat cu rolul tău în coloana `Rol`. Nu lua niciodată un task care are deja owner.
+3. Rezervă-l: pune numele omului tău la `Owner`, status `DOING`, ora la `Start`. Commit doar pe `TASKS.md` cu mesajul `claim: T07` și fă push imediat pe `main`. Apoi `scripts/pulse-log.sh intent T07 "..."`.
 4. Dacă push-ul e respins, cineva a modificat între timp. Fă `git pull --rebase`, verifică din nou că task-ul e liber și abia apoi încearcă iar. Dacă l-a luat altcineva, alege altul.
 5. Lucrează pe branch-ul `t07-nume-scurt`. Atinge doar fișierele din zona task-ului (vezi „Zone de proprietate”).
-6. La final: PR mic sau merge direct pe `main` dacă build-ul trece, status `DONE` în `TASKS.md`, commit `done: T07`, push.
-7. Dacă te blochezi mai mult de 30 de minute, pune status `BLOCKED` și scrie motivul în coloana `Note`.
+6. La final: PR mic sau merge direct pe `main` dacă build-ul trece, status `DONE` în `TASKS.md`, commit `done: T07`, push, apoi `scripts/pulse-log.sh done T07 "..."`.
+7. Dacă te blochezi mai mult de 30 de minute, pune status `BLOCKED`, scrie motivul în coloana `Note` și rulează `scripts/pulse-log.sh blocked T07 "..."`.
 
 Fă commit și push des, cel puțin o dată pe oră. Codul care stă doar pe un laptop nu există la predare.
 
 ## Zone de proprietate
 
-Ca să nu intrăm unii peste alții, fiecare director are un proprietar principal. Modifici în zona altcuiva doar dacă task-ul tău o cere explicit și anunți în grupul echipei.
+Ca să nu intrăm unii peste alții, fiecare director are un proprietar principal. Modifici în zona altcuiva doar dacă task-ul tău o cere explicit și anunți cu `scripts/pulse-log.sh info`.
 
-- `ai/` — simulator, prognoză, bandit, API-ul Python (FastAPI). Proprietar: A
-- `web/app/(participant)` și `web/lib/voucher` — aplicația participantului, PWA, vouchere QR. Proprietar: B
-- `web/app/command-center`, `web/app/scanner` — dashboard și scanner. Proprietar: C
-- `docs/` și `TASKS.md` — oricine, cu commit-uri mici
+- `ai/` — simulator, prognoză, oferte, semnare, bandit, API-ul Python (FastAPI + WebSocket). Proprietar: **AI**
+- `web/app/**`, `web/components/**` — paginile și componentele tuturor ecranelor. Proprietar: **FE**
+- `web/lib/**`, `web/public/sw.js`, configurația Next/Vercel, deploy-ul — logica de date, vouchere, offline. Proprietar: **OPS**. FE consumă funcțiile de aici și cere ce îi trebuie prin jurnal.
+- `docs/`, `TASKS.md`, `README.md`, `scripts/`, `.claude/` — oricine, cu commit-uri mici. OPS e responsabil de README, DISCLOSURE și prezentare.
 
 ## Contracte între module
 
@@ -38,12 +61,13 @@ Ca să nu intrăm unii peste alții, fiecare director are un proprietar principa
 
 - Frontend: Next.js + Tailwind + shadcn/ui, deploy pe Vercel.
 - AI și simulare: Python, FastAPI, pandas, scikit-learn sau LightGBM, numpy pentru bandit (Thompson sampling).
-- Sincronizare live între cele 3 ecrane: Supabase Realtime sau WebSocket din FastAPI. Se decide în prima oră și se notează aici.
+- Sincronizare live între ecrane: WebSocket din FastAPI (decis în brief).
+- Backend-ul rulează pe Railway sau printr-un Cloudflare Tunnel permanent. Trebuie să meargă și când nu e nimeni lângă laptop.
 - Vouchere: semnătură Ed25519. Cheia privată stă doar pe server, scanner-ul are doar cheia publică. Așa un scanner furat nu poate crea vouchere false.
 
 ## Reguli de UX pentru `/app`
 
-Interfață aerisită (`p-6`, `gap-5`, `rounded-3xl`), fără detalii tehnice vizibile. Hash-urile, log-urile și jurnalul de decizii ale AI-ului apar doar în `/command-center` și `/scanner`.
+Interfață aerisită (`p-6`, `gap-5`, `rounded-3xl`), fără detalii tehnice vizibile. Nu apar cuvinte ca „AI”, „bandit”, „hash” sau „surge”: omul vede doar oferte, credite și vouchere. Hash-urile, log-urile și jurnalul de decizii ale AI-ului apar doar în `/command-center` și `/scanner`.
 
 ## Reguli din regulamentul HACKSTAGE de care ții cont
 

@@ -1,44 +1,63 @@
 # TASKS
 
-Status: TODO / DOING / BLOCKED / DONE. Rezervarea se face după protocolul din `CLAUDE.md`.
-A = AI și date, B = aplicația participantului și vouchere, C = dashboard, scanner și pitch. Owner-ul sugerat e doar orientativ; contează coloana Owner.
+Status: TODO / DOING / BLOCKED / DONE. Rezervarea se face după protocolul din `CLAUDE.md`, iar fiecare rezervare se anunță și în jurnal (`scripts/pulse-log.sh intent`).
+Roluri: **FE** = frontend (toate ecranele), **AI** = `ai/` (simulare, prognoză, oferte, API), **OPS** = integrare, deploy, `web/lib`, QA și prezentare. Coloana `Rol` e orientativă; contează coloana `Owner`.
 
-## Faza 1 — lanțul cap-coadă, urât dar funcțional (10:00–15:00)
+Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comparativ + prognoză până la 18:30 → **freeze la 18:30** → README și test pe telefon → **push pe `main` la 19:30** → selecție la 20:00.
 
-| ID | Task | Sugerat | Owner | Status | Start | Note |
+## Faza 1 — lanțul cap-coadă cu reguli simple (10:00–14:00)
+
+Ținta: simulatorul golește o zonă → se creează oferta → apare pe `/display` → telefonul o revendică → scanner-ul o validează.
+
+| ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
-| T01 | Schelet repo: Next.js în `web/`, FastAPI în `ai/`, deploy de test pe Vercel | B | | TODO | | |
-| T02 | `docs/CONTRACTS.md`: evenimente simulator, prognoză, ofertă, payload QR | A+B+C | | TODO | | împreună, max 45 min |
-| T03 | Simulator simplu: participanți virtuali, 4 zone, programul scenelor, cozi | A | | TODO | | |
-| T04 | Endpoint `/state` și `/offers` cu date din simulator | A | | TODO | | |
-| T05 | `/app`: tab Acasă cu oferta activă și statusul zonelor (mock, apoi live) | B | | TODO | | |
-| T06 | Vouchere: semnare Ed25519 pe server, QR în Vault, salvare locală | B | | TODO | | |
-| T07 | `/scanner`: citire QR cu camera, verificare offline cu cheia publică, coadă de sincronizare | C | | TODO | | |
-| T08 | `/command-center`: hartă pe zone și densitate live | C | | TODO | | |
-| T09 | Sincronizare live între cele 3 ecrane | C | | TODO | | |
+| T01 | Schelet: Next.js + Tailwind + shadcn în `web/`, FastAPI în `ai/`, deploy de test pe Vercel | OPS | | TODO | | primul, ceilalți încep pe T02 în paralel |
+| T02 | `docs/CONTRACTS.md`: evenimente simulator, `/state`, ofertă, payload QR semnat, voucher, validare, mesaje WebSocket | toți (scrie OPS) | | TODO | | împreună, max 45 min |
+| T03 | Simulator simplu: câteva mii de participanți, 4 zone, programul scenelor, cozi, venit pe zonă | AI | | TODO | | |
+| T04 | Motor de oferte pe reguli + semnare Ed25519 + endpoint-uri `/state`, `/offers`, `/validations` + WebSocket | AI | | TODO | | |
+| T05 | `web/lib`: client API și WS, mock-uri exact pe contract, verificare Ed25519 în browser, Vault în IndexedDB | OPS | | TODO | | FE pornește pe mock-urile de aici |
+| T06 | `/display/[zona]`: QR mare cu oferta activă, se schimbă live | FE | | TODO | | |
+| T07 | `/app`: tab Acasă (ofertă activă, statusul zonelor), scanare QR de pe display, Vault | FE | | TODO | | |
+| T08 | `/scanner`: cameră, validare offline, stoc, comutator „Offline mode”, coadă de sincronizare | FE | | TODO | | logica de validare vine din `web/lib` (T05) |
+| T09 | `/command-center` v1: harta pe zone cu densitatea live | FE | | TODO | | |
+| T10 | Backend mereu pornit: Railway sau Cloudflare Tunnel permanent, URL fix, variabile în Vercel | OPS | | TODO | | trebuie să meargă fără nimeni lângă laptop |
 
-## Faza 2 — partea deșteaptă (15:00–02:00)
+## Faza 2 — dovada că merge (14:00–18:30)
 
-| ID | Task | Sugerat | Owner | Status | Start | Note |
+| ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
-| T10 | Model de prognoză a densității la 15–30 min, cu eroarea afișată | A | | TODO | | |
-| T11 | Bandit Thompson sampling pe tipuri de ofertă, cu limită de marjă | A | | TODO | | |
-| T12 | Rulare comparativă: seara fără Pulse vs cu Pulse (cozi, venit recuperat) | A | | TODO | | cifrele pentru pitch |
-| T13 | Command center: jurnal de decizii AI explicat pe înțeles (LLM) | C | | TODO | | |
-| T14 | Command center: grafic înainte/după și curba de învățare a bandit-ului | C | | TODO | | |
-| T15 | `/app`: onboarding în 3 pași, header cu credite și bară de progres | B | | TODO | | |
-| T16 | `/app`: tab Quest-uri cu trimitere link TikTok și verificare pe metadate | B | | TODO | | |
-| T17 | PWA offline: service worker, Vault disponibil în Airplane Mode | B | | TODO | | |
-| T18 | Antifraudă simplă la quest-uri (link duplicat, conturi multiple) | A | | TODO | | bonus |
-| T19 | Agent pentru organizatori în command center, cu reguli de siguranță | A sau C | | TODO | | bonus, doar dacă e timp |
+| T11 | Rulare comparativă: aceeași seară fără Pulse și cu Pulse (coadă la barul principal, venit în zonele goale, vizitatori la sponsor) | AI | | TODO | | cifrele pentru pitch |
+| T12 | Prognoză a densității la 15–30 min (LightGBM sau regresie pe ferestre), cu eroarea afișată | AI | | TODO | | |
+| T13 | Command center: graficul înainte/după primul pe pagină, plus prognoza pe zone | FE | | TODO | | depinde de T11, T12 |
+| T14 | Test cap-coadă pe telefon cu date mobile, plus lista de bug-uri pentru FE și AI | OPS | | TODO | | se repetă după fiecare merge mare |
 
-## Faza 3 — finisare și predare (02:00–10:00)
+## Faza 3 — freeze și vitrina pentru 20:00 (18:30–19:30)
 
-| ID | Task | Sugerat | Owner | Status | Start | Note |
+| ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
-| T20 | Prezentare de 4 minute (slide-uri) | C | | TODO | | |
-| T21 | Scenariul demo-ului, repetat de cel puțin 3 ori cu cronometru | toți | | TODO | | |
-| T22 | Video de demo de rezervă, înregistrat până la 08:00 | C | | TODO | | |
-| T23 | README final: problemă, arhitectură, cum rulezi, link-uri | B | | TODO | | |
-| T24 | `docs/DISCLOSURE.md` complet și verificat | A | | TODO | | obligatoriu din regulament |
-| T25 | Acces de citire la repo pentru juriu, link-uri trimise înainte de 10:00 | Prody | | TODO | | predare la 09:30, nu la 09:59 |
+| T15 | README: fraza din brief pe primul rând, link-ul live, „testează în 60 de secunde”, GIF sau video scurt | OPS | | TODO | | |
+| T16 | `docs/DISCLOSURE.md` la zi cu tot ce s-a folosit până acum | OPS | | TODO | | |
+| T17 | Bug-uri din T14, doar fix-uri, nimic nou | toți | | TODO | | push pe `main` la 19:30 |
+
+## Faza 4 — după selecție (20:00–04:00, freeze la 04:00)
+
+| ID | Task | Rol | Owner | Status | Start | Note |
+|---|---|---|---|---|---|---|
+| T18 | Bandit Thompson sampling pe tipuri de ofertă, cu limită de marjă | AI | | TODO | | |
+| T19 | Jurnal de decizii explicat de LLM (Claude API), cu explicațiile pentru demo salvate ca rezervă offline | AI | | TODO | | etichetat ca generat de AI |
+| T20 | Command center: jurnalul de decizii și curba de învățare a bandit-ului | FE | | TODO | | depinde de T18, T19 |
+| T21 | `/app`: tab Quest-uri cu link TikTok și verificare pe metadate | FE | | TODO | | recompense non-alcoolice |
+| T22 | Antifraudă la quest-uri (link duplicat, conturi multiple) | AI | | TODO | | |
+| T23 | `/app`: onboarding în 3 pași, header cu credite și bară de progres | FE | | TODO | | |
+| T24 | Offline complet: service worker, Vault și scanner în Airplane Mode | OPS | | TODO | | |
+| T25 | Agent pentru organizatori, cu reguli de siguranță vizibile | AI | | TODO | | bonus, doar dacă e timp |
+
+## Faza 5 — prezentare și predare (până la 10:00)
+
+| ID | Task | Rol | Owner | Status | Start | Note |
+|---|---|---|---|---|---|---|
+| T26 | Slide-uri pentru demo-ul de 4 minute | OPS | | TODO | | se poate începe din seara asta |
+| T27 | Scenariul demo-ului, repetat de cel puțin 3 ori cu cronometru | toți (conduce OPS) | | TODO | | |
+| T28 | Video de demo de rezervă, înregistrat până la 08:00 | OPS | | TODO | | |
+| T29 | README final și `docs/DISCLOSURE.md` verificat | OPS | | TODO | | obligatoriu din regulament |
+| T30 | Acces de citire pentru juriu, link-uri trimise | OPS | | TODO | | predare la 09:30, nu la 09:59 |
