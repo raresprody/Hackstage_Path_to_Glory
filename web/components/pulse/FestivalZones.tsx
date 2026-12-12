@@ -10,6 +10,7 @@ import type { AppChallenge, AppZone } from "@/data/mockPulseData";
 import {
   AREAS,
   ZONE_BONUS_AT,
+  areaOf,
   milestoneId,
   type Area,
   type AreaId,
@@ -46,6 +47,8 @@ type Props = {
   onSubmit: (q: ZoneQuest) => void;
   onFlash: (c: AppChallenge) => void;
   onClaim: (q: ZoneQuest, step: number) => void;
+  /** deschide harta cu drumul până la locul quest-ului */
+  onRoute: (q: ZoneQuest) => void;
 };
 
 const short = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1).replace(".0", "")}k` : String(Math.round(n)));
@@ -185,7 +188,7 @@ function ZoneBonus({ done, total }: { done: number; total: number }) {
   );
 }
 
-function QuestList({ list, empty, progress, sent, vault, onSubmit, onClaim }: Props & { list: ZoneQuest[]; empty: string }) {
+function QuestList({ list, empty, progress, sent, vault, onSubmit, onClaim, onRoute }: Props & { list: ZoneQuest[]; empty: string }) {
   if (!list.length) return <p className="pa-empty">{empty}</p>;
   return (
     <div className="pa-fz__quests">
@@ -208,6 +211,13 @@ function QuestList({ list, empty, progress, sent, vault, onSubmit, onClaim }: Pr
             </div>
             <b className="pa-fz__title">{q.title}</b>
             <p className="pa-fz__prompt">{q.prompt}</p>
+            {q.mode === "home" ? (
+              <p className="pa-fz__where">🏠 Se face de acasă</p>
+            ) : (
+              <button type="button" className="pa-fz__where pa-fz__route" onClick={() => onRoute(q)}>
+                📍 Arată drumul · {areaOf(q.area)?.name ?? "festival"}
+              </button>
+            )}
             <Ladder q={q} p={p?.status === "approved" ? p : undefined} vault={vault} onClaim={onClaim} />
             {st === "approved" ? null : st === "pending" ? (
               <p className="pa-fz__state">Clip trimis, se verifică. Scara pornește după aprobare.</p>
