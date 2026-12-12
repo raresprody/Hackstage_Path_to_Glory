@@ -1,0 +1,1420 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Nibiru Pulse API",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/keys": {
+   "get": {
+    "summary": "Keys",
+    "description": "Cheia publică pentru scanner (D3). Cheia privată nu iese niciodată de pe server.",
+    "operationId": "keys_keys_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PublicKey"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/state": {
+   "get": {
+    "summary": "State",
+    "operationId": "state_state_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/State"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/offers": {
+   "get": {
+    "summary": "Offers",
+    "operationId": "offers_offers_get",
+    "parameters": [
+     {
+      "name": "include_expired",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Include Expired"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Offer"
+         },
+         "title": "Response Offers Offers Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create Offer",
+    "operationId": "create_offer_offers_post",
+    "parameters": [
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ManualOffer"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Offer"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/offers/{offer_id}": {
+   "get": {
+    "summary": "Offer",
+    "operationId": "offer_offers__offer_id__get",
+    "parameters": [
+     {
+      "name": "offer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Offer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Offer"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Stop Offer",
+    "operationId": "stop_offer_offers__offer_id__delete",
+    "parameters": [
+     {
+      "name": "offer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Offer Id"
+      }
+     },
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Offer"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/decisions": {
+   "get": {
+    "summary": "Decisions",
+    "operationId": "decisions_decisions_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DecisionEntry"
+         },
+         "title": "Response Decisions Decisions Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/offers/{offer_id}/claim": {
+   "post": {
+    "summary": "Claim",
+    "operationId": "claim_offers__offer_id__claim_post",
+    "parameters": [
+     {
+      "name": "offer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Offer Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClaimRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClaimResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/validations": {
+   "post": {
+    "summary": "Validations",
+    "description": "Scanările făcute de /scanner, trimise la sincronizare (pot fi făcute offline).",
+    "operationId": "validations_validations_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ValidationBatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ValidationResult"
+         },
+         "type": "array",
+         "title": "Response Validations Validations Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sim/autopilot": {
+   "post": {
+    "summary": "Autopilot",
+    "operationId": "autopilot_sim_autopilot_post",
+    "parameters": [
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Autopilot"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/State"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sim/reset": {
+   "post": {
+    "summary": "Reset",
+    "operationId": "reset_sim_reset_post",
+    "parameters": [
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/State"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sim/jump": {
+   "post": {
+    "summary": "Jump",
+    "operationId": "jump_sim_jump_post",
+    "parameters": [
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Jump"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/State"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sim/speed": {
+   "post": {
+    "summary": "Speed",
+    "operationId": "speed_sim_speed_post",
+    "parameters": [
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Speed"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/State"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sim/override": {
+   "post": {
+    "summary": "Override",
+    "operationId": "override_sim_override_post",
+    "parameters": [
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Override"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/State"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Autopilot": {
+    "properties": {
+     "on": {
+      "type": "boolean",
+      "title": "On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "on"
+    ],
+    "title": "Autopilot"
+   },
+   "ClaimRequest": {
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]{8}$",
+      "title": "Device Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "device_id"
+    ],
+    "title": "ClaimRequest"
+   },
+   "ClaimResponse": {
+    "properties": {
+     "voucher": {
+      "type": "string",
+      "title": "Voucher",
+      "description": "V1.<device_id>.<payload> (D4)"
+     },
+     "offer": {
+      "$ref": "#/components/schemas/Offer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "voucher",
+     "offer"
+    ],
+    "title": "ClaimResponse"
+   },
+   "DecisionEntry": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "ts": {
+      "type": "integer",
+      "title": "Ts"
+     },
+     "sim_time": {
+      "type": "string",
+      "title": "Sim Time"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "engine",
+       "operator",
+       "system"
+      ],
+      "title": "Source"
+     },
+     "from": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "mainstage",
+         "south_bar",
+         "sponsor_arena",
+         "underground"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "From"
+     },
+     "to": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "mainstage",
+         "south_bar",
+         "sponsor_arena",
+         "underground"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "To"
+     },
+     "offer_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Offer Id"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text",
+      "description": "explicație din șablon; T19 o va rescrie cu LLM, etichetată"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "ts",
+     "sim_time",
+     "source",
+     "text"
+    ],
+    "title": "DecisionEntry"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Health": {
+    "properties": {
+     "ok": {
+      "type": "boolean",
+      "title": "Ok"
+     },
+     "sim_time": {
+      "type": "string",
+      "title": "Sim Time"
+     },
+     "clients": {
+      "type": "integer",
+      "title": "Clients"
+     },
+     "ephemeral_key": {
+      "type": "boolean",
+      "title": "Ephemeral Key"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ok",
+     "sim_time",
+     "clients",
+     "ephemeral_key"
+    ],
+    "title": "Health"
+   },
+   "Jump": {
+    "properties": {
+     "to": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "headliner",
+         "underground_peak",
+         "start"
+        ]
+       },
+       {
+        "type": "integer"
+       }
+      ],
+      "title": "To",
+      "default": "headliner"
+     }
+    },
+    "type": "object",
+    "title": "Jump"
+   },
+   "Kpi": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "enum": [
+       "saved_sales",
+       "queue_mainstage",
+       "sponsor_visits",
+       "abandoned",
+       "claims"
+      ],
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "value": {
+      "type": "number",
+      "title": "Value"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "value",
+     "unit"
+    ],
+    "title": "Kpi"
+   },
+   "ManualOffer": {
+    "properties": {
+     "redeem_at": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Redeem At"
+     },
+     "reward_type": {
+      "type": "string",
+      "enum": [
+       "fasttrack",
+       "softdrink",
+       "credits",
+       "merch",
+       "discount"
+      ],
+      "title": "Reward Type"
+     },
+     "limit": {
+      "type": "integer",
+      "maximum": 500.0,
+      "minimum": 1.0,
+      "title": "Limit",
+      "default": 50
+     }
+    },
+    "type": "object",
+    "required": [
+     "redeem_at",
+     "reward_type"
+    ],
+    "title": "ManualOffer"
+   },
+   "Offer": {
+    "properties": {
+     "offer_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]{8}$",
+      "title": "Offer Id"
+     },
+     "shown_at": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Shown At",
+      "description": "zona cu coadă, unde e ecranul"
+     },
+     "redeem_at": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Redeem At",
+      "description": "zona liberă, singura unde se folosește"
+     },
+     "reward_type": {
+      "type": "string",
+      "enum": [
+       "fasttrack",
+       "softdrink",
+       "credits",
+       "merch",
+       "discount"
+      ],
+      "title": "Reward Type"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "șablon fix (D12), niciodată text de LLM"
+     },
+     "walk_minutes": {
+      "type": "integer",
+      "title": "Walk Minutes"
+     },
+     "stock": {
+      "type": "integer",
+      "title": "Stock",
+      "description": "rămase; ≤ capacitatea liberă din redeem_at"
+     },
+     "stock_total": {
+      "type": "integer",
+      "title": "Stock Total"
+     },
+     "claimed": {
+      "type": "integer",
+      "title": "Claimed"
+     },
+     "claim_until": {
+      "type": "integer",
+      "title": "Claim Until",
+      "description": "se rotește la 30 s (D4)"
+     },
+     "expires_at": {
+      "type": "integer",
+      "title": "Expires At"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code",
+      "description": "codul uman de pe cotor, ex. PLS-8F2K-41"
+     },
+     "payload": {
+      "type": "string",
+      "title": "Payload",
+      "description": "string-ul semnat din QR (D2), rotația curentă"
+     },
+     "auto": {
+      "type": "boolean",
+      "title": "Auto",
+      "description": "creată de motor, nu de operator"
+     }
+    },
+    "type": "object",
+    "required": [
+     "offer_id",
+     "shown_at",
+     "redeem_at",
+     "reward_type",
+     "title",
+     "walk_minutes",
+     "stock",
+     "stock_total",
+     "claimed",
+     "claim_until",
+     "expires_at",
+     "code",
+     "payload",
+     "auto"
+    ],
+    "title": "Offer"
+   },
+   "Override": {
+    "properties": {
+     "zone": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Zone"
+     },
+     "occupancy": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Occupancy"
+     }
+    },
+    "type": "object",
+    "required": [
+     "zone",
+     "occupancy"
+    ],
+    "title": "Override"
+   },
+   "PublicKey": {
+    "properties": {
+     "alg": {
+      "type": "string",
+      "title": "Alg",
+      "default": "Ed25519"
+     },
+     "public_key": {
+      "type": "string",
+      "title": "Public Key",
+      "description": "32 bytes, base64url fără padding"
+     },
+     "ephemeral": {
+      "type": "boolean",
+      "title": "Ephemeral"
+     }
+    },
+    "type": "object",
+    "required": [
+     "public_key",
+     "ephemeral"
+    ],
+    "title": "PublicKey"
+   },
+   "Speed": {
+    "properties": {
+     "speed": {
+      "type": "number",
+      "maximum": 120.0,
+      "minimum": 0.0,
+      "title": "Speed"
+     }
+    },
+    "type": "object",
+    "required": [
+     "speed"
+    ],
+    "title": "Speed"
+   },
+   "State": {
+    "properties": {
+     "now": {
+      "type": "integer",
+      "title": "Now"
+     },
+     "sim_time": {
+      "type": "string",
+      "title": "Sim Time"
+     },
+     "sim_minute": {
+      "type": "integer",
+      "title": "Sim Minute",
+      "description": "minute de la 18:00"
+     },
+     "speed": {
+      "type": "number",
+      "title": "Speed"
+     },
+     "running": {
+      "type": "boolean",
+      "title": "Running"
+     },
+     "zones": {
+      "items": {
+       "$ref": "#/components/schemas/Zone"
+      },
+      "type": "array",
+      "title": "Zones"
+     },
+     "offers": {
+      "items": {
+       "$ref": "#/components/schemas/Offer"
+      },
+      "type": "array",
+      "title": "Offers"
+     },
+     "kpis": {
+      "items": {
+       "$ref": "#/components/schemas/Kpi"
+      },
+      "type": "array",
+      "title": "Kpis"
+     },
+     "walk_minutes": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Walk Minutes",
+      "description": "cheie \"mainstage>south_bar\""
+     }
+    },
+    "type": "object",
+    "required": [
+     "now",
+     "sim_time",
+     "sim_minute",
+     "speed",
+     "running",
+     "zones",
+     "offers",
+     "kpis",
+     "walk_minutes"
+    ],
+    "title": "State"
+   },
+   "Validation": {
+    "properties": {
+     "voucher": {
+      "type": "string",
+      "title": "Voucher",
+      "description": "V1.<device_id>.<payload> (D4)"
+     },
+     "scanner_id": {
+      "type": "string",
+      "title": "Scanner Id"
+     },
+     "zone": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Zone"
+     },
+     "scanned_at": {
+      "type": "integer",
+      "title": "Scanned At"
+     },
+     "local_outcome": {
+      "type": "string",
+      "enum": [
+       "valid",
+       "wrong_zone",
+       "used",
+       "expired",
+       "bad_signature",
+       "duplicate"
+      ],
+      "title": "Local Outcome",
+      "description": "ce a decis scanner-ul offline"
+     }
+    },
+    "type": "object",
+    "required": [
+     "voucher",
+     "scanner_id",
+     "zone",
+     "scanned_at",
+     "local_outcome"
+    ],
+    "title": "Validation",
+    "description": "O scanare făcută de /scanner, trimisă la sincronizare (poate fi offline la momentul scanării)."
+   },
+   "ValidationBatch": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Validation"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "ValidationBatch"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "ValidationResult": {
+    "properties": {
+     "offer_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Offer Id"
+     },
+     "device_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device Id"
+     },
+     "scanner_id": {
+      "type": "string",
+      "title": "Scanner Id"
+     },
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "valid",
+       "wrong_zone",
+       "used",
+       "expired",
+       "bad_signature",
+       "duplicate"
+      ],
+      "title": "Outcome",
+      "description": "decizia serverului; `duplicate` = folosit și pe alt scanner"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "offer_id",
+     "device_id",
+     "scanner_id",
+     "outcome",
+     "detail"
+    ],
+    "title": "ValidationResult"
+   },
+   "Zone": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "stage",
+       "bar",
+       "activation"
+      ],
+      "title": "Kind"
+     },
+     "capacity": {
+      "type": "integer",
+      "title": "Capacity",
+      "description": "oameni care încap în zonă"
+     },
+     "occupancy": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "Occupancy",
+      "description": "oameni / capacitate; peste 1 = depășire"
+     },
+     "people": {
+      "type": "integer",
+      "title": "People"
+     },
+     "queue_minutes": {
+      "type": "integer",
+      "title": "Queue Minutes",
+      "description": "așteptarea estimată la barul zonei"
+     },
+     "queue_length": {
+      "type": "integer",
+      "title": "Queue Length"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "crowd",
+       "normal",
+       "free"
+      ],
+      "title": "Level"
+     },
+     "served_per_min": {
+      "type": "number",
+      "title": "Served Per Min"
+     },
+     "revenue_ron": {
+      "type": "integer",
+      "title": "Revenue Ron",
+      "description": "venit cumulat în seara asta"
+     },
+     "abandoned": {
+      "type": "integer",
+      "title": "Abandoned",
+      "description": "oameni care au renunțat la coadă, cumulat"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "capacity",
+     "occupancy",
+     "people",
+     "queue_minutes",
+     "queue_length",
+     "level",
+     "served_per_min",
+     "revenue_ron",
+     "abandoned"
+    ],
+    "title": "Zone"
+   }
+  }
+ }
+}
