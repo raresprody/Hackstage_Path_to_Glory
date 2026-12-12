@@ -2,9 +2,9 @@
 // Toate rutele API scriu aici, iar /api/stream trimite starea prin SSE la fiecare schimbare.
 import crypto from "node:crypto";
 import {
-  BOT_LIKE_RATIO, BOT_MIN_VIEWS, FLASH_DURATION_MS, HASHTAG, PAID_CPM_RON, QR_TTL_MS, TIERS, ZONES,
+  BOT_LIKE_RATIO, BOT_MIN_VIEWS, FLASH_DURATION_MS, HASHTAG, PAID_CPM_RON, QR_TTL_MS, TICKET_GATE, TIERS, ZONES,
 } from "./config";
-import { APP_USER_ID, buildSeed, type SeedData } from "./seed";
+import { APP_USER_ID, HOME_USER_ID, buildSeed, type SeedData } from "./seed";
 import { fetchMeta, parseTikTokUrl, stillPublic } from "./tiktok";
 import type {
   Metrics, PublicState, Quest, Submission, TickerEvent, TickerKind, Voucher, VoucherKind, ZoneId,
@@ -145,15 +145,65 @@ function evaluateAll(silent = false) {
         const sub = s.submissions
           .filter((x) => x.userId === u.id && eligible(x) && x.views >= t.views && x.likes >= t.likes)
           .sort((a, b) => b.views - a.views)[0];
+        const home = u.mode === "home";
+        const title = home ? t.rewardHome : t.reward;
         s.vouchers.push({
-          id: uid("v"), userId: u.id, submissionId: sub.id, kind, title: t.reward,
-          where: t.level === 1 ? "Orice bar sau Food Court" : t.level === 2 ? "Standul de merch" : "Info Point VIP",
-          valueRon: t.valueRon, status: "ready", createdAt: Date.now(),
+          id: uid("v"), userId: u.id, submissionId: sub.id, kind, title, ticket: home,
+          where: home ? TICKET_GATE : t.level === 1 ? "Orice bar sau Food Court" : t.level === 2 ? "Standul de merch" : "Info Point VIP",
+          valueRon: home ? t.valueRonHome : t.valueRon, status: "ready", createdAt: Date.now(),
         });
         if (!silent) {
-          const icon = t.level === 3 ? "👑" : t.level === 2 ? "🔥" : "🎟️";
-          tick("tier", `${icon} @${u.handle} a trecut de ${short(sub.views)} vizualizări și a deblocat ${t.reward}!`);
+          const icon = home ? "🎟️" : t.level === 3 ? "👑" : t.level === 2 ? "🔥" : "🍔";
+          tick(home ? "ticket" : "tier", `${icon} @${u.handle} a trecut de ${short(sub.views)} vizualizări și a deblocat ${title}${home ? " din sufragerie" : ""}!`);
         }
+      }
+    }
+  }
+  evaluateQuestRewards(silent);
+}
+
+const hasKey = (key: string) => store().vouchers.some((v) => v.key === key && v.status !== "revoked");
+
+/** Premii pe praguri ale quest-urilor (Living Room Rave) și colaborarea „Send Me to Nibiru”. */
+function evaluateQuestRewards(silent: boolean) {
+  const s = store();
+  for (const sub of s.submissions) {
+    if (!eligible(sub)) continue;
+    const q = s.quests.find((x) => x.id === sub.questId);
+    if (!q) continue;
+    const owner = userOf(sub.userId);
+    q.milestones?.forEach((m, i) => {
+      const key = `m:${sub.id}:${i}`;
+      if (sub.views < m.views || hasKey(key)) return;
+      s.vouchers.push({
+        id: uid("v"), userId: owner.id, submissionId: sub.id, kind: "milestone", key, title: m.reward,
+        where: m.ticket ? TICKET_GATE : ZONES.south_bar.name, valueRon: m.valueRon, ticket: m.ticket,
+        status: "ready", createdAt: Date.now(),
+      });
+      if (!silent) {
+        const free = m.reward.toLowerCase().includes("gratuit");
+        tick(
+          "ticket",
+          free
+            ? `🎟️ @${owner.handle} tocmai a câștigat un BILET GRATUIT din sufragerie!`
+            : `🪩 @${owner.handle} a trecut de ${short(m.views)} vizualizări de acasă: ${m.reward}!`,
+        );
+      }
+    });
+    if (q.crossViews && sub.views >= q.crossViews) {
+      const partner = sub.partnerHandle ? s.users.find((u) => u.handle === sub.partnerHandle) : undefined;
+      for (const u of [owner, partner]) {
+        if (!u || u.banned) continue;
+        const key = `x:${sub.id}:${u.id}`;
+        if (hasKey(key)) continue;
+        const home = u.mode === "home";
+        s.vouchers.push({
+          id: uid("v"), userId: u.id, submissionId: sub.id, kind: "cross", key, ticket: home,
+          title: home ? "Bilet gratuit" : "Upgrade VIP sau voucher 50 RON la bar",
+          where: home ? TICKET_GATE : "Info Point VIP sau orice bar", valueRon: home ? 300 : 50,
+          status: "ready", createdAt: Date.now(),
+        });
+        if (!silent && home) tick("ticket", `💌 @${u.handle} a câștigat un BILET GRATUIT cu „Send Me to Nibiru”!`);
       }
     }
   }
@@ -189,6 +239,9 @@ function metrics(): Metrics {
     cpmRon,
     paidCpmRon: PAID_CPM_RON,
     savingsRon: Math.max(0, (organicViews / 1000) * PAID_CPM_RON - rewardCostRon),
+    homeCreators: s.users.filter((u) => u.mode === "home" && !u.banned).length,
+    ticketsWon: issued.filter((v) => v.ticket).length,
+    ticketsConverted: s.vouchers.filter((v) => v.ticket && v.status === "redeemed").length,
   };
 }
 
@@ -200,6 +253,7 @@ export function getState(): PublicState {
     version: s.version,
     hashtag: HASHTAG,
     appUserId: APP_USER_ID,
+    homeUserId: HOME_USER_ID,
     tiers: TIERS,
     users: s.users,
     quests: s.quests,
@@ -220,8 +274,8 @@ function startOrganicGrowth() {
     let changed = false;
     for (const sub of st.submissions) {
       // contul folosit în demo crește doar din simulator, ca pitch-ul să fie previzibil
-      if (sub.userId === APP_USER_ID || !eligible(sub)) continue;
-      const add = Math.round(20 + Math.random() * (sub.views > 100_000 ? 400 : 160));
+      if (sub.userId === APP_USER_ID || sub.userId === HOME_USER_ID || !eligible(sub)) continue;
+      const add = Math.round(10 + Math.random() * (sub.views > 100_000 ? 110 : 50));
       sub.views += add;
       sub.likes += Math.round(add * (0.05 + Math.random() * 0.04));
       changed = true;
@@ -237,13 +291,18 @@ function startOrganicGrowth() {
 
 // ---------- participant ----------
 
-export async function submitVideo(input: { userId: string; questId: string; url: string }) {
+export async function submitVideo(input: { userId: string; questId: string; url: string; partner?: string }) {
   const s = store();
   const u = userOf(input.userId);
   if (u.banned) throw new ApiError(403, "Contul tău e suspendat din quest-uri.");
   const q = s.quests.find((x) => x.id === input.questId);
   if (!q || !q.active) throw new ApiError(400, "Quest-ul nu mai e activ.");
   if (q.slots && q.slotsUsed >= q.slots) throw new ApiError(400, "Toate locurile din acest Flash Quest s-au ocupat.");
+  if (q.audience === "festival" && u.mode === "home") throw new ApiError(400, "Quest-ul ăsta se face doar la festival.");
+  if (q.audience === "home" && u.mode === "festival") throw new ApiError(400, "Quest-ul ăsta e pentru cei de acasă.");
+  const partner = (input.partner ?? "").trim().replace(/^@/, "").toLowerCase();
+  if (q.crossViews && !partner) throw new ApiError(400, "Etichetează prietenul cu care ai filmat.");
+  if (partner && partner === u.handle) throw new ApiError(400, "Etichetează pe altcineva, nu pe tine.");
   const parsed = parseTikTokUrl(input.url);
   if (!parsed) throw new ApiError(400, "Link invalid. Formatul e tiktok.com/@cont/video/123…");
   if (s.submissions.some((x) => x.videoId === parsed.videoId)) throw new ApiError(409, "Clipul a fost deja trimis.");
@@ -259,17 +318,20 @@ export async function submitVideo(input: { userId: string; questId: string; url:
 
   const sub: Submission = {
     id: uid("s"), userId: u.id, questId: q.id, url: input.url.trim(), videoId: parsed.videoId,
-    caption: meta.caption, views: 0, likes: 0, viewsHourAgo: 0, status: "pending", isPublic: true,
+    caption: meta.caption, partnerHandle: partner || undefined, views: 0, likes: 0, viewsHourAgo: 0, status: "pending", isPublic: true,
     botFlag: false, source: meta.source, createdAt: Date.now(),
   };
   s.submissions.push(sub);
   q.slotsUsed += 1;
   // recompensa mică vine imediat, aprobarea contează doar pentru billboard
-  const v: Voucher = {
-    id: uid("v"), userId: u.id, submissionId: sub.id, kind: "quest", title: q.reward,
-    where: ZONES[q.kind === "flash" ? q.zone : "south_bar"].name, valueRon: q.rewardRon, status: "ready", createdAt: Date.now(),
-  };
-  s.vouchers.push(v);
+  let v: Voucher | null = null;
+  if (q.instant) {
+    v = {
+      id: uid("v"), userId: u.id, submissionId: sub.id, kind: "quest", title: q.reward, ticket: false,
+      where: ZONES[q.zone === "home" ? "south_bar" : q.zone].name, valueRon: q.rewardRon, status: "ready", createdAt: Date.now(),
+    };
+    s.vouchers.push(v);
+  }
   tick("submit", `🎬 @${u.handle} a trimis un clip pentru „${q.title}”`, false);
   emit();
   return { submission: sub, voucher: v, checks, note: meta.note };
@@ -383,10 +445,10 @@ export function moderate(submissionId: string, approve: boolean) {
 export function launchFlash(input: { title: string; zone: ZoneId; reward: string; slots: number; prompt?: string }) {
   const s = store();
   if (!input.title?.trim()) throw new ApiError(400, "Titlul lipsește");
-  if (!ZONES[input.zone]) throw new ApiError(400, "Zonă necunoscută");
+  if (!ZONES[input.zone] || input.zone === "home") throw new ApiError(400, "Zonă necunoscută");
   const now = Date.now();
   const q: Quest = {
-    id: uid("q"), kind: "flash", title: input.title.trim(),
+    id: uid("q"), kind: "flash", audience: "festival", emoji: "⚡", instant: true, title: input.title.trim(),
     prompt: input.prompt?.trim() || `Filmează la ${ZONES[input.zone].name} în următoarele 30 de minute.`,
     zone: input.zone, reward: input.reward.trim() || "2x puncte + băutură gratuită", rewardRon: 12, multiplier: 2,
     slots: Math.max(1, Math.min(500, Number(input.slots) || 50)), slotsUsed: 0,
@@ -425,6 +487,19 @@ export function simViralSpike(submissionId: string) {
   sub.likes = Math.max(sub.likes, 3_200);
   const u = userOf(sub.userId);
   tick("viral", `🔥 @${u.handle} tocmai a ajuns la ${short(sub.views)} vizualizări!`);
+  evaluateAll();
+  emit();
+  return sub;
+}
+
+export function simHomeTicketWin(submissionId: string) {
+  const sub = subOf(submissionId);
+  const u = userOf(sub.userId);
+  if (u.mode !== "home") throw new ApiError(400, "Alege un clip al cuiva care e acasă.");
+  if (sub.status === "pending") sub.status = "approved";
+  sub.views = Math.max(sub.views, 16_000);
+  sub.likes = Math.max(sub.likes, 1_100);
+  tick("viral", `🛋️ @${u.handle} a ajuns la ${short(sub.views)} vizualizări din sufragerie!`);
   evaluateAll();
   emit();
   return sub;

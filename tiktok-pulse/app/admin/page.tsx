@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Activity, AlertTriangle, LayoutGrid, Ban, Bot, Check, ChevronDown, ExternalLink, Eye, FlaskConical, Megaphone, RotateCcw,
+  Activity, AlertTriangle, Home, LayoutGrid, Ban, Bot, Check, ChevronDown, ExternalLink, Eye, FlaskConical, Megaphone, RotateCcw,
   ScanLine, ShieldAlert, Ticket, Trash2, TrendingUp, Video, X, Zap,
 } from "lucide-react";
 import { ZONES } from "@/lib/config";
@@ -145,6 +145,9 @@ function Simulator({ state, run }: { state: PublicState; run: Run }) {
   const [spikeId, setSpikeId] = useState("");
   const [botId, setBotId] = useState("");
   const [delUser, setDelUser] = useState("");
+  const [homeId, setHomeId] = useState("");
+  const homeSubs = subs.filter((s) => state.users.find((u) => u.id === s.userId)?.mode === "home");
+  const homeSel = homeId || homeSubs.find((s) => s.userId === state.homeUserId)?.id || homeSubs[0]?.id || "";
   const spikeSel = spikeId || appBest;
   const botSel = botId || subs.find((s) => s.userId === "u4" && !s.botFlag)?.id || subs[0]?.id || "";
   const delSel = delUser || state.appUserId;
@@ -165,7 +168,7 @@ function Simulator({ state, run }: { state: PublicState; run: Run }) {
         <ChevronDown className={`h-5 w-5 transition ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="relative grid gap-4 border-t border-white/[0.06] p-5 md:grid-cols-3">
+        <div className="relative grid gap-4 border-t border-white/[0.06] p-5 md:grid-cols-2 2xl:grid-cols-4">
           <SimCard
             n={1} color="text-sky" icon={<TrendingUp className="h-5 w-5" />} title="Simulate Viral Spike"
             desc="Duce clipul la 55.000 vizualizări / 3.200 like-uri. Billboard + ticker + Tier 2 Merch în /app."
@@ -178,12 +181,26 @@ function Simulator({ state, run }: { state: PublicState; run: Run }) {
             </button>
           </SimCard>
           <SimCard
-            n={2} color="text-danger" icon={<Trash2 className="h-5 w-5" />} title={`Simulate „Post & Delete”`}
+            n={2} color="text-lav" icon={<Home className="h-5 w-5" />} title="Simulate Home Ticket Win"
+            desc="Duce un clip filmat acasă la 16.000 vizualizări / 1.100 like-uri. Bilet gratuit cu QR în /app (modul Acasă) și anunț pe billboard."
+          >
+            <select className="input" value={homeSel} onChange={(e) => setHomeId(e.target.value)}>
+              {homeSubs.map((s) => <option key={s.id} value={s.id}>{label(s.id)}</option>)}
+            </select>
+            <button className="pill w-full bg-accent text-white shadow-glow-accent" onClick={() => run("sim-home-win", { submissionId: homeSel }, "Bilet câștigat de acasă!")}>
+              <Home className="h-4 w-4" /> Home Ticket Win
+            </button>
+          </SimCard>
+          <SimCard
+            n={3} color="text-danger" icon={<Trash2 className="h-5 w-5" />} title={`Simulate „Post & Delete”`}
             desc="Clipurile contului devin private pe TikTok. La „Activează la bar” verificarea pică: QR refuzat, cont suspendat."
           >
             <select className="input" value={delSel} onChange={(e) => setDelUser(e.target.value)}>
               {state.users.filter((u) => !u.banned).map((u) => (
-                <option key={u.id} value={u.id}>@{u.handle}{u.id === state.appUserId ? " (telefonul din demo)" : ""}</option>
+                <option key={u.id} value={u.id}>
+                  @{u.handle}
+                  {u.id === state.appUserId ? " (telefon demo · festival)" : u.id === state.homeUserId ? " (telefon demo · acasă)" : ""}
+                </option>
               ))}
             </select>
             <button className="pill w-full bg-danger text-black" onClick={() => run("sim-post-delete", { userId: delSel }, "Clipuri șterse. Acum încearcă activarea în /app.")}>
@@ -191,7 +208,7 @@ function Simulator({ state, run }: { state: PublicState; run: Run }) {
             </button>
           </SimCard>
           <SimCard
-            n={3} color="text-gold" icon={<Bot className="h-5 w-5" />} title="Simulate Bot Attack"
+            n={4} color="text-gold" icon={<Bot className="h-5 w-5" />} title="Simulate Bot Attack"
             desc="+40.000 vizualizări cu doar 35 de like-uri. Anti-fraudă blochează clipul de pe billboard și de la premii."
           >
             <select className="input" value={botSel} onChange={(e) => setBotId(e.target.value)}>
@@ -237,9 +254,15 @@ function Kpis({ state }: { state: PublicState }) {
       sub: `vs ~${m.paidCpmRon} RON reclame plătite · economie ~${fmt(m.savingsRon)} RON`,
       icon: TrendingUp, color: "text-gold",
     },
+    {
+      label: "Bilete Acasă → Festival",
+      value: `${fmt(m.ticketsConverted)} / ${fmt(m.ticketsWon)}`,
+      sub: `revendicate la poartă / câștigate · ${m.homeCreators} creatori de acasă`,
+      icon: Home, color: "text-lav",
+    },
   ];
   return (
-    <section id="roi" className="grid scroll-mt-24 gap-4 md:grid-cols-4">
+    <section id="roi" className="grid scroll-mt-24 gap-4 md:grid-cols-3 2xl:grid-cols-5">
       {cards.map((c) => (
         <div key={c.label} className="card relative flex flex-col gap-1 overflow-hidden p-5">
           <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">
@@ -274,9 +297,11 @@ function Moderation({ state, run }: { state: PublicState; run: Run }) {
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="font-semibold">
                 @{u.handle} <span className="text-xs font-normal text-white/35">· {fmt(u.followers)} urmăritori</span>
+                {u.mode === "home" && <span className="chip ml-2 bg-accent/15 text-lav">acasă</span>}
+                {s.partnerHandle && <span className="chip ml-2 bg-white/5 text-white/60">cu @{s.partnerHandle}</span>}
               </span>
               <span className="truncate text-xs text-white/50">
-                {q?.kind === "flash" ? "⚡ " : ""}{q?.title} · „{s.caption}”
+                {q?.emoji} {q?.title} · „{s.caption}”
               </span>
               <span className="text-[11px] text-white/25">
                 {s.source === "tiktok-oembed" ? "verificat prin TikTok oEmbed" : "metadate demo"} ·{" "}
@@ -397,7 +422,7 @@ function FlashLauncher({ state, now, run }: { state: PublicState; now: number; r
       <div className="grid gap-2 md:grid-cols-2">
         <input className="input md:col-span-2" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Titlu" />
         <select className="input" value={zone} onChange={(e) => setZone(e.target.value as ZoneId)}>
-          {Object.entries(ZONES).map(([id, z]) => <option key={id} value={id}>{z.name}</option>)}
+          {Object.entries(ZONES).filter(([id]) => id !== "home").map(([id, z]) => <option key={id} value={id}>{z.name}</option>)}
         </select>
         <input className="input" type="number" min={1} value={slots} onChange={(e) => setSlots(Number(e.target.value))} />
         <input className="input md:col-span-2" value={reward} onChange={(e) => setReward(e.target.value)} placeholder="Recompensă" />

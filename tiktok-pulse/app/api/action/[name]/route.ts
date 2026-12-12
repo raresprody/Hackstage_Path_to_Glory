@@ -1,6 +1,6 @@
 import {
   ApiError, activateVoucher, clearBotFlag, launchFlash, moderate, redeemToken, resetDemo,
-  simBotAttack, simPostDelete, simViralSpike, submitVideo, unban,
+  simBotAttack, simHomeTicketWin, simPostDelete, simViralSpike, submitVideo, unban,
 } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ type Body = Record<string, unknown>;
 const str = (b: Body, k: string) => String(b[k] ?? "");
 
 const actions: Record<string, (b: Body) => unknown> = {
-  submit: (b) => submitVideo({ userId: str(b, "userId"), questId: str(b, "questId"), url: str(b, "url") }),
+  submit: (b) => submitVideo({ userId: str(b, "userId"), questId: str(b, "questId"), url: str(b, "url"), partner: str(b, "partner") }),
   activate: (b) => activateVoucher(str(b, "voucherId")),
   redeem: (b) => redeemToken(str(b, "token")),
   moderate: (b) => moderate(str(b, "submissionId"), Boolean(b.approve)),
@@ -25,6 +25,7 @@ const actions: Record<string, (b: Body) => unknown> = {
   "clear-bot": (b) => clearBotFlag(str(b, "submissionId")),
   unban: (b) => unban(str(b, "userId")),
   "sim-spike": (b) => simViralSpike(str(b, "submissionId")),
+  "sim-home-win": (b) => simHomeTicketWin(str(b, "submissionId")),
   "sim-post-delete": (b) => simPostDelete(str(b, "userId")),
   "sim-bot": (b) => simBotAttack(str(b, "submissionId")),
   reset: () => resetDemo(),

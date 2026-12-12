@@ -80,11 +80,16 @@ export default function Billboard() {
                 <span className="text-[3vw]">{spotlight.user.avatar}</span>
                 <span
                   className="h-display truncate leading-none"
-                  style={{ fontSize: `${Math.min(3.4, 40 / (spotlight.user.handle.length + 1))}vw` }}
+                  style={{ fontSize: `${Math.min(3.2, 30 / (spotlight.user.handle.length + 1))}vw` }}
                 >
                   @{spotlight.user.handle}
                 </span>
               </div>
+              {spotlight.user.mode === "home" && (
+                <span className="rounded-[0.5vw] bg-accent/20 px-[0.8vw] py-[0.25vw] text-[1vw] font-black uppercase tracking-widest text-lav">
+                  🏠 Filmat de acasă
+                </span>
+              )}
               <div className="flex gap-[3vw]">
                 <div className="flex flex-col items-center">
                   <Counter value={spotlight.sub.views} className="font-mono text-[4.4vw] font-black leading-none text-sky glow-sky" />
@@ -137,7 +142,7 @@ export default function Billboard() {
         <div className="flex min-w-0 flex-1 overflow-hidden">
           <div key={events[0]?.id} className="flex shrink-0 animate-ticker gap-[4vw] whitespace-nowrap pl-[2vw] text-[1.5vw] font-semibold">
             {[...events, ...events].map((e, i) => (
-              <span key={e.id + i} className={e.kind === "flash" ? "text-gold" : e.kind === "tier" ? "text-sky" : "text-white"}>
+              <span key={e.id + i} className={e.kind === "flash" ? "text-gold" : e.kind === "tier" ? "text-sky" : e.kind === "ticket" ? "text-lav" : "text-white"}>
                 {e.text}
               </span>
             ))}
@@ -174,7 +179,12 @@ function Board({
             <span className={`w-[2vw] font-mono text-[2vw] font-black ${i === 0 ? accent : "text-white/35"}`}>{i + 1}</span>
             <span className="text-[1.8vw]">{r.user.avatar}</span>
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[1.35vw] font-bold">@{r.user.handle}</span>
+              <span className="flex items-center gap-[0.4vw] truncate text-[1.35vw] font-bold">
+                @{r.user.handle}
+                {r.user.mode === "home" && (
+                  <span className="rounded-[0.3vw] bg-accent/20 px-[0.35vw] text-[0.75vw] font-black uppercase text-lav">acasă</span>
+                )}
+              </span>
               <span className="text-[0.85vw] text-white/35">
                 {showFollowers ? `${fmt(r.user.followers)} urmăritori` : `${short(r.sub.likes)} like-uri`}
               </span>

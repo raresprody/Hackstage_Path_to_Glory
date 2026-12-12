@@ -1,9 +1,12 @@
 // Schema comună pentru server (store) și cele 3 ecrane.
 
-export type ZoneId = "mainstage" | "south_bar" | "sponsor_arena" | "underground" | "food_court";
+export type ZoneId = "mainstage" | "south_bar" | "sponsor_arena" | "underground" | "food_court" | "home";
+
+export type Mode = "festival" | "home";
 
 export interface User {
   id: string;
+  mode: Mode; // la festival sau acasă
   handle: string; // fără @
   name: string;
   followers: number;
@@ -14,15 +17,29 @@ export interface User {
 }
 
 export type QuestKind = "daily" | "flash";
+export type Audience = "festival" | "home" | "cross";
+
+/** Prag pe vizualizări pentru un quest anume (ex. 1k → 40% la bilet). */
+export interface Milestone {
+  views: number;
+  reward: string;
+  valueRon: number;
+  ticket: boolean;
+}
 
 export interface Quest {
   id: string;
   kind: QuestKind;
+  audience: Audience;
+  emoji: string;
   title: string;
   prompt: string;
   zone: ZoneId;
   reward: string; // ce primește omul, în cuvinte
   rewardRon: number; // costul estimat pentru organizator (pentru CPM)
+  instant: boolean; // recompensa vine la trimitere (altfel: concurs sau praguri)
+  milestones?: Milestone[];
+  crossViews?: number; // „Send Me to Nibiru”: pragul colaborării
   multiplier: number; // 2 pentru flash quest
   slots?: number; // „primele 50”
   slotsUsed: number;
@@ -40,6 +57,7 @@ export interface Submission {
   url: string;
   videoId: string;
   caption: string;
+  partnerHandle?: string; // prietenul etichetat în quest-ul cross
   views: number;
   likes: number;
   viewsHourAgo: number; // pentru „Viral of the Hour”
@@ -51,7 +69,7 @@ export interface Submission {
   createdAt: number;
 }
 
-export type VoucherKind = "quest" | "tier1" | "tier2" | "tier3";
+export type VoucherKind = "quest" | "tier1" | "tier2" | "tier3" | "milestone" | "cross";
 export type VoucherStatus = "ready" | "active" | "redeemed" | "revoked" | "expired";
 
 export interface Voucher {
@@ -62,6 +80,8 @@ export interface Voucher {
   title: string;
   where: string;
   valueRon: number;
+  ticket: boolean; // bilet sau reducere la bilet (pentru cei de acasă)
+  key?: string; // evită dublarea premiilor pe praguri
   status: VoucherStatus;
   createdAt: number;
   activeUntil?: number; // QR valid 5 minute
@@ -70,7 +90,7 @@ export interface Voucher {
   revokedReason?: string;
 }
 
-export type TickerKind = "viral" | "flash" | "tier" | "ban" | "bot" | "submit" | "redeem" | "info";
+export type TickerKind = "viral" | "flash" | "tier" | "ticket" | "ban" | "bot" | "submit" | "redeem" | "info";
 
 export interface TickerEvent {
   id: string;
@@ -86,6 +106,8 @@ export interface Tier {
   likes: number;
   reward: string;
   valueRon: number;
+  rewardHome: string;
+  valueRonHome: number;
 }
 
 export interface Metrics {
@@ -97,6 +119,9 @@ export interface Metrics {
   cpmRon: number; // costul nostru la 1.000 de vizualizări
   paidCpmRon: number; // reper reclame plătite
   savingsRon: number;
+  homeCreators: number;
+  ticketsWon: number; // bilete / reduceri câștigate de cei de acasă
+  ticketsConverted: number; // revendicate la poartă
 }
 
 export interface PublicState {
@@ -104,6 +129,7 @@ export interface PublicState {
   version: number;
   hashtag: string;
   appUserId: string;
+  homeUserId: string;
   tiers: Tier[];
   users: User[];
   quests: Quest[];

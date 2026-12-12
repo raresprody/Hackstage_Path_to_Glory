@@ -9,11 +9,13 @@ export const RISING_MAX_FOLLOWERS = 5000;
 // Reper pentru reclame plătite (CPM). Estimare de lucru, se poate schimba din .env.
 export const PAID_CPM_RON = Number(process.env.PAID_CPM_RON ?? 30);
 
+// Același prag, premiu diferit pentru cine e acasă (bilete în loc de vouchere de bar).
 export const TIERS: Tier[] = [
-  { level: 1, views: 10_000, likes: 500, reward: "Voucher 50 RON mâncare / bar", valueRon: 50 },
-  { level: 2, views: 50_000, likes: 2_500, reward: "Merch oficial gratuit", valueRon: 120 },
-  { level: 3, views: 200_000, likes: 10_000, reward: "Upgrade VIP / bilet ediția următoare", valueRon: 600 },
+  { level: 1, views: 10_000, likes: 500, reward: "Voucher 50 RON mâncare / bar", valueRon: 50, rewardHome: "50% reducere la bilet", valueRonHome: 150 },
+  { level: 2, views: 50_000, likes: 2_500, reward: "Merch oficial gratuit", valueRon: 120, rewardHome: "Bilet gratuit", valueRonHome: 300 },
+  { level: 3, views: 200_000, likes: 10_000, reward: "VIP Backstage", valueRon: 600, rewardHome: "Abonament ediția următoare", valueRonHome: 900 },
 ];
+export const TICKET_GATE = "Poarta principală · scanare la intrare";
 
 export const ZONES: Record<ZoneId, { name: string; short: string }> = {
   mainstage: { name: "Mainstage Orbit", short: "Mainstage" },
@@ -21,4 +23,5 @@ export const ZONES: Record<ZoneId, { name: string; short: string }> = {
   sponsor_arena: { name: "Sponsor Arena", short: "Sponsor Arena" },
   underground: { name: "Underground Stage (Stage B)", short: "Stage B" },
   food_court: { name: "Food Court & Chill Zone", short: "Food Court" },
+  home: { name: "De acasă", short: "Acasă" },
 };

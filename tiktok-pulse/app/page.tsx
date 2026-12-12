@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowUpRight, Bot, LayoutDashboard, MonitorPlay, ShieldCheck, Smartphone, Sparkles, TrendingUp, Trash2 } from "lucide-react";
+import { ArrowUpRight, Bot, Home, LayoutDashboard, MonitorPlay, ShieldCheck, Smartphone, Sparkles, TrendingUp, Trash2 } from "lucide-react";
 
 const views = [
   {
     href: "/app",
     title: "Participant",
-    sub: "Quest-uri TikTok, tier-uri virale și wallet cu QR dinamic.",
+    sub: "Mod 🎪 Festival sau 🏠 Acasă, quest-uri TikTok, tier-uri și wallet cu QR dinamic.",
     icon: Smartphone,
     tag: "Mobil",
     route: "/app",
@@ -33,6 +33,7 @@ const views = [
 
 const demo = [
   { icon: TrendingUp, color: "text-primary", title: "Viral Spike", text: "Un clip sare la 55k. Billboard-ul și telefonul primesc Tier 2 Merch instant." },
+  { icon: Home, color: "text-lav", title: "Home Ticket Win", text: "Un clip filmat acasă ajunge la 16k. Bilet gratuit cu QR pe telefon și anunț pe billboard." },
   { icon: Trash2, color: "text-danger", title: "Post & Delete", text: "Clipul dispare, iar la „Activează la bar” QR-ul e refuzat și contul suspendat." },
   { icon: Bot, color: "text-gold", title: "Bot Attack", text: "+40.000 vizualizări cu 35 de like-uri. Clipul pierde billboard-ul și premiile." },
 ];
@@ -51,8 +52,8 @@ export default function Launcher() {
             Nibiru <span className="grad-text">Pulse</span>
           </h1>
           <p className="max-w-2xl text-base font-medium leading-relaxed text-white/50 md:text-lg">
-            Fiecare festivalier devine promotor TikTok. Clipurile aprobate urcă pe ecranul gigant, iar vizualizările
-            reale deblochează recompense în festival.
+            Cei de la festival și cei rămași acasă devin promotori TikTok. Clipurile aprobate urcă pe ecranul gigant,
+            iar vizualizările reale deblochează vouchere la bar sau bilete pentru mâine.
           </p>
 
           {/* preview-uri înclinate */}
@@ -108,7 +109,7 @@ export default function Launcher() {
         {/* scenarii pentru juriu */}
         <section className="flex flex-col gap-4">
           <span className="label">Demo Simulator · în /admin</span>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {demo.map((d) => (
               <div key={d.title} className="card-solid flex gap-4 p-5">
                 <span className={`tile h-10 w-10 ${d.color}`}>
