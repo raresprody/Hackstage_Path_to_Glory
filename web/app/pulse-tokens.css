@@ -37,9 +37,9 @@
   --pulse-on-color: #050d0a;
 
   /* Fonturi: variabilele vin din next/font (web/app/fonts.ts) */
-  --pulse-font-display: var(--font-display), "Big Shoulders Display", Impact, sans-serif;
-  --pulse-font-body: var(--font-body), "Inter", system-ui, sans-serif;
-  --pulse-font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  --pulse-font-display: var(--font-display, "Big Shoulders Display"), Impact, sans-serif;
+  --pulse-font-body: var(--font-body, "Inter"), system-ui, sans-serif;
+  --pulse-font-mono: var(--font-mono, "JetBrains Mono"), ui-monospace, monospace;
 
   /* Raze: colțuri ascuțite. Nimic peste 4px, cu excepția punctelor de status */
   --pulse-radius-0: 0px;
@@ -48,6 +48,16 @@
 
   /* Umbra decalată: semnătura biletului. Doar pe ticket și pe CTA-ul hero */
   --pulse-offset-shadow: 16px 16px 0 var(--pulse-crowd);
+
+  /* Chenare chamfer (badge-uri de acreditare) și perforația biletului */
+  --pulse-chamfer: 10px;        /* tăietura la 45° din colțuri */
+  --pulse-notch: 12px;          /* raza crestăturii dintre ofertă și cotor */
+  --pulse-tooth: 6px;           /* zimții de pe marginile laterale */
+
+  /* Mobile-first */
+  --pulse-tabbar-h: 64px;       /* bottom tab bar în /app */
+  --pulse-touch: 44px;          /* țintă minimă de atingere */
+  --pulse-safe-b: env(safe-area-inset-bottom, 0px);
 
   /* Mișcare: o singură curbă */
   --pulse-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -113,21 +123,20 @@ body {
   letter-spacing: -0.005em;
 }
 
-/* Accentul editorial din titluri: contrast de greutate (900 vs 200), nu italic.
+/* Accentul editorial din titluri: contrast de greutate (900 vs 400), nu italic.
+   400, nu mai subțire: trebuie să se citească pe telefon și pe proiector.
    Exemplu: COADA ARE UN VECIN <span class="pulse-accent">GOL</span> */
 .pulse-accent {
-  font-weight: 200;
+  font-weight: 400;
   color: var(--pulse-free);
 }
 .pulse-accent--crowd { color: var(--pulse-crowd); }
 
-/* Etichetele HUD din colțuri: mono, mici, majuscule cu tracking pozitiv (regula ALL CAPS ≥ 0.06em) */
-.pulse-hud {
+/* Meta text în mono: coduri de voucher, ore, minute de mers. Sentence case, fără „//” și fără etichete decorative */
+.pulse-meta {
   font-family: var(--pulse-font-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--pulse-fg-3);
 }
 
@@ -165,6 +174,99 @@ body {
   pointer-events: none;
 }
 .pulse-grid-1px > *:hover::after { opacity: 1; }
+
+/* Badge de acreditare: colțuri tăiate la 45°, bordură 1px, index și crosshairs.
+   <div class="pulse-chamfer"><span class="pulse-meta">01</span> FAST-TRACK</div> */
+.pulse-chamfer {
+  --c: var(--pulse-chamfer);
+  position: relative;
+  isolation: isolate;
+  padding: 14px 20px;
+  background: var(--pulse-fg);
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+.pulse-chamfer::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--pulse-base);
+  clip-path: inherit;
+}
+.pulse-chamfer--free { background: var(--pulse-free); }
+.pulse-chamfer--crowd { background: var(--pulse-crowd); }
+
+/* Crosshair de înregistrare (colțurile badge-urilor și celula activă) */
+.pulse-crosshair {
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px currentColor;
+  opacity: 0.6;
+}
+
+/* Rama pentru cifre-cheie (38 MIN, 12 / 60, 340): 1px + crop-marks în colțuri */
+.pulse-frame {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border: 1px solid var(--pulse-line-strong);
+  font-family: var(--pulse-font-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.pulse-frame::before,
+.pulse-frame::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--pulse-fg-2);
+}
+.pulse-frame::before { top: 4px; left: 4px; border-right: 0; border-bottom: 0; }
+.pulse-frame::after { bottom: 4px; right: 4px; border-left: 0; border-top: 0; }
+
+/* Biletul perforat: zimți pe laterale + crestături pe linia dintre ofertă și cotor.
+   Structura: .pulse-ticket > .pulse-ticket__main + .pulse-ticket__stub (vezi OfferTicket) */
+.pulse-ticket {
+  --t: var(--pulse-tooth);
+  --n: var(--pulse-notch);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: var(--pulse-fg);
+  color: var(--pulse-on-color);
+  -webkit-mask:
+    radial-gradient(circle var(--t) at 0 50%, #0000 98%, #000) 0 0 / 51% calc(var(--t) * 3) repeat-y,
+    radial-gradient(circle var(--t) at 100% 50%, #0000 98%, #000) 100% 0 / 51% calc(var(--t) * 3) repeat-y;
+  mask:
+    radial-gradient(circle var(--t) at 0 50%, #0000 98%, #000) 0 0 / 51% calc(var(--t) * 3) repeat-y,
+    radial-gradient(circle var(--t) at 100% 50%, #0000 98%, #000) 100% 0 / 51% calc(var(--t) * 3) repeat-y;
+}
+.pulse-ticket__stub {
+  position: relative;
+  border-left: 2px dashed rgb(5 13 10 / 0.35);
+  transition: transform var(--pulse-slow) var(--pulse-ease);
+}
+.pulse-ticket__stub::before,
+.pulse-ticket__stub::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--n) * -1 - 1px);
+  width: calc(var(--n) * 2);
+  height: calc(var(--n) * 2);
+  border-radius: 50%;
+  background: var(--pulse-base);
+}
+.pulse-ticket__stub::before { top: calc(var(--n) * -1); }
+.pulse-ticket__stub::after { bottom: calc(var(--n) * -1); }
+.pulse-ticket[data-state="claimed"] .pulse-ticket__stub {
+  transform: translate(14px, 10px) rotate(5deg);
+}
 
 /* Ticker-ul diagonal cu date live */
 .pulse-ticker {

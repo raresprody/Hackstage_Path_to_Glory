@@ -6,7 +6,7 @@ import { Big_Shoulders_Display, Inter, JetBrains_Mono } from "next/font/google";
 
 export const display = Big_Shoulders_Display({
   subsets: ["latin", "latin-ext"],
-  weight: ["200", "700", "800", "900"],
+  weight: ["400", "700", "800", "900"],
   variable: "--font-display",
   display: "swap",
 });
