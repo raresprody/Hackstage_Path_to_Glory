@@ -22,7 +22,7 @@ const mapId = (wire: string) => MAP_ZONE[wire as keyof typeof MAP_ZONE] ?? wire;
 
 /** termenele vin în timpul serverului (state.now); pe telefon le ținem în ceasul local */
 function useSkew(now: number | undefined) {
-  const [skew, setSkew] = useState(0);
+  const [skew, setSkew] = useState<number | null>(null);
   useEffect(() => {
     if (now === undefined) return;
     const t = setTimeout(() => setSkew(Date.now() / 1000 - now), 0);
@@ -37,7 +37,27 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
   const deviceId = useDeviceId();
   const state = view.state;
   const skew = useSkew(state?.now);
-  const deadline = useCallback((at: number) => Math.round((at + skew) * 1000), [skew]);
+  // scenariul demo are uneori termene absolute din altă zi: atunci folosim durata din contract,
+  // fixată la prima apariție a ofertei sau a challenge-ului
+  const [anchors, setAnchors] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!state) return;
+    const add: Record<string, number> = {};
+    for (const o of state.offers) if (!(o.offer_id in anchors)) add[o.offer_id] = state.now;
+    for (const q of state.quests ?? []) if (!(q.quest_id in anchors)) add[q.quest_id] = state.now;
+    if (!Object.keys(add).length) return;
+    const t = setTimeout(() => setAnchors((a) => ({ ...add, ...a })), 0);
+    return () => clearTimeout(t);
+  }, [state, anchors]);
+  const deadline = useCallback(
+    (id: string, at: number, fallbackS = 900) => {
+      const now = state?.now ?? 0;
+      const left = at - now;
+      const end = left > 0 && left <= 3 * 3600 ? at : (anchors[id] ?? now) + fallbackS;
+      return Math.round((end + (skew ?? 0)) * 1000);
+    },
+    [skew, state, anchors],
+  );
 
   const zones = useMemo<AppZone[]>(() => {
     if (!state) return mockZones;
@@ -48,7 +68,7 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
   }, [state, mockZones]);
 
   const liveOffer = useMemo<AppOffer | null>(() => {
-    if (!state?.offers.length) return null;
+    if (!state?.offers.length || skew === null) return null;
     const hereWire = Object.entries(MAP_ZONE).find(([, m]) => m === here)?.[0];
     const o = state.offers.find((x) => x.shown_at === hereWire && x.stock > 0) ?? state.offers.find((x) => x.stock > 0);
     if (!o) return null;
@@ -60,13 +80,13 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
       to: mapId(o.redeem_at),
       walk_minutes: o.walk_minutes,
       stock: o.stock,
-      expires_at_ms: deadline(o.expires_at),
+      expires_at_ms: deadline(o.offer_id, o.expires_at),
       code: o.code,
     };
-  }, [state, here, deadline]);
+  }, [state, here, deadline, skew]);
 
   const challenges = useMemo<AppChallenge[]>(() => {
-    if (!state?.quests?.length) return [];
+    if (!state?.quests?.length || skew === null) return [];
     return state.quests
       .filter((q: Quest) => q.active && q.slots_used < q.slots)
       .map((q: Quest) => ({
@@ -79,9 +99,9 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
         reward_label: q.reward_label,
         reward_type: q.reward_type,
         slots_left: q.slots - q.slots_used,
-        expires_at_ms: deadline(q.ends_at),
+        expires_at_ms: deadline(q.quest_id, q.ends_at, 1800),
       }));
-  }, [state, deadline]);
+  }, [state, deadline, skew]);
 
   const entries = useMemo<VaultEntry[]>(
     () =>
@@ -91,11 +111,11 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
         title: v.title,
         to: mapId(v.redeem_at),
         code: state?.offers.find((o) => o.offer_id === v.id)?.code ?? `PLS-${v.id.slice(0, 4).toUpperCase()}`,
-        expires_at_ms: v.expires_at ? v.expires_at * 1000 : null,
+        expires_at_ms: v.expires_at ? deadline(v.id, v.expires_at) : null,
         status: v.status,
         qr: v.voucher,
       })),
-    [vault.items, state],
+    [vault.items, state, deadline],
   );
 
   const { claim: vaultClaim } = vault;

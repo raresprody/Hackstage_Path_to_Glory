@@ -11,7 +11,7 @@ import { lastOffer, subscribe, type ChallengeBroadcast, type OfferBroadcast } fr
 import type { AppChallenge, AppOffer, AppZone, DemoAppChallenge, DemoAppOffer, VaultEntry } from "@/data/mockPulseData";
 import { QrMark, seedOf } from "./codes";
 import { DragSheet, type Detent } from "./DragSheet";
-import { CloseIcon, OfflineIcon, PulseIcon, VaultIcon, ZoneIcon } from "./icons";
+import { ChallengeIcon, CloseIcon, OfflineIcon, PulseIcon, VaultIcon, ZoneIcon } from "./icons";
 import { OfferTicket } from "./OfferTicket";
 import { PulseLogo, PulseWordmark } from "./PulseLogo";
 import { PulseMap, type MapLevel } from "./PulseMap";
@@ -46,7 +46,7 @@ type Props = {
 };
 
 type Phase = "idle" | "incoming" | "offer" | "claiming" | "zoomed" | "pending";
-type Tab = "pulse" | "zone" | "vault";
+type Tab = "pulse" | "zone" | "quests" | "vault";
 type Item = { kind: "offer"; offer: AppOffer } | { kind: "challenge"; ch: AppChallenge };
 
 const vibrate = (p: number | number[]) => {
@@ -134,12 +134,13 @@ export function PulseApp(props: Props) {
   const [localVault, setLocalVault] = useState<VaultEntry[]>([]);
   const [localChallenges, setLocalChallenges] = useState<AppChallenge[]>([]);
   const [sent, setSent] = useState<Record<string, true>>({});
+  const [accepted, setAccepted] = useState<Record<string, true>>({});
   const [here, setHere] = useState(startHere);
   const [torn, setTorn] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [vaultNew, setVaultNew] = useState(false);
   const [sheet, setSheet] = useState<string | null>(null);
-  const [detent, setDetent] = useState<Detent>("half");
+  const [detent, setDetent] = useState<Detent>("peek");
   const [barFor, setBarFor] = useState<VaultEntry | null>(null);
   const [openPass, setOpenPass] = useState<string | null>(null);
   const [clipFor, setClipFor] = useState<AppChallenge | null>(null);
@@ -173,6 +174,7 @@ export function PulseApp(props: Props) {
     setItem(next);
     if (next.kind === "offer") setHere(next.offer.from);
     setTorn(false);
+    setLeaving(false);
     setTab("pulse");
     setPhase("incoming");
     vibrate(next.kind === "offer" ? [30, 60, 30, 60, 30] : [20, 40, 20]);
@@ -221,6 +223,7 @@ export function PulseApp(props: Props) {
     if (phase !== "offer" || item?.kind !== "challenge") return;
     vibrate(30);
     setActive(item);
+    setAccepted((a) => ({ ...a, [item.ch.quest_id]: true }));
     setLeaving(true);
     setPhase("zoomed");
     later(() => setLeaving(false), 350);
@@ -242,6 +245,7 @@ export function PulseApp(props: Props) {
     setLocalVault([]);
     setLocalChallenges([]);
     setSent({});
+    setAccepted({});
     setTorn(false);
     setLeaving(false);
     setVaultNew(false);
@@ -376,6 +380,10 @@ export function PulseApp(props: Props) {
   const levels = Object.fromEntries(zones.map((z) => [z.map_id, levelOf(z.occupancy)]));
   const zoomed = phase === "zoomed" && active ? active : null;
   const challengeAt = (id: string) => allChallenges.find((c) => c.zone === id);
+  const openChallenges = allChallenges.filter((c) => !accepted[c.quest_id]).length;
+  const selectedPass = allVault.some((x) => x.id === openPass) ? openPass : (allVault[0]?.id ?? null);
+  // ca în Wallet: celelalte pass-uri stau în teanc sus, cel ales e deschis dedesubt
+  const walletOrder = selectedPass ? [...allVault.filter((v) => v.id !== selectedPass), ...allVault.filter((v) => v.id === selectedPass)] : allVault;
 
   const sheetZone = sheet ? zones.find((z) => z.map_id === sheet) : undefined;
   const openZone = (id: string) => {
@@ -387,7 +395,22 @@ export function PulseApp(props: Props) {
 
   const openTab = (t: Tab) => {
     setTab(t);
+    if (t === "zone" && !sheet) setDetent("peek");
     if (t === "vault") setVaultNew(false);
+  };
+  /** din tab-ul Challenge-uri: un challenge acceptat se deschide direct pe hartă */
+  const goChallenge = (c: AppChallenge) => {
+    clearTimers();
+    seen.current.add(c.quest_id);
+    const it: Item = { kind: "challenge", ch: c };
+    setAccepted((a) => ({ ...a, [c.quest_id]: true }));
+    setItem(it);
+    setActive(it);
+    setLeaving(false);
+    setSheet(null);
+    setTab("pulse");
+    setPhase("zoomed");
+    vibrate(20);
   };
   const showChallenge = (c: AppChallenge) => {
     setSheet(null);
@@ -400,8 +423,37 @@ export function PulseApp(props: Props) {
     incoming({ kind: "challenge", ch: c });
   };
 
+  // pentru filmări: ?clean=1 ascunde panoul din stânga; tastele O, C, R pornesc oferta, challenge-ul, reset-ul
+  const [clean, setClean] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setClean(new URLSearchParams(location.search).get("clean") === "1"), 0);
+    return () => clearTimeout(t);
+  }, []);
+  const keys = useRef({ offer: () => {}, challenge: () => {}, reset: () => {} });
+  useEffect(() => {
+    keys.current = {
+      offer: () => {
+        if (phaseRef.current === "zoomed" || phaseRef.current === "pending") phaseRef.current = "idle";
+        incoming({ kind: "offer", offer: demoOffer() });
+      },
+      challenge: sendDemoChallenge,
+      reset,
+    };
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "o") keys.current.offer();
+      if (k === "c") keys.current.challenge();
+      if (k === "r") keys.current.reset();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
-    <div className="pa-page">
+    <div className="pa-page" data-clean={clean}>
       <div className="pa-side">
         <h1 className="pulse-display">
           Ecranul <span className="pulse-accent text-free">Pulse</span>
@@ -697,23 +749,83 @@ export function PulseApp(props: Props) {
             </section>
           )}
 
+          {tab === "quests" && (
+            <section className="pa-panel" aria-label="Challenge-uri">
+              <div className="pa-scroll">
+                <h2 className="pulse-display">Challenge</h2>
+                {allChallenges.length ? (
+                  <div className="pa-chlist">
+                    {allChallenges.map((c) => {
+                      const on = !!accepted[c.quest_id];
+                      return (
+                        <article key={c.quest_id} className="pa-chcard" data-on={on}>
+                          <div className="pa-chcard__row">
+                            <span className={`pa-pass pa-pass--${on ? "free" : "ink-fg"}`}>{on ? "Acceptat" : `De la ${c.host}`}</span>
+                            <span className="pa-fr pa-fr--clock pa-fr--free">{clockOf(c.expires_at_ms - now)}</span>
+                          </div>
+                          <h3>{c.title}</h3>
+                          <p>
+                            {c.prompt} <span className="pa-tag">#{c.hashtag}</span>
+                          </p>
+                          <p>
+                            Premiu: <b className="text-fg">{c.reward_label}</b>, la {nameOf(c.zone)}. {c.slots_left} locuri.
+                          </p>
+                          <div className="pa-chcard__acts">
+                            {!on ? (
+                              <button type="button" className="pa-btn pa-btn--free" onClick={() => goChallenge(c)}>
+                                Accept challenge-ul
+                              </button>
+                            ) : sent[c.quest_id] ? (
+                              <button type="button" className="pa-btn pa-btn--line" onClick={() => openTab("vault")}>
+                                Clip trimis, vezi Vault
+                              </button>
+                            ) : (
+                              <button type="button" className="pa-btn pa-btn--free" onClick={() => setClipFor(c)}>
+                                Trimite clipul
+                              </button>
+                            )}
+                            {on && (
+                              <button type="button" className="pa-btn pa-btn--line" onClick={() => goChallenge(c)}>
+                                Ruta
+                              </button>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="pa-empty">Niciun challenge acum. Când un punct de activare pornește unul lângă tine, apare aici și pe ecranul Pulse.</p>
+                )}
+              </div>
+            </section>
+          )}
+
           {tab === "vault" && (
             <section className="pa-panel" aria-label="Vault">
               <div className="pa-scroll">
-                <h2 className="pulse-display">Vault</h2>
+                <div className="pa-scroll__h">
+                  <h2 className="pulse-display">Vault</h2>
+                  {allVault.length > 1 && <span className="pa-fr">{allVault.length}</span>}
+                </div>
                 {allVault.length ? (
                   <div className="pa-wstack">
-                    {allVault.map((v, i) => (
-                      <WalletPass
-                        key={v.id}
-                        entry={v}
-                        open={allVault.some((x) => x.id === openPass) ? openPass === v.id : i === 0}
-                        now={now}
-                        whereName={nameOf(v.to)}
-                        onOpen={() => setOpenPass(v.id)}
-                        onBar={() => setBarFor(v)}
-                      />
-                    ))}
+                    <AnimatePresence initial={false}>
+                      {walletOrder.map((v) => (
+                        <WalletPass
+                          key={v.id}
+                          entry={v}
+                          open={v.id === selectedPass}
+                          now={now}
+                          whereName={nameOf(v.to)}
+                          onOpen={() => {
+                            setOpenPass(v.id);
+                            vibrate(10);
+                          }}
+                          onBar={() => setBarFor(v)}
+                        />
+                      ))}
+                    </AnimatePresence>
                   </div>
                 ) : (
                   <p className="pa-empty">Încă nu ai vouchere. Când apare o ofertă sau un challenge lângă tine, îl iei din ecranul Pulse și ajunge aici.</p>
@@ -727,10 +839,12 @@ export function PulseApp(props: Props) {
               [
                 ["pulse", "Pulse", PulseIcon],
                 ["zone", "Zone", ZoneIcon],
+                ["quests", "Challenge", ChallengeIcon],
                 ["vault", "Vault", VaultIcon],
               ] as const
             ).map(([id, label, Icon]) => (
               <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => openTab(id)}>
+                {id === "quests" && openChallenges > 0 && <span className="pa-tabbar__badge" />}
                 {id === "vault" && vaultNew && (
                   <motion.span className="pa-tabbar__badge" initial={{ scale: 0 }} animate={{ scale: [0, 1.5, 1] }} transition={{ duration: 0.4 }} />
                 )}
@@ -804,17 +918,23 @@ function WalletPass({
 
   if (!open) {
     return (
-      <button type="button" className="pa-wpass pa-wpass--closed" data-kind={v.kind} data-off={!usable} onClick={onOpen} aria-label={`${kind}: ${v.title}, ${status}`}>
-        <span className="pa-wpass__head">
-          <span className="pa-wpass__brand">{kind}</span>
-          <span className="pa-pass pa-pass--ink">{status}</span>
-        </span>
+      <motion.button
+        layout
+        type="button"
+        className="pa-wpass pa-wpass--closed"
+        data-kind={v.kind}
+        data-off={!usable}
+        onClick={onOpen}
+        aria-label={`${kind}: ${v.title}, ${status}. Deschide.`}
+        transition={SPRING}
+      >
         <span className="pa-wpass__t">{v.title}</span>
-      </button>
+        <span className="pa-pass pa-pass--ink">{status}</span>
+      </motion.button>
     );
   }
   return (
-    <motion.article className="pa-wpass" data-kind={v.kind} data-off={!usable} initial={{ y: 30, opacity: 0, scale: 0.97 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={SPRING}>
+    <motion.article layout className="pa-wpass" data-kind={v.kind} data-off={!usable} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={SPRING}>
       <header className="pa-wpass__head">
         <span className="pa-wpass__brand">{kind}</span>
         <span className="pa-pass pa-pass--ink">{status}</span>
