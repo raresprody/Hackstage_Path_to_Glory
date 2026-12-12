@@ -16,9 +16,9 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 | T03 | Simulator simplu: câteva mii de participanți, 4 zone cu capacitate, programul scenelor, cozi, abandon la coadă, model de răspuns la ofertă, venit pe zonă | AI | Prody | DONE | 13:10 | branch `t04-backend-oferte` |
 | T04 | Motor de oferte pe reguli (zonă cu coadă → zonă liberă, stoc ≤ capacitatea liberă) + semnare Ed25519 + endpoint-uri `/state`, `/offers`, `/validations` + WebSocket | AI | Prody | DONE | 13:10 | include `docs/test-vectors.json` (D3); branch `t04-backend-oferte` |
 | T05 | `web/lib`: client API și WS, mock-uri exact pe contract, verificare Ed25519 în browser, Vault în IndexedDB | OPS | Prody | DONE | 14:25 | FE pornește pe mock-urile de aici; testul pe `docs/test-vectors.json` trebuie să treacă (D3); pe main; ghid în web/lib/README.md |
-| T06 | `/display/[zona]`: ecranul de lângă coadă — timpul de așteptare aici, zona liberă recomandată și drumul până acolo, QR mare cu oferta, se schimbă live | FE | | TODO | | |
+| T06 | `/display/[zona]`: ecranul de lângă coadă — timpul de așteptare aici, zona liberă recomandată și drumul până acolo, QR mare cu oferta, se schimbă live | FE | Prody | DOING | 15:56 | |
 | T07 | `/app`: tab Acasă (ofertă activă, zonele cu timpul de așteptare), scanare QR de pe display, Vault cu zona unde se folosește voucherul | FE | | TODO | | |
-| T08 | `/scanner`: zona scanner-ului aleasă la pornire, cameră, validare offline, refuz pentru vouchere din altă zonă, stoc, comutator „Offline mode”, coadă de sincronizare | FE | | TODO | | logica de validare vine din `web/lib` (T05) |
+| T08 | `/scanner`: zona scanner-ului aleasă la pornire, cameră, validare offline, refuz pentru vouchere din altă zonă, stoc, comutator „Offline mode”, coadă de sincronizare | FE | Prody | DOING | 15:56 | logica de validare vine din `web/lib` (T05) |
 | T09 | `/command-center` v1: harta pe zone cu densitatea live | FE | Prody | DONE | 11:51 | hartă 2.5D pe imaginea generată, branch `t09-harta-25d` |
 | T10 | Backend mereu pornit: Railway sau Cloudflare Tunnel permanent, URL fix, variabile în Vercel | OPS | Prody | DONE | 14:34 | trebuie să meargă fără nimeni lângă laptop; URL-uri și pași în docs/DEPLOY.md |
 
