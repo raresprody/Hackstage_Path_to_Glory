@@ -121,10 +121,10 @@ export function CommandCenter() {
   };
 
   const kpis = [
-    { label: "Buget de reclame economisit", value: ron(adsSaved), tone: "text-free", title: `${RON_PER_VIEW.toLocaleString("ro-RO")} RON pe vizualizare, cât ar costa aceeași audiență cumpărată ca reclamă` },
-    { label: "Vânzări recuperate din cozi", value: ron(revenue), tone: "text-free", title: `Vânzări din cozile abandonate, plus ${BASKET_RON} RON pe fiecare voucher validat la bar` },
+    { label: "Reclamă economisită", value: ron(adsSaved), tone: "text-free", title: `${RON_PER_VIEW.toLocaleString("ro-RO")} RON pe vizualizare, cât ar costa aceeași audiență cumpărată ca reclamă` },
+    { label: "Vânzări recuperate", value: ron(revenue), tone: "text-free", title: `Vânzări din cozile abandonate, plus ${BASKET_RON} RON pe fiecare voucher validat la bar` },
     { label: "Vizualizări #Nibiru2026", value: compact(reach), tone: "", title: "Vizualizări din clipurile challenge-urilor" },
-    { label: "Voucher sub 1 KB", value: "Merge offline", tone: "text-free", title: "Voucherul semnat are câteva sute de octeți și se validează la bar fără internet" },
+    { label: "Vouchere fără semnal", value: "Gata", tone: "text-free", title: "Voucherul semnat are câteva sute de octeți și se validează la bar fără internet" },
   ];
 
   return (

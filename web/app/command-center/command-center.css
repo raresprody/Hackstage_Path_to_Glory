@@ -8,7 +8,7 @@
 
 .cc-kpis { order: 99; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pulse-bw); background: var(--pulse-line); border: var(--pulse-bw) solid var(--pulse-line); }
 @media (min-width: 640px) { .cc-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 1800px) { .cc-kpis { order: 0; width: auto; flex: 1; min-width: 0; } }
+@media (min-width: 2400px) { .cc-kpis { order: 0; width: auto; flex: 1; min-width: 0; } }
 .cc-kpi { background: var(--pulse-surface); padding: 10px 16px; display: flex; flex-direction: column; gap: 4px; }
 .cc-kpi span { font-size: 14px; color: var(--pulse-fg-2); }
 .cc-kpi b { font-family: var(--pulse-font-display); font-weight: 700; font-size: clamp(24px, 2.2vw, 34px); letter-spacing: -0.04em; line-height: 0.95; font-variant-numeric: tabular-nums; white-space: nowrap; }
