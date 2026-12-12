@@ -2,12 +2,16 @@
    Clasele au prefixul pa- ca să nu se lovească de command center. */
 
 .pa-page {
+  --pulse-pop: var(--pulse-crowd);
   min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 56px;
   padding: 32px;
+}
+.pa-page :where(a, button, [role="button"], input, select):focus-visible {
+  outline-color: var(--pulse-crowd);
 }
 .pa-side { width: 340px; display: flex; flex-direction: column; gap: 16px; }
 .pa-side h1 { font-size: 56px; }
@@ -310,7 +314,7 @@
 
 .pa-barscr { position: absolute; inset: 0; z-index: 30; background: var(--pulse-paper); color: var(--pulse-on-color); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; }
 .pa-barscr .pa-qr { width: 85%; max-width: 360px; }
-.pa-barscr .pa-code { font-size: 18px; }
+.pa-barscr .pa-code { font-size: 16px; white-space: normal; text-align: center; line-height: 1.35; }
 .pa-barscr .pa-btn { min-width: 200px; }
 
 
@@ -379,130 +383,587 @@
 .pa-wpass button:disabled, .pa-wpass__qr:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ---------- formularul pentru clip ---------- */
-.pa-field { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; }
-.pa-field input { min-height: 52px; padding: 0 14px; background: var(--pulse-base); color: var(--pulse-fg); border: var(--pulse-bw-2) solid var(--pulse-line-strong); border-radius: var(--pulse-radius-2); font: inherit; font-weight: 500; font-size: 17px; }
+.pa-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: var(--pulse-fg-2); }
+.pa-field input { min-height: 48px; padding: 0 14px; background: var(--pulse-base); color: var(--pulse-fg); border: var(--pulse-bw-2) solid var(--pulse-line-strong); border-radius: var(--pulse-radius-2); font: inherit; font-weight: 500; font-size: 16px; }
+.pa-field input::placeholder { color: var(--pulse-fg-2); opacity: 0.55; }
 .pa-field input:focus { outline: none; border-color: var(--pulse-free); }
-.pa-error { font-size: 15px; color: var(--pulse-crowd); }
+.pa-error { margin: 0; font-size: 14px; font-weight: 600; color: var(--pulse-crowd); }
 .pa-sheet .pa-btn:disabled { opacity: 0.6; }
+
+.pa-csheet { gap: 14px; max-height: 88%; overflow-y: auto; }
+.pa-csheet__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pa-csheet__head > div { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
+.pa-csheet__head h3 { font-size: 24px; line-height: 1.02; }
+.pa-csheet__x { min-width: var(--pulse-touch); min-height: var(--pulse-touch); padding: 0; flex: none; }
+.pa-csheet__prompt { margin: 0; font-size: 15px; line-height: 1.45; color: var(--pulse-fg-2); }
+.pa-csheet__meta { display: flex; align-items: stretch; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--pulse-surface); border: var(--pulse-bw) solid var(--pulse-line); border-radius: var(--pulse-radius-2); }
+.pa-csheet__reward { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pa-csheet__reward span { font-size: 12px; color: var(--pulse-fg-2); }
+.pa-csheet__reward b { font-size: 14px; color: var(--pulse-free); line-height: 1.25; }
 
 /* ---------- mesaj scurt sus ---------- */
 .pa-toast { position: absolute; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 30; padding: 12px 14px; background: var(--pulse-base-deep); border: var(--pulse-bw-2) solid var(--pulse-free); border-radius: var(--pulse-radius-2); font-size: 15px; font-weight: 600; }
 .pa-wpass > .pa-btn--wide { width: auto; align-self: stretch; }
 
-/* ---------- Quests: zonele festivalului (Festival Zones Explorer) ---------- */
+/* ---------- Quests: sistem brutalist pe token-uri (fără pill-uri, fără emoji) ---------- */
 .pa-tabbar[data-tabs="4"] { grid-template-columns: repeat(4, 1fr); }
-.pa-fz__lead { color: var(--pulse-fg-2); font-size: 15px; margin: -8px 0 16px; }
-.pa-fz__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pa-fz { padding-top: 14px; scrollbar-width: thin; scrollbar-color: var(--pulse-line-strong) transparent; }
+.pa-fz__top { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+
+/* Comutator mod: grilă 1px cu indicator luminos, colțuri 2px */
+.pa-fz__mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--pulse-line-strong);
+  border: var(--pulse-bw) solid var(--pulse-line-strong);
+  border-radius: var(--pulse-radius-1);
+}
+.pa-fz__mode button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--pulse-touch);
+  padding: 0 10px;
+  background: var(--pulse-base-deep);
+  color: var(--pulse-fg-2);
+  font-weight: 700;
+  font-size: 14px;
+  transition: background-color var(--pulse-fast) var(--pulse-ease), color var(--pulse-fast) var(--pulse-ease);
+}
+.pa-fz__mode button svg { width: 17px; height: 17px; flex: none; }
+.pa-fz__mode button small {
+  font-family: var(--pulse-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 5px;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius-1);
+  font-variant-numeric: tabular-nums;
+}
+.pa-fz__mode button[aria-selected="true"] {
+  background: var(--pulse-surface);
+  color: var(--pulse-fg);
+}
+.pa-fz__mode button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--pulse-free);
+}
+.pa-fz__mode button[aria-selected="true"] svg { color: var(--pulse-free); }
+.pa-fz__mode button[aria-selected="true"] small {
+  color: var(--pulse-on-color);
+  background: var(--pulse-free);
+  border-color: var(--pulse-free);
+}
+
+.pa-fz__summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius-1);
+  font-size: 13px;
+  color: var(--pulse-fg-2);
+}
+.pa-fz__summary b { color: var(--pulse-free); font-family: var(--pulse-font-mono); font-variant-numeric: tabular-nums; }
+
+/* Rail orizontal cu pass-uri de sector */
+.pa-fz__rail {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -16px 12px;
+  padding: 2px 16px 6px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.pa-fz__rail::-webkit-scrollbar { display: none; }
 .pa-fz__card {
   position: relative;
+  flex: none;
+  width: 158px;
+  min-height: 154px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  min-height: 176px;
-  padding: 14px;
+  padding: 12px;
   text-align: left;
   background: var(--pulse-surface);
   border: var(--pulse-bw) solid var(--pulse-line);
   border-radius: var(--pulse-radius-2);
-  transition: border-color var(--pulse-fast) var(--pulse-ease), transform var(--pulse-fast) var(--pulse-ease);
+  transition: border-color var(--pulse-fast) var(--pulse-ease), background-color var(--pulse-fast) var(--pulse-ease), transform var(--pulse-fast) var(--pulse-ease);
 }
-.pa-fz__card:hover { border-color: var(--pulse-line-strong); }
+.pa-fz__card:hover { border-color: var(--pulse-line-strong); background: var(--pulse-raise); }
 .pa-fz__card:active { transform: scale(0.98); }
-.pa-fz__card:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
-.pa-fz__card[data-flash="true"] { border-color: var(--pulse-pop); animation: pa-fz-pulse 1.2s ease-in-out infinite; }
-@keyframes pa-fz-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse-pop) 45%, transparent); }
-  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--pulse-pop) 0%, transparent); }
+.pa-fz__card[aria-selected="true"] {
+  background: var(--pulse-raise);
+  border-color: var(--pulse-free);
+  box-shadow: inset 0 0 0 1px var(--pulse-free);
 }
-.pa-fz__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--pulse-radius-2); background: var(--pulse-raise); color: var(--pulse-free); flex: none; }
-.pa-fz__icon svg { width: 22px; height: 22px; }
-.pa-fz__name { font-family: var(--pulse-font-display); font-weight: 700; font-size: 19px; letter-spacing: -0.02em; line-height: 1.1; }
-.pa-fz__nick { font-size: 13px; color: var(--pulse-fg-2); line-height: 1.3; }
+.pa-fz__card[data-flash="true"] { border-color: var(--pulse-crowd); }
+
+.pa-fz__cardtop { display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; margin-bottom: 2px; }
+.pa-fz__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--pulse-radius-1);
+  background: var(--pulse-base-deep);
+  border: 1px solid var(--pulse-line-strong);
+  color: var(--pulse-free);
+  flex: none;
+}
+.pa-fz__icon svg { width: 18px; height: 18px; }
+.pa-fz__zstat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--pulse-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pulse-fg-2);
+  font-variant-numeric: tabular-nums;
+}
+.pa-fz__zstat[data-tone="free"] { color: var(--pulse-free); }
+.pa-fz__zstat[data-tone="crowd"] { color: var(--pulse-crowd); }
+
+.pa-fz__name {
+  font-family: var(--pulse-font-display);
+  font-weight: 700;
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.pa-fz__nick { font-size: 12px; color: var(--pulse-fg-2); line-height: 1.25; }
+.pa-fz__cardfoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--pulse-line-strong);
+}
+.pa-fz__count { font-family: var(--pulse-font-mono); font-size: 11px; color: var(--pulse-fg-2); font-variant-numeric: tabular-nums; }
+.pa-fz__free { font-family: var(--pulse-font-display); font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--pulse-free); }
+.pa-fz__hot { font-family: var(--pulse-font-display); font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--pulse-crowd); }
+.pa-fz__flash {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--pulse-font-display);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--pulse-crowd);
+}
+.pa-fz__flash svg { width: 13px; height: 13px; }
+
+/* Cardul Flash Quest activ (accent roz Nibiru) */
+.pa-fz__flashcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 12px;
+  text-align: left;
+  background: var(--pulse-base-deep);
+  border: var(--pulse-bw-2) solid var(--pulse-crowd);
+  border-radius: var(--pulse-radius-2);
+  transition: transform var(--pulse-fast) var(--pulse-ease), background-color var(--pulse-fast) var(--pulse-ease);
+}
+.pa-fz__flashcard:hover { background: var(--pulse-surface); }
+.pa-fz__flashcard:active { transform: scale(0.98); }
+.pa-fz__flashhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; }
+.pa-fz__flashhead .pa-pass svg { width: 13px; height: 13px; }
+.pa-fz__flashtitle { font-family: var(--pulse-font-display); font-size: 20px; text-transform: uppercase; letter-spacing: -0.03em; line-height: 1.05; }
+.pa-fz__flashsub { display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: 14px; font-weight: 600; color: var(--pulse-free); }
+.pa-fz__flashsub svg { width: 18px; height: 18px; }
+
+/* Indicator de intensitate 3 bare (Easy / Medium / Hard) */
+.pa-fz__bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+.pa-fz__bars i { display: block; width: 3px; background: var(--pulse-line-strong); }
+.pa-fz__bars i:nth-child(1) { height: 5px; }
+.pa-fz__bars i:nth-child(2) { height: 8px; }
+.pa-fz__bars i:nth-child(3) { height: 11px; }
+.pa-fz__bars i[data-on="true"] { background: currentColor; }
+
+/* Filtre de dificultate: butoane tăiate drept (2px), țintă 40-44px, fără pill */
+.pa-fz__pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.pa-fz__pills button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 6px;
+  background: var(--pulse-surface);
+  border: var(--pulse-bw) solid var(--pulse-line);
+  border-radius: var(--pulse-radius-1);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--pulse-fg-2);
+  transition: border-color var(--pulse-fast) var(--pulse-ease), color var(--pulse-fast) var(--pulse-ease), background-color var(--pulse-fast) var(--pulse-ease);
+}
+.pa-fz__pills button small {
+  font-family: var(--pulse-font-mono);
+  font-size: 11px;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+.pa-fz__pills button:hover { border-color: var(--pulse-line-strong); color: var(--pulse-fg); }
+.pa-fz__pills button[aria-selected="true"] {
+  background: var(--pulse-fg);
+  border-color: var(--pulse-fg);
+  color: var(--pulse-on-color);
+}
+
+/* Antetul listei de quest-uri */
+.pa-fz__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 12px;
+}
+.pa-fz__headmain { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.pa-fz__all { font-size: 28px !important; margin: 0 !important; }
 .pa-fz__vibe { color: var(--pulse-fg-2); }
-.pa-fz__count { font-family: var(--pulse-font-mono); font-size: 12px; color: var(--pulse-fg-2); margin-top: auto; }
-.pa-fz__hot { font-size: 13px; font-weight: 700; color: var(--pulse-crowd); }
-.pa-fz__flash { font-family: var(--pulse-font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--pulse-pop); animation: pa-fz-blink 1s steps(2, start) infinite; }
-@keyframes pa-fz-blink { 50% { opacity: 0.45; } }
-.pa-fz__back { padding: 0; margin-bottom: 4px; }
-.pa-fz__switch { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 16px; padding: 0 16px 4px; scrollbar-width: none; }
-.pa-fz__switch::-webkit-scrollbar { display: none; }
-.pa-fz__switch button { flex: none; min-height: 44px; padding: 0 14px; border-radius: var(--pulse-radius-2); font-weight: 600; font-size: 14px; color: var(--pulse-fg-2); box-shadow: inset 0 0 0 var(--pulse-bw) var(--pulse-line-strong); }
-.pa-fz__switch button[aria-selected="true"] { background: var(--pulse-fg); color: var(--pulse-base); box-shadow: none; }
-.pa-fz__switch button[data-flash="true"]::after { content: "⚡"; margin-left: 4px; }
-.pa-fz__head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-.pa-fz__head h2 { margin: 0; }
-.pa-fz__flashcard { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 14px; margin-bottom: 14px; text-align: left; border: var(--pulse-bw-2) solid var(--pulse-pop); border-radius: var(--pulse-radius-2); animation: pa-fz-pulse 1.2s ease-in-out infinite; }
-.pa-fz__flashcard b { font-size: 17px; }
-.pa-fz__flashcard span:last-child { font-size: 14px; color: var(--pulse-fg-2); }
-.pa-fz__bonus { padding: 14px; margin-bottom: 16px; background: var(--pulse-surface); border: var(--pulse-bw) solid var(--pulse-line); border-radius: var(--pulse-radius-2); }
-.pa-fz__bonus .pa-bar { display: block; flex: none; height: 6px; }
-.pa-fz__bonus p { margin: 8px 0 0; font-size: 14px; color: var(--pulse-fg-2); }
-.pa-fz__bonushead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-.pa-fz__mono { font-family: var(--pulse-font-mono); font-size: 13px; }
-.pa-fz__quests { display: flex; flex-direction: column; gap: 10px; }
-.pa-fz__quest { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; background: var(--pulse-surface); border: var(--pulse-bw) solid var(--pulse-line); border-radius: var(--pulse-radius-2); }
-.pa-fz__qhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%; }
-.pa-fz__qhead b { font-family: var(--pulse-font-display); font-size: 18px; letter-spacing: -0.02em; line-height: 1.15; }
-.pa-fz__qhead .pa-pass { flex: none; }
-.pa-fz__prompt { margin: 0; font-size: 15px; line-height: 1.4; color: var(--pulse-fg-2); }
+.pa-fz__total { font-size: 15px; padding: 6px 10px 5px; color: var(--pulse-fg-2); }
+.pa-fz__reset { padding: 0 8px; font-size: 14px; }
+.pa-fz__lead { color: var(--pulse-fg-2); font-size: 16px; line-height: 1.45; margin: 0 0 14px; }
+.pa-fz__mono { font-family: var(--pulse-font-mono); font-size: 12px; color: var(--pulse-fg-2); font-variant-numeric: tabular-nums; }
+
+/* Zone Master Bonus: segmente discrete */
+.pa-fz__bonus {
+  padding: 14px;
+  margin-bottom: 14px;
+  background: var(--pulse-surface);
+  border: var(--pulse-bw) solid var(--pulse-line-strong);
+  border-radius: var(--pulse-radius-2);
+}
+.pa-fz__bonus[data-done="true"] { border-color: var(--pulse-free); }
+.pa-fz__bonushead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.pa-fz__bonustitle { display: flex; flex-direction: column; gap: 2px; }
+.pa-fz__bonustitle b { font-family: var(--pulse-font-display); font-size: 16px; text-transform: uppercase; letter-spacing: -0.02em; }
+.pa-fz__bonustitle span { font-size: 13px; color: var(--pulse-free); font-weight: 600; }
+.pa-fz__bonusfr { font-size: 15px; padding: 6px 10px 5px; color: var(--pulse-free); }
+.pa-fz__segments { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.pa-fz__segments i { display: block; height: 6px; background: var(--pulse-raise); border: 1px solid var(--pulse-line-strong); }
+.pa-fz__segments i[data-on="true"] { background: var(--pulse-free); border-color: var(--pulse-free); }
+.pa-fz__bonus p { margin: 10px 0 0; font-size: 14px; line-height: 1.4; color: var(--pulse-fg-2); }
+
+/* Lista de carduri Mission Pass */
+.pa-fz__quests { display: flex; flex-direction: column; gap: 12px; }
+.pa-fz__quest {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 15px;
+  background: var(--pulse-surface);
+  border: var(--pulse-bw) solid var(--pulse-line);
+  border-radius: var(--pulse-radius-2);
+  transition: border-color var(--pulse-fast) var(--pulse-ease);
+}
+.pa-fz__quest:hover { border-color: var(--pulse-line-strong); }
+.pa-fz__quest[data-status="approved"] { border-color: var(--pulse-free); }
+.pa-fz__quest[data-status="rejected"] { border-color: var(--pulse-crowd); }
+
+.pa-fz__qtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pa-fz__tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pa-fz__lvl { color: var(--pulse-fg); gap: 6px; }
+.pa-fz__lvl[data-lvl="easy"] { color: var(--pulse-free); }
+.pa-fz__lvl[data-lvl="hard"] { color: var(--pulse-crowd); }
+.pa-fz__lvl[data-lvl="home"] { color: var(--pulse-free); }
+.pa-fz__fmt {
+  padding: 5px 8px;
+  border: 1px solid var(--pulse-line-strong);
+  border-radius: var(--pulse-radius-1);
+  background: var(--pulse-base-deep);
+  font-family: var(--pulse-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--pulse-fg-2);
+}
+.pa-fz__areatag {
+  font-family: var(--pulse-font-display);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--pulse-fg-2);
+}
+.pa-fz__stbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--pulse-line-strong);
+  border-radius: var(--pulse-radius-1);
+  font-family: var(--pulse-font-display);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.pa-fz__stbadge[data-st="ok"] { color: var(--pulse-free); border-color: var(--pulse-free); }
+.pa-fz__stbadge[data-st="wait"] { color: var(--pulse-fg); background: var(--pulse-base-deep); }
+.pa-fz__stbadge[data-st="no"] { color: var(--pulse-crowd); border-color: var(--pulse-crowd); }
+
+.pa-fz__title {
+  margin: 0;
+  font-family: var(--pulse-font-display);
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.pa-fz__prompt { margin: -2px 0 0; font-size: 15px; line-height: 1.45; color: var(--pulse-fg-2); }
+
+/* Bara de acțiuni secundare: drumul pe hartă + copiere hashtag */
+.pa-fz__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: stretch; }
+.pa-fz__where,
+.pa-fz__route {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--pulse-touch);
+  padding: 0 11px;
+  background: var(--pulse-base-deep);
+  border: var(--pulse-bw) solid var(--pulse-line-strong);
+  border-radius: var(--pulse-radius-1);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pulse-fg);
+  text-align: left;
+  min-width: 0;
+}
+.pa-fz__where { color: var(--pulse-fg-2); }
+.pa-fz__where svg,
+.pa-fz__route svg { width: 16px; height: 16px; flex: none; color: var(--pulse-free); }
+.pa-fz__where span,
+.pa-fz__route span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.pa-fz__route { cursor: pointer; transition: border-color var(--pulse-fast) var(--pulse-ease), background-color var(--pulse-fast) var(--pulse-ease); }
+.pa-fz__route svg:last-child { color: var(--pulse-fg-2); width: 15px; height: 15px; }
+.pa-fz__route:hover { border-color: var(--pulse-free); background: var(--pulse-raise); }
+.pa-fz__route:hover svg:last-child { color: var(--pulse-free); }
+
+.pa-fz__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: var(--pulse-touch);
+  padding: 0 9px;
+  background: var(--pulse-base-deep);
+  border: var(--pulse-bw) solid var(--pulse-line-strong);
+  border-radius: var(--pulse-radius-1);
+  font-family: var(--pulse-font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--pulse-free);
+  white-space: nowrap;
+  transition: border-color var(--pulse-fast) var(--pulse-ease), background-color var(--pulse-fast) var(--pulse-ease), color var(--pulse-fast) var(--pulse-ease);
+}
+.pa-fz__copy svg { width: 14px; height: 14px; flex: none; }
+.pa-fz__copy:hover { border-color: var(--pulse-free); }
+.pa-fz__copy[data-copied="true"] { background: var(--pulse-free); border-color: var(--pulse-free); color: var(--pulse-on-color); }
+
+/* Scara verticală cu 4 trepte de premii — lizibilă complet la 375–390px */
+.pa-fz__ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--pulse-base-deep);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius-1);
+}
+.pa-fz__metrics { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--pulse-line); }
+.pa-fz__metrics .pa-fr { font-size: 16px; padding: 6px 9px 5px; color: var(--pulse-free); }
+.pa-fz__metrics .pa-fr small { color: var(--pulse-fg-2); }
+.pa-fz__stepcount { margin-left: auto; font-family: var(--pulse-font-mono); font-size: 12px; font-weight: 700; color: var(--pulse-fg-2); font-variant-numeric: tabular-nums; }
+
+.pa-fz__railwrap { position: relative; }
+.pa-fz__vtrack {
+  position: absolute;
+  left: 5px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  background: var(--pulse-line-strong);
+}
+.pa-fz__vtrack > i {
+  display: block;
+  width: 100%;
+  background: var(--pulse-free);
+  transition: height var(--pulse-slow) var(--pulse-ease);
+}
+.pa-fz__vsteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pa-fz__vsteps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 5px 0;
+}
+.pa-fz__vsteps li + li { border-top: 1px solid color-mix(in srgb, var(--pulse-line) 70%, transparent); }
+.pa-fz__node {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  background: var(--pulse-base-deep);
+  border: var(--pulse-bw-2) solid var(--pulse-line-strong);
+}
+.pa-fz__vsteps li[data-on="true"] .pa-fz__node {
+  background: var(--pulse-free);
+  border-color: var(--pulse-free);
+}
+.pa-fz__vsteps li[data-next="true"] .pa-fz__node {
+  border-color: var(--pulse-fg);
+}
+.pa-fz__thresh { display: flex; flex-direction: column; line-height: 1.15; }
+.pa-fz__thresh b {
+  font-family: var(--pulse-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pulse-fg-2);
+  font-variant-numeric: tabular-nums;
+}
+.pa-fz__thresh small {
+  font-family: var(--pulse-font-mono);
+  font-size: 10px;
+  color: var(--pulse-fg-2);
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+.pa-fz__vsteps li[data-on="true"] .pa-fz__thresh b { color: var(--pulse-free); }
+.pa-fz__vsteps li[data-next="true"] .pa-fz__thresh b { color: var(--pulse-fg); }
+
+.pa-fz__rwcol { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.pa-fz__rw { font-size: 13px; line-height: 1.3; color: var(--pulse-fg-2); }
+.pa-fz__vsteps li[data-on="true"] .pa-fz__rw { color: var(--pulse-fg); font-weight: 600; }
+.pa-fz__vsteps li[data-next="true"] .pa-fz__rw { color: var(--pulse-fg); }
+.pa-fz__sp {
+  font-family: var(--pulse-font-display);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border: 1px solid var(--pulse-crowd);
+  color: var(--pulse-crowd);
+}
+.pa-fz__vsteps li[data-on="true"] .pa-fz__sp { border-color: var(--pulse-free); color: var(--pulse-free); }
+
+.pa-fz__act { display: flex; align-items: center; justify-content: flex-end; }
+.pa-fz__claim {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: var(--pulse-radius-1);
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--pulse-free);
+  color: var(--pulse-on-color);
+  white-space: nowrap;
+  transition: transform var(--pulse-fast) var(--pulse-ease);
+}
+.pa-fz__claim:active { transform: scale(0.96); }
+.pa-fz__claimed {
+  font-family: var(--pulse-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--pulse-fg-2);
+}
+.pa-fz__claimed[data-st="no"] { color: var(--pulse-crowd); }
+.pa-fz__need { margin: 0; padding-top: 6px; border-top: 1px dashed var(--pulse-line); font-size: 12px; color: var(--pulse-fg-2); }
+
+.pa-fz__pendingbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  background: var(--pulse-base-deep);
+  border: 1px solid var(--pulse-line-strong);
+  border-radius: var(--pulse-radius-1);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--pulse-fg);
+}
 .pa-fz__state { margin: 0; font-size: 14px; font-weight: 600; color: var(--pulse-fg-2); }
 .pa-fz__state[data-st="ok"] { color: var(--pulse-free); }
 .pa-fz__state[data-st="no"] { color: var(--pulse-crowd); }
-@media (prefers-reduced-motion: reduce) {
-  .pa-fz__card[data-flash="true"], .pa-fz__flashcard, .pa-fz__flash { animation: none; }
-}
-
-/* ---------- Quests: mod, zone pe rând orizontal, niveluri, scara de premii ---------- */
-.pa-fz__mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--pulse-surface); border: var(--pulse-bw) solid var(--pulse-line); border-radius: var(--pulse-radius-2); }
-.pa-fz__mode button { min-height: 44px; border-radius: var(--pulse-radius-2); font-weight: 700; font-size: 14px; color: var(--pulse-fg-2); transition: background-color var(--pulse-fast) var(--pulse-ease), color var(--pulse-fast) var(--pulse-ease); }
-.pa-fz__mode button[aria-selected="true"] { background: var(--pulse-fg); color: var(--pulse-base); }
-.pa-fz__rail { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px 12px; padding: 4px 16px 8px; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.pa-fz__rail::-webkit-scrollbar { display: none; }
-.pa-fz__rail .pa-fz__card { flex: none; width: 152px; min-height: 196px; scroll-snap-align: start; }
-.pa-fz__rail .pa-fz__card:last-child:nth-child(odd) { min-height: 196px; }
-.pa-fz__card[aria-selected="true"] { border-color: var(--pulse-free); box-shadow: inset 0 0 0 1px var(--pulse-free); }
-.pa-fz__pills { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 14px; padding: 0 16px; scrollbar-width: none; }
-.pa-fz__pills::-webkit-scrollbar { display: none; }
-.pa-fz__pills button { flex: none; min-height: 44px; padding: 0 14px; border-radius: var(--pulse-radius-2); font-weight: 600; font-size: 14px; color: var(--pulse-fg-2); box-shadow: inset 0 0 0 var(--pulse-bw) var(--pulse-line-strong); }
-.pa-fz__pills button[aria-selected="true"] { background: var(--pulse-raise-2); color: var(--pulse-fg); box-shadow: inset 0 0 0 var(--pulse-bw) var(--pulse-fg); }
-.pa-fz__all { font-size: 26px !important; margin: 2px 0 12px !important; }
-.pa-fz__head { justify-content: space-between; }
-.pa-fz__tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pa-fz__lvl[data-lvl="easy"] { color: var(--pulse-free); }
-.pa-fz__lvl[data-lvl="medium"] { color: var(--pulse-pop); }
-.pa-fz__lvl[data-lvl="hard"] { color: var(--pulse-crowd); }
-.pa-fz__lvl[data-lvl="home"] { color: var(--pulse-fg); }
-.pa-fz__fmt { padding: 4px 10px; border-radius: var(--pulse-radius-2); font-size: 12px; font-weight: 600; color: var(--pulse-fg-2); background: var(--pulse-raise); }
-.pa-fz__title { font-family: var(--pulse-font-display); font-size: 19px; letter-spacing: -0.02em; line-height: 1.15; }
-.pa-fz__ladder { width: 100%; }
-.pa-fz__stats { margin: 0 0 6px; color: var(--pulse-fg); }
-.pa-fz__track { position: relative; height: 6px; margin: 0 12.5%; background: var(--pulse-raise); border-radius: 3px; overflow: hidden; }
-.pa-fz__track > i { display: block; height: 100%; background: var(--pulse-free); border-radius: 3px; transition: width var(--pulse-slow) var(--pulse-ease); }
-.pa-fz__steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: -9px 0 0; padding: 0; }
-.pa-fz__steps li { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-width: 0; }
-.pa-fz__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--pulse-base); border: var(--pulse-bw-2) solid var(--pulse-line-strong); }
-.pa-fz__steps li[data-on="true"] .pa-fz__dot { background: var(--pulse-free); border-color: var(--pulse-free); }
-.pa-fz__steps b { font-family: var(--pulse-font-mono); font-size: 12px; color: var(--pulse-fg-2); }
-.pa-fz__steps li[data-on="true"] b { color: var(--pulse-free); }
-.pa-fz__rw { font-size: 11px; line-height: 1.25; color: var(--pulse-fg-3); }
-.pa-fz__steps li[data-on="true"] .pa-fz__rw { color: var(--pulse-fg); }
-.pa-fz__steps li[data-sponsor="true"] .pa-fz__rw { color: var(--pulse-pop); }
-.pa-fz__claim { margin-top: 2px; padding: 6px 8px; border-radius: var(--pulse-radius-1); font-size: 11px; font-weight: 700; background: var(--pulse-free); color: var(--pulse-on-color); }
-.pa-fz__claimed { font-size: 11px; font-weight: 700; color: var(--pulse-fg-2); }
-.pa-fz__claimed[data-st="no"] { color: var(--pulse-crowd); }
-.pa-fz__need { margin: 8px 0 0; font-size: 13px; color: var(--pulse-fg-2); }
+.pa-fz__submit { min-height: 48px; }
 
 /* ---------- drumul până la locul unui quest ---------- */
-.pa-fz__where { display: block; margin: 0 0 12px; font-size: 14px; color: var(--pulse-fg-2); }
-.pa-fz__route { width: 100%; min-height: var(--pulse-touch); padding: 0 12px; text-align: left; color: var(--pulse-fg); background: var(--pulse-base-deep); border: var(--pulse-bw) solid var(--pulse-line-strong); cursor: pointer; }
-.pa-fz__route:hover { border-color: var(--pulse-free); }
 .pa-route { position: absolute; inset: 0; z-index: 30; background: var(--pulse-base); }
 .pa-route__map { position: absolute; inset: 0; }
-.pa-route__card { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 10px; padding: 16px 16px calc(var(--pulse-safe-b) + 16px); background: var(--pulse-base-deep); border-top: var(--pulse-bw) solid var(--pulse-line-strong); }
-.pa-route__card .pa-fz__fmt { align-self: flex-start; }
-.pa-route__eta { margin: 0; font-size: 18px; font-weight: 700; color: var(--pulse-free); }
-.pa-route__here { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--pulse-fg-2); }
-.pa-route__here select { flex: 1; min-height: var(--pulse-touch); padding: 0 10px; color: var(--pulse-fg); background: var(--pulse-base); border: var(--pulse-bw) solid var(--pulse-line-strong); font: inherit; }
+.pa-route__card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px calc(var(--pulse-safe-b) + 16px);
+  background: var(--pulse-base-deep);
+  border-top: var(--pulse-bw-2) solid var(--pulse-line-strong);
+}
+.pa-route__top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pa-route__fr { font-size: 18px; color: var(--pulse-free); padding: 6px 10px 5px; }
+.pa-route__eta { margin: 0; font-size: 15px; font-weight: 500; color: var(--pulse-fg-2); }
+.pa-route__here { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--pulse-fg-2); }
+.pa-route__here select {
+  flex: 1;
+  height: var(--pulse-touch);
+  padding: 0 10px;
+  line-height: normal;
+  color: var(--pulse-fg);
+  background: var(--pulse-base);
+  border: var(--pulse-bw) solid var(--pulse-line-strong);
+  border-radius: var(--pulse-radius-1);
+  font: inherit;
+}
+.pa-route__acts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .pa-qmap__in { cursor: grab; touch-action: none; }
 .pa-qmap .pa-map__route { stroke-width: 12; stroke-dasharray: 4 22; }
+

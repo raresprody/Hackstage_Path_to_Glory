@@ -13,7 +13,7 @@ import { QrMark, seedOf } from "./codes";
 import { DragSheet, type Detent } from "./DragSheet";
 import { FestivalZones, type FlashChallenge } from "./FestivalZones";
 import { AREAS, ZONE_BONUS_AT, areaOf, milestoneId, unlockedSteps, type ClipState, type QuestProgress, type ZoneQuest } from "./zoneCatalog";
-import { CloseIcon, OfflineIcon, PulseIcon, QuestIcon, VaultIcon, ZoneIcon } from "./icons";
+import { CheckIcon, CloseIcon, CopyIcon, OfflineIcon, PulseIcon, QuestIcon, VaultIcon, ZoneIcon } from "./icons";
 import { OfferTicket } from "./OfferTicket";
 import { PulseLogo, PulseWordmark } from "./PulseLogo";
 import { PulseMap, type MapLevel } from "./PulseMap";
@@ -877,13 +877,19 @@ export function PulseApp(props: Props) {
                   <QuestRouteMap from={here} to={spot} label={there ? "EȘTI AICI" : `${nameOf(spot).toUpperCase()} · ${min} MIN`} />
                 </div>
                 <div className="pa-route__card">
-                  <span className="pa-fz__fmt">{areaOf(routeFor.area)?.name}</span>
+                  <div className="pa-route__top">
+                    <span className="pa-pass pa-pass--sm pa-pass--free">{areaOf(routeFor.area)?.name ?? nameOf(spot)}</span>
+                    <span className="pa-fr pa-route__fr">
+                      {there ? "0" : `~${min}`}
+                      <small>{there ? "ești aici" : `min · ${min * 80} m`}</small>
+                    </span>
+                  </div>
                   <b className="pa-fz__title">{routeFor.title}</b>
                   <p className="pa-route__eta">
-                    {there ? "Ești deja aici, poți filma acum." : `~${min} min pe jos · ~${min * 80} m până la ${nameOf(spot)}`}
+                    {there ? "Ești deja în zonă — poți filma clipul acum." : `Traseu pietonal până la ${nameOf(spot)}`}
                   </p>
                   <label className="pa-route__here">
-                    Sunt la
+                    <span>Plecare</span>
                     <select value={here} onChange={(e) => setHere(e.target.value)}>
                       {ZONES.map((z) => (
                         <option key={z.id} value={z.id}>
@@ -892,9 +898,22 @@ export function PulseApp(props: Props) {
                       ))}
                     </select>
                   </label>
-                  <button type="button" className="pa-btn pa-btn--line pa-btn--wide" onClick={() => setRouteFor(null)}>
-                    Închide
-                  </button>
+                  <div className="pa-route__acts">
+                    <button
+                      type="button"
+                      className="pa-btn pa-btn--free"
+                      onClick={() => {
+                        const q = routeFor;
+                        setRouteFor(null);
+                        setClipFor(q);
+                      }}
+                    >
+                      Trimite clipul
+                    </button>
+                    <button type="button" className="pa-btn pa-btn--line" onClick={() => setRouteFor(null)}>
+                      Închide
+                    </button>
+                  </div>
                 </div>
               </div>
             );
@@ -1001,40 +1020,83 @@ function ClipSheet({
   onClose: () => void;
 }) {
   const [url, setUrl] = useState("");
-  const [handle, setHandle] = useState("");
+  const [handle, setHandle] = useState(() => (typeof window !== "undefined" ? localStorage.getItem("pulse.handle") ?? "" : ""));
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const copyHashtag = () => {
+    try {
+      void navigator.clipboard?.writeText(`#${c.hashtag}`);
+    } catch {
+      // clipboard indisponibil
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^https?:\/\/\S+$/.test(url.trim())) return setError("Pune linkul clipului, începe cu https://");
-    if (handle.trim().replace(/^@/, "").length < 2) return setError("Scrie numele contului tău.");
+    const cleanHandle = handle.trim().replace(/^@/, "");
+    if (cleanHandle.length < 2) return setError("Scrie numele contului tău.");
+    try {
+      localStorage.setItem("pulse.handle", cleanHandle);
+    } catch {
+      // storage indisponibil
+    }
     setBusy(true);
-    const res = await onSubmit(c, url.trim(), handle.trim().replace(/^@/, ""));
+    const res = await onSubmit(c, url.trim(), cleanHandle);
     setBusy(false);
     if (!res.ok) setError(res.message);
   };
 
   return (
-    <form className="pa-sheet" role="dialog" aria-label="Trimite clipul" onSubmit={send}>
-      <h3>Trimite clipul</h3>
-      <p className="pa-sheet__row">
-        {c.prompt} La {zoneName}, cu #{c.hashtag}.
-      </p>
+    <form className="pa-sheet pa-csheet" role="dialog" aria-label="Trimite clipul" onSubmit={send}>
+      <div className="pa-csheet__head">
+        <div>
+          <span className="pa-pass pa-pass--sm pa-pass--free">{zoneName}</span>
+          <h3>{c.title}</h3>
+        </div>
+        <button type="button" className="pa-btn pa-btn--line pa-csheet__x" onClick={onClose} aria-label="Închide">
+          <CloseIcon width={20} height={20} />
+        </button>
+      </div>
+      <p className="pa-csheet__prompt">{c.prompt}</p>
+      <div className="pa-csheet__meta">
+        <div className="pa-csheet__reward">
+          <span>Premiu la aprobare</span>
+          <b>{c.reward_label}</b>
+        </div>
+        <button type="button" className="pa-fz__copy" data-copied={copied || undefined} onClick={copyHashtag}>
+          {copied ? <CheckIcon /> : <CopyIcon />}
+          <span>{copied ? "Copiat" : `#${c.hashtag}`}</span>
+        </button>
+      </div>
       <label className="pa-field">
-        <span>Linkul clipului</span>
-        <input type="url" inputMode="url" value={url} onChange={(e) => (setUrl(e.target.value), setError(""))} placeholder="https://" autoComplete="off" />
+        <span>Linkul clipului publicat</span>
+        <input
+          type="url"
+          inputMode="url"
+          value={url}
+          onChange={(e) => (setUrl(e.target.value), setError(""))}
+          placeholder="https://"
+          autoComplete="off"
+        />
       </label>
       <label className="pa-field">
-        <span>Contul tău</span>
-        <input type="text" value={handle} onChange={(e) => (setHandle(e.target.value), setError(""))} autoComplete="off" />
+        <span>Contul tău (fără @)</span>
+        <input
+          type="text"
+          value={handle}
+          onChange={(e) => (setHandle(e.target.value), setError(""))}
+          placeholder="exemplu.creator"
+          autoComplete="off"
+        />
       </label>
       {error && <p className="pa-error">{error}</p>}
-      <button type="submit" className="pa-btn pa-btn--free" disabled={busy}>
-        {busy ? "Se trimite" : "Trimite clipul"}
-      </button>
-      <button type="button" className="pa-btn pa-btn--line" onClick={onClose}>
-        Închide
+      <button type="submit" className="pa-btn pa-btn--free pa-btn--wide" disabled={busy}>
+        {busy ? "Se trimite..." : "Trimite la verificare"}
       </button>
     </form>
   );

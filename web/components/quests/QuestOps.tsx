@@ -74,7 +74,7 @@ export function QuestOps() {
   ];
 
   return (
-    <div className="cc" style={{ height: "auto", minHeight: "100dvh" }}>
+    <div className="cc" style={{ height: "auto", minHeight: "100dvh", ["--pulse-pop" as string]: "var(--pulse-crowd)" }}>
       <header className="cc-head">
         <div className="cc-title">
           <h1>
@@ -282,10 +282,10 @@ function DemoSimulator({ clips, busy, run, titles }: { clips: Clip[]; busy: bool
         <button type="button" disabled={busy || !chosen} className="cc-btn cc-btn--go" onClick={() => run(`Viral spike pe @${chosen?.creator}`, () => demoClip(id, "viral"))}>
           Viral spike
         </button>
-        <button type="button" disabled={busy || !chosen} className="cc-btn" onClick={() => run(`Atac de boți pe @${chosen?.creator}`, () => demoClip(id, "bots"))}>
+        <button type="button" disabled={busy || !chosen} className="cc-btn text-crowd" onClick={() => run(`Atac de boți pe @${chosen?.creator}`, () => demoClip(id, "bots"))}>
           Atac de boți
         </button>
-        <button type="button" disabled={busy || !chosen} className="cc-btn" onClick={() => run(`@${chosen?.creator} a șters clipul după premiu`, () => demoClip(id, "deleted"))}>
+        <button type="button" disabled={busy || !chosen} className="cc-btn text-crowd" onClick={() => run(`@${chosen?.creator} a șters clipul după premiu`, () => demoClip(id, "deleted"))}>
           Post &amp; delete
         </button>
       </div>

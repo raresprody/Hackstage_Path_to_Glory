@@ -2,7 +2,7 @@
 
 // Tab-ul Quests din /app: În festival (zonele, fiecare cu quest-urile ei) sau Acasă (câștigi bilete).
 // Fiecare quest are un nivel (Easy / Medium / Hard) și o scară de premii pe vizualizări: după ce trimiți
-// clipul, bara se umple din vizualizările și like-urile lui, iar treptele deblocate au „Claim QR”.
+// clipul, bara se umple din vizualizările și like-urile lui, iar treptele deblocate au QR pentru bar/intrare.
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
@@ -18,17 +18,31 @@ import {
   type QuestProgress,
   type ZoneQuest,
 } from "./zoneCatalog";
-import { BassIcon, ChillIcon, FoodIcon, GateIcon, StageIcon } from "./icons";
+import {
+  ArrowRightIcon,
+  BassIcon,
+  BoltIcon,
+  CheckIcon,
+  ChillIcon,
+  CopyIcon,
+  FoodIcon,
+  GateIcon,
+  HomeIcon,
+  RouteIcon,
+  StageIcon,
+} from "./icons";
 
 const ICONS = { stage: StageIcon, bass: BassIcon, food: FoodIcon, chill: ChillIcon, gate: GateIcon } as const;
 const HIGH = 0.75;
-const LEVELS: { id: Difficulty | "all"; label: string }[] = [
-  { id: "all", label: "Toate" },
-  { id: "easy", label: "Easy" },
-  { id: "medium", label: "Medium" },
-  { id: "hard", label: "Hard" },
+const FREE = 0.4;
+const LEVELS: { id: Difficulty | "all"; label: string; bars: number }[] = [
+  { id: "all", label: "Toate", bars: 0 },
+  { id: "easy", label: "Easy", bars: 1 },
+  { id: "medium", label: "Medium", bars: 2 },
+  { id: "hard", label: "Hard", bars: 3 },
 ];
 const LEVEL_NAME: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
+const LEVEL_BARS: Record<Difficulty, number> = { easy: 1, medium: 2, hard: 3 };
 
 export type FlashChallenge = AppChallenge & { area?: string | null };
 
@@ -53,183 +67,348 @@ type Props = {
 
 const short = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1).replace(".0", "")}k` : String(Math.round(n)));
 
+function LevelBars({ active }: { active: number }) {
+  return (
+    <span className="pa-fz__bars" aria-hidden>
+      <i data-on={active >= 1 || undefined} />
+      <i data-on={active >= 2 || undefined} />
+      <i data-on={active >= 3 || undefined} />
+    </span>
+  );
+}
+
 export function FestivalZones(props: Props) {
   const { quests, flashes, zones, progress, mapOf, onFlash } = props;
   const [mode, setMode] = useState<"festival" | "home">("festival");
   const [area, setArea] = useState<AreaId | null>(null);
   const [level, setLevel] = useState<Difficulty | "all">("all");
 
-  const questsIn = (a: AreaId) => quests.filter((q) => q.area === a);
+  const festivalQuests = quests.filter((q) => q.mode === "festival");
+  const homeQuests = quests.filter((q) => q.mode === "home");
+  const questsIn = (a: AreaId) => festivalQuests.filter((q) => q.area === a);
   const flashIn = (a: AreaId) => flashes.find((f) => f.area === a);
-  const busy = (a: Area) => (zones.find((z) => z.map_id === mapOf(a.wire))?.occupancy ?? 0) >= HIGH;
+  const zoneInfo = (a: Area) => zones.find((z) => z.map_id === mapOf(a.wire));
   const done = (a: AreaId) => questsIn(a).filter((q) => progress[q.quest_id]?.status === "approved").length;
+  const totalApproved = quests.filter((q) => progress[q.quest_id]?.status === "approved").length;
+
+  const baseFestival = festivalQuests.filter((q) => !area || q.area === area);
 
   const list =
     mode === "home"
-      ? quests.filter((q) => q.mode === "home")
-      : quests.filter((q) => q.mode === "festival" && (!area || q.area === area) && (level === "all" || q.difficulty === level));
+      ? homeQuests
+      : baseFestival.filter((q) => level === "all" || q.difficulty === level);
   const open = AREAS.find((a) => a.id === area);
-  const flash = open ? flashIn(open.id) : undefined;
+  const flash = open ? flashIn(open.id) : flashes[0];
 
   return (
-    <div className="pa-scroll">
-      <div className="pa-fz__mode" role="tablist" aria-label="Mod">
-        <button type="button" role="tab" aria-selected={mode === "festival"} onClick={() => setMode("festival")}>
-          În festival
-        </button>
-        <button type="button" role="tab" aria-selected={mode === "home"} onClick={() => setMode("home")}>
-          Acasă · câștigi bilete
-        </button>
+    <div className="pa-scroll pa-fz">
+      <div className="pa-fz__top">
+        <div className="pa-fz__mode" role="tablist" aria-label="Mod quest-uri">
+          <button type="button" role="tab" aria-selected={mode === "festival"} onClick={() => setMode("festival")}>
+            <StageIcon />
+            <span>În festival</span>
+            <small>{festivalQuests.length}</small>
+          </button>
+          <button type="button" role="tab" aria-selected={mode === "home"} onClick={() => setMode("home")}>
+            <HomeIcon />
+            <span>Acasă · Bilete</span>
+            <small>{homeQuests.length}</small>
+          </button>
+        </div>
+        {totalApproved > 0 && (
+          <div className="pa-fz__summary" role="status">
+            <span className="pa-dot pa-dot--free" />
+            <span>
+              <b>{totalApproved}</b> {totalApproved === 1 ? "clip aprobat" : "clipuri aprobate"}
+            </span>
+          </div>
+        )}
       </div>
 
       {mode === "festival" ? (
         <>
-          <div className="pa-fz__rail" role="tablist" aria-label="Zone">
+          <div className="pa-fz__rail" role="tablist" aria-label="Zonele festivalului">
             {AREAS.map((a) => {
               const Icon = ICONS[a.icon];
               const f = flashIn(a.id);
-              const n = questsIn(a.id).length + (f ? 1 : 0);
+              const z = zoneInfo(a);
+              const occ = z?.occupancy ?? 0.5;
+              const tone = occ >= HIGH ? "crowd" : occ <= FREE ? "free" : "mid";
+              const completed = done(a.id);
+              const total = questsIn(a.id).length;
+              const selected = area === a.id;
               return (
                 <button
                   key={a.id}
                   type="button"
                   role="tab"
-                  aria-selected={area === a.id}
+                  aria-selected={selected}
                   className="pa-fz__card"
                   data-flash={f ? "true" : undefined}
-                  onClick={() => setArea(area === a.id ? null : a.id)}
+                  onClick={() => setArea(selected ? null : a.id)}
                 >
-                  <span className="pa-fz__icon">
-                    <Icon />
-                  </span>
+                  <div className="pa-fz__cardtop">
+                    <span className="pa-fz__icon">
+                      <Icon />
+                    </span>
+                    <span className="pa-fz__zstat" data-tone={tone}>
+                      <span className={`pa-dot pa-dot--${tone}`} />
+                      {z ? `${z.queue_minutes} min` : a.vibe}
+                    </span>
+                  </div>
                   <b className="pa-fz__name">{a.name}</b>
                   <span className="pa-fz__nick">{a.nick}</span>
-                  <span className="pa-pass pa-pass--sm pa-fz__vibe">{a.vibe}</span>
-                  <span className="pa-fz__count">
-                    {n} {n === 1 ? "quest" : "quest-uri"}
-                  </span>
-                  {f ? <span className="pa-fz__flash">Flash quest acum</span> : busy(a) ? <span className="pa-fz__hot">Activitate mare</span> : null}
+                  <div className="pa-fz__cardfoot">
+                    <span className="pa-fz__count">
+                      {completed > 0 ? `${completed}/${total} gata` : `${total + (f ? 1 : 0)} ${total + (f ? 1 : 0) === 1 ? "quest" : "quest-uri"}`}
+                    </span>
+                    {f ? (
+                      <span className="pa-fz__flash">
+                        <BoltIcon />
+                        Flash
+                      </span>
+                    ) : tone === "crowd" ? (
+                      <span className="pa-fz__hot">Coadă</span>
+                    ) : tone === "free" ? (
+                      <span className="pa-fz__free">Liber</span>
+                    ) : null}
+                  </div>
                 </button>
               );
             })}
           </div>
 
-          <div className="pa-fz__pills" role="tablist" aria-label="Nivel">
+          {!open && flash && (
+            <button type="button" className="pa-fz__flashcard" onClick={() => onFlash(flash)}>
+              <div className="pa-fz__flashhead">
+                <span className="pa-pass pa-pass--sm pa-pass--crowd">
+                  <BoltIcon />
+                  Flash live · {areaOf(flash.area)?.name ?? flash.host}
+                </span>
+                <span className="pa-fz__mono">{flash.slots_left} locuri</span>
+              </div>
+              <b className="pa-fz__flashtitle">{flash.title}</b>
+              <span className="pa-fz__flashsub">
+                {flash.reward_label}
+                <ArrowRightIcon />
+              </span>
+            </button>
+          )}
+
+          <div className="pa-fz__pills" role="tablist" aria-label="Dificultate">
             {LEVELS.map((l) => (
               <button key={l.id} type="button" role="tab" aria-selected={level === l.id} onClick={() => setLevel(l.id)}>
-                {l.label}
+                {l.bars > 0 && <LevelBars active={l.bars} />}
+                <span>{l.label}</span>
               </button>
             ))}
           </div>
 
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={area ?? "all"} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
+            <motion.div
+              key={`${area ?? "all"}-${level}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16 }}
+            >
               {open ? (
                 <>
                   <header className="pa-fz__head">
-                    <div>
-                      <h2 className="pulse-display">{open.name}</h2>
-                      <p className="pa-fz__nick">
-                        {open.nick} · {open.vibe}
-                      </p>
+                    <div className="pa-fz__headmain">
+                      <h2 className="pulse-display pa-fz__all">{open.name}</h2>
+                      <span className="pa-pass pa-pass--sm pa-fz__vibe">{open.vibe}</span>
                     </div>
-                    <button type="button" className="pa-btn pa-btn--text" onClick={() => setArea(null)}>
-                      Toate zonele
+                    <button type="button" className="pa-btn pa-btn--text pa-fz__reset" onClick={() => setArea(null)}>
+                      Toate
                     </button>
                   </header>
-                  {flash && (
+                  {flash && flash.area === open.id && (
                     <button type="button" className="pa-fz__flashcard" onClick={() => onFlash(flash)}>
-                      <span className="pa-fz__flash">Flash quest acum</span>
-                      <b>{flash.title}</b>
-                      <span>
-                        {flash.reward_label} · {flash.slots_left} locuri
+                      <div className="pa-fz__flashhead">
+                        <span className="pa-pass pa-pass--sm pa-pass--crowd">
+                          <BoltIcon />
+                          Flash live
+                        </span>
+                        <span className="pa-fz__mono">{flash.slots_left} locuri</span>
+                      </div>
+                      <b className="pa-fz__flashtitle">{flash.title}</b>
+                      <span className="pa-fz__flashsub">
+                        {flash.reward_label}
+                        <ArrowRightIcon />
                       </span>
                     </button>
                   )}
-                  <ZoneBonus done={done(open.id)} total={questsIn(open.id).length} />
+                  <ZoneBonus done={done(open.id)} total={questsIn(open.id).length} areaName={open.name} />
                 </>
               ) : (
-                <h2 className="pulse-display pa-fz__all">Toate zonele</h2>
+                <header className="pa-fz__head">
+                  <h2 className="pulse-display pa-fz__all">Toate zonele</h2>
+                  <span className="pa-fr pa-fz__total">{list.length}</span>
+                </header>
               )}
-              <QuestList {...props} list={list} empty="Niciun quest la nivelul ăsta aici. Încearcă alt nivel sau altă zonă." />
+              <QuestList {...props} showArea={!open} list={list} empty="Niciun quest la nivelul selectat în această zonă." />
             </motion.div>
           </AnimatePresence>
         </>
       ) : (
         <>
-          <h2 className="pulse-display pa-fz__all">Acasă</h2>
-          <p className="pa-fz__lead">N-ai ajuns azi? Postează de acasă și câștigă bilete pentru mâine.</p>
-          <QuestList {...props} list={list} empty="Niciun quest de acasă acum." />
+          <header className="pa-fz__head">
+            <h2 className="pulse-display pa-fz__all">Acasă</h2>
+            <span className="pa-pass pa-pass--sm pa-pass--free">Câștigi bilete</span>
+          </header>
+          <p className="pa-fz__lead">Nu ai ajuns azi la festival? Filmează un clip de acasă cu #NibiruPulse și deblochezi reduceri sau bilete pentru mâine.</p>
+          <QuestList {...props} showArea={false} list={list} empty="Niciun quest de acasă activ în acest moment." />
         </>
       )}
     </div>
   );
 }
 
-function ZoneBonus({ done, total }: { done: number; total: number }) {
-  const pct = Math.round((Math.min(done, ZONE_BONUS_AT) / ZONE_BONUS_AT) * 100);
+function ZoneBonus({ done, total, areaName }: { done: number; total: number; areaName: string }) {
+  const clamped = Math.min(done, ZONE_BONUS_AT);
+  const unlocked = done >= ZONE_BONUS_AT;
   return (
-    <section className="pa-fz__bonus" aria-label="Zone Master Bonus">
+    <section className="pa-fz__bonus" data-done={unlocked ? "true" : undefined} aria-label="Zone Master Bonus">
       <div className="pa-fz__bonushead">
-        <b>Zone Master Bonus</b>
-        <span className="pa-fz__mono">
-          {Math.min(done, ZONE_BONUS_AT)}/{ZONE_BONUS_AT}
+        <div className="pa-fz__bonustitle">
+          <b>Premiu secret · {areaName}</b>
+          <span>Merch Nibiru în Vault</span>
+        </div>
+        <span className="pa-fr pa-fz__bonusfr">
+          {clamped}/{ZONE_BONUS_AT}
         </span>
       </div>
-      <div className="pa-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <i style={{ width: `${pct}%` }} />
+      <div className="pa-fz__segments" role="progressbar" aria-valuenow={clamped} aria-valuemin={0} aria-valuemax={ZONE_BONUS_AT}>
+        {Array.from({ length: ZONE_BONUS_AT }, (_, i) => (
+          <i key={i} data-on={i < clamped || undefined} />
+        ))}
       </div>
       <p>
-        {done >= ZONE_BONUS_AT
-          ? "Ai deblocat premiul secret al zonei. Îl găsești în Vault."
-          : `Completează ${ZONE_BONUS_AT}/${total} quest-uri în zona asta → premiu secret`}
+        {unlocked
+          ? "Deblocat. Voucherul pentru merch te așteaptă în Vault."
+          : `Aprobă ${ZONE_BONUS_AT} din cele ${total} quest-uri ale zonei ca să deblochezi premiul secret.`}
       </p>
     </section>
   );
 }
 
-function QuestList({ list, empty, progress, sent, vault, onSubmit, onClaim, onRoute }: Props & { list: ZoneQuest[]; empty: string }) {
+function QuestList({
+  list,
+  empty,
+  showArea,
+  progress,
+  sent,
+  vault,
+  onSubmit,
+  onClaim,
+  onRoute,
+}: Props & { list: ZoneQuest[]; empty: string; showArea: boolean }) {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
   if (!list.length) return <p className="pa-empty">{empty}</p>;
+
+  const copyTag = (questId: string, tag: string) => {
+    try {
+      void navigator.clipboard?.writeText(`#${tag}`);
+    } catch {
+      // clipboard indisponibil
+    }
+    setCopiedId(questId);
+    setTimeout(() => setCopiedId((cur) => (cur === questId ? null : cur)), 1800);
+  };
+
   return (
     <div className="pa-fz__quests">
       {list.map((q) => {
         const p = progress[q.quest_id];
         const st = p?.status ?? (sent[q.quest_id] ? "pending" : undefined);
+        const areaInfo = areaOf(q.area);
+        const copied = copiedId === q.quest_id;
+
         return (
-          <motion.article key={q.quest_id} layout className="pa-fz__quest">
-            <div className="pa-fz__tags">
-              {q.difficulty ? (
-                <span className="pa-pass pa-pass--sm pa-fz__lvl" data-lvl={q.difficulty}>
-                  {LEVEL_NAME[q.difficulty]}
+          <motion.article
+            key={q.quest_id}
+            layout
+            className="pa-fz__quest"
+            data-status={st}
+          >
+            <div className="pa-fz__qtop">
+              <div className="pa-fz__tags">
+                {q.difficulty ? (
+                  <span className="pa-pass pa-pass--sm pa-fz__lvl" data-lvl={q.difficulty}>
+                    <LevelBars active={LEVEL_BARS[q.difficulty]} />
+                    {LEVEL_NAME[q.difficulty]}
+                  </span>
+                ) : (
+                  <span className="pa-pass pa-pass--sm pa-fz__lvl" data-lvl="home">
+                    Bilete
+                  </span>
+                )}
+                <span className="pa-fz__fmt">{q.format_tag}</span>
+              </div>
+              {st === "approved" ? (
+                <span className="pa-fz__stbadge" data-st="ok">
+                  <span className="pa-dot pa-dot--free" />
+                  Activ
+                </span>
+              ) : st === "pending" ? (
+                <span className="pa-fz__stbadge" data-st="wait">
+                  Verificare
+                </span>
+              ) : st === "rejected" ? (
+                <span className="pa-fz__stbadge" data-st="no">
+                  Respins
+                </span>
+              ) : showArea && areaInfo ? (
+                <span className="pa-fz__areatag">{areaInfo.name}</span>
+              ) : null}
+            </div>
+
+            <h3 className="pa-fz__title">{q.title}</h3>
+            <p className="pa-fz__prompt">{q.prompt}</p>
+
+            <div className="pa-fz__bar">
+              {q.mode === "home" ? (
+                <span className="pa-fz__where">
+                  <HomeIcon />
+                  <span>De acasă · la intrare</span>
                 </span>
               ) : (
-                <span className="pa-pass pa-pass--sm pa-fz__lvl" data-lvl="home">
-                  Bilete
-                </span>
+                <button type="button" className="pa-fz__route" onClick={() => onRoute(q)}>
+                  <RouteIcon />
+                  <span>Drumul · {areaInfo?.name ?? "Festival"}</span>
+                  <ArrowRightIcon />
+                </button>
               )}
-              <span className="pa-fz__fmt">{q.format_tag}</span>
-            </div>
-            <b className="pa-fz__title">{q.title}</b>
-            <p className="pa-fz__prompt">{q.prompt}</p>
-            {q.mode === "home" ? (
-              <p className="pa-fz__where">Se face de acasă</p>
-            ) : (
-              <button type="button" className="pa-fz__where pa-fz__route" onClick={() => onRoute(q)}>
-                Arată drumul · {areaOf(q.area)?.name ?? "festival"}
+              <button
+                type="button"
+                className="pa-fz__copy"
+                data-copied={copied || undefined}
+                onClick={() => copyTag(q.quest_id, q.hashtag)}
+                aria-label={`Copiază hashtagul #${q.hashtag}`}
+              >
+                {copied ? <CheckIcon /> : <CopyIcon />}
+                <span>{copied ? "Copiat" : `#${q.hashtag}`}</span>
               </button>
-            )}
+            </div>
+
             <Ladder q={q} p={p?.status === "approved" ? p : undefined} vault={vault} onClaim={onClaim} />
+
             {st === "approved" ? null : st === "pending" ? (
-              <p className="pa-fz__state">Clip trimis, se verifică. Scara pornește după aprobare.</p>
+              <div className="pa-fz__pendingbox" role="status">
+                <span className="pa-live__dot" />
+                <span>Clip trimis la moderare. Treapta 1 pornește imediat după aprobare.</span>
+              </div>
             ) : (
               <>
                 {st === "rejected" && (
                   <p className="pa-fz__state" data-st="no">
-                    Clipul n-a trecut verificarea.
+                    Clipul nu a trecut verificarea. Poți trimite un alt clip valid.
                   </p>
                 )}
-                <button type="button" className="pa-btn pa-btn--free pa-btn--wide" onClick={() => onSubmit(q)}>
-                  Trimite clipul
+                <button type="button" className="pa-btn pa-btn--free pa-btn--wide pa-fz__submit" onClick={() => onSubmit(q)}>
+                  {st === "rejected" ? "Trimite alt clip" : "Trimite clipul"}
                 </button>
               </>
             )}
@@ -240,56 +419,108 @@ function QuestList({ list, empty, progress, sent, vault, onSubmit, onClaim, onRo
   );
 }
 
-function Ladder({ q, p, vault, onClaim }: { q: ZoneQuest; p?: QuestProgress; vault: Record<string, string>; onClaim: (q: ZoneQuest, step: number) => void }) {
+function Ladder({
+  q,
+  p,
+  vault,
+  onClaim,
+}: {
+  q: ZoneQuest;
+  p?: QuestProgress;
+  vault: Record<string, string>;
+  onClaim: (q: ZoneQuest, step: number) => void;
+}) {
   const ms = q.milestones;
   const views = p?.views ?? 0;
   const likes = p?.likes ?? 0;
   const got = new Set(p?.unlocked ?? []);
   const top = p ? Math.max(-1, ...got) : -1;
-  // umplerea barei: treptele deblocate + cât din drum spre următoarea (vizualizări și like-uri, cea mai mică parte)
   const next = ms[top + 1];
   const prev = ms[Math.max(top, 0)];
   const part =
-    p && next ? Math.max(0, Math.min(1, (views - prev.views) / Math.max(1, next.views - prev.views), (likes - prev.min_likes) / Math.max(1, next.min_likes - prev.min_likes))) : 0;
-  const fill = top < 0 ? 0 : Math.min(100, ((top + part) / (ms.length - 1)) * 100);
-  const missing = p && next ? [next.views > views && `${short(next.views - views)} views`, next.min_likes > likes && `${short(next.min_likes - likes)} likes`].filter(Boolean).join(" și ") : "";
+    p && next
+      ? Math.max(
+          0,
+          Math.min(
+            1,
+            (views - prev.views) / Math.max(1, next.views - prev.views),
+            (likes - prev.min_likes) / Math.max(1, next.min_likes - prev.min_likes),
+          ),
+        )
+      : 0;
+  const fill = top < 0 ? 0 : Math.min(100, ((top + part) / Math.max(1, ms.length - 1)) * 100);
+  const missing =
+    p && next
+      ? [next.views > views && `${short(next.views - views)} viz.`, next.min_likes > likes && `${short(next.min_likes - likes)} like-uri`]
+          .filter(Boolean)
+          .join(" + ")
+      : "";
 
   return (
     <div className="pa-fz__ladder">
       {p && (
-        <p className="pa-fz__mono pa-fz__stats">
-          {short(views)} views · {short(likes)} likes
-        </p>
+        <div className="pa-fz__metrics">
+          <span className="pa-fr">
+            {short(views)}
+            <small>viz.</small>
+          </span>
+          <span className="pa-fr">
+            {short(likes)}
+            <small>like-uri</small>
+          </span>
+          <span className="pa-fz__stepcount">
+            {got.size}/{ms.length} trepte
+          </span>
+        </div>
       )}
-      <div className="pa-fz__track" aria-hidden>
-        <i style={{ width: `${fill}%` }} />
+
+      <div className="pa-fz__railwrap">
+        <div className="pa-fz__vtrack" aria-hidden>
+          <i style={{ height: `${fill}%` }} />
+        </div>
+        <ol className="pa-fz__vsteps">
+          {ms.map((m, i) => {
+            const on = got.has(i);
+            const isNext = p && !on && i === top + 1;
+            const vs = vault[milestoneId(q.quest_id, i)];
+            return (
+              <li
+                key={i}
+                data-on={on ? "true" : undefined}
+                data-next={isNext ? "true" : undefined}
+                data-sponsor={m.sponsor ? "true" : undefined}
+              >
+                <span className="pa-fz__node" aria-hidden />
+                <div className="pa-fz__thresh">
+                  <b>{i === 0 ? "POSTAT" : `${short(m.views)}${i === ms.length - 1 ? "+" : ""}`}</b>
+                  {m.min_likes > 0 && <small>{short(m.min_likes)} like</small>}
+                </div>
+                <div className="pa-fz__rwcol">
+                  <span className="pa-fz__rw">{m.reward_label}</span>
+                  {m.sponsor && <span className="pa-fz__sp">Marele premiu</span>}
+                </div>
+                <div className="pa-fz__act">
+                  {on ? (
+                    vs === "revoked" ? (
+                      <span className="pa-fz__claimed" data-st="no">
+                        Anulat
+                      </span>
+                    ) : vs === "redeemed" ? (
+                      <span className="pa-fz__claimed">Folosit</span>
+                    ) : (
+                      <button type="button" className="pa-fz__claim" onClick={() => onClaim(q, i)}>
+                        Arată QR
+                      </button>
+                    )
+                  ) : null}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
-      <ol className="pa-fz__steps">
-        {ms.map((m, i) => {
-          const on = got.has(i);
-          const vs = vault[milestoneId(q.quest_id, i)];
-          return (
-            <li key={i} data-on={on ? "true" : undefined} data-sponsor={m.sponsor ? "true" : undefined}>
-              <span className="pa-fz__dot" />
-              <b>{i === 0 ? "Postat" : `${short(m.views)}${i === ms.length - 1 ? "+" : ""}`}</b>
-              <span className="pa-fz__rw">{m.reward_label}</span>
-              {on &&
-                (vs === "revoked" ? (
-                  <span className="pa-fz__claimed" data-st="no">
-                    Anulat
-                  </span>
-                ) : vs === "redeemed" ? (
-                  <span className="pa-fz__claimed">Folosit</span>
-                ) : (
-                  <button type="button" className="pa-fz__claim" onClick={() => onClaim(q, i)}>
-                    Claim QR
-                  </button>
-                ))}
-            </li>
-          );
-        })}
-      </ol>
-      {missing && <p className="pa-fz__need">Până la următorul premiu: mai ai nevoie de {missing}.</p>}
+
+      {missing && <p className="pa-fz__need">Următoarea treaptă: mai ai nevoie de {missing}.</p>}
     </div>
   );
 }
