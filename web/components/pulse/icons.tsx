@@ -1,4 +1,4 @@
-// Iconițele din /app: stroke 2, capete drepte, colțuri ascuțite (setul primit pentru tab bar).
+// Iconițele din /app, copiate exact din SVG-urile primite (viewBox 24, fill none, stroke 2, fără alte atribute).
 
 import type { SVGProps } from "react";
 
@@ -7,8 +7,6 @@ const base = {
   fill: "none",
   stroke: "currentColor",
   strokeWidth: 2,
-  strokeLinecap: "square",
-  strokeLinejoin: "miter",
   "aria-hidden": true,
 } as const;
 
