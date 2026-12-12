@@ -111,6 +111,20 @@ Valorile posibile pentru `outcome`:
 - `within_margin: false` înseamnă că recompensa costă peste 40% din coșul mediu. La Sponsor Arena, unde coșul e de 28 RON, merch-ul iese din calcul.
 - Ce a învățat bandit-ul rămâne și după `/sim/reset`, așa că învață de la o seară la alta. Se pierde doar la repornirea serverului.
 
+## Prognoza (T12)
+
+`State.forecast` are câte un element pe zonă, calculat la fiecare minut de festival:
+
+```json
+{ "zone": "mainstage", "queue_15": 17.4, "queue_30": 21.0, "occupancy_15": 0.97, "occupancy_30": 1.02 }
+```
+
+- **Modelul:** LightGBM, antrenat pe 40 de seri simulate și testat pe alte 10, pe care nu le-a văzut. Seările diferă între ele prin câți oameni vin, cât de devreme ajung, cât de cald e și cât de mult atrage fiecare set.
+- **KPI-ul `forecast_error`:** eroarea medie a prognozei cozii la 15 minute. Eticheta lui spune și eroarea regulii bazate doar pe program, ca termen de comparație.
+- **Avertizare:** când prognoza vede o coadă de peste 10 minute care încă nu există, jurnalul de decizii primește o intrare care începe cu „Prognoză:”.
+- **Ofertele rămân reactive.** Am testat oferte declanșate de prognoză și au salvat mai puțin. Detaliile sunt în `docs/results/t12-forecast.json`.
+- **Reantrenare:** `cd ai && PYTHONPATH=. uv run python scripts/train_forecast.py`. Modelele se scriu în `ai/models/` și intră în imaginea Docker.
+
 ## Quest-uri și clipuri (T31, T22)
 
 Când motorul pune o ofertă pe ecranul de lângă o coadă, lansează și un flash quest de 30 de minute de festival într-o zonă goală (sub 50%). Regulile:
@@ -167,6 +181,7 @@ Un telefon primește cel mult un premiu pe quest. La scanare, un premiu revocat 
 | `ugc_clips` | clipuri aprobate |
 | `ugc_views` | vizualizări, simulate |
 | `ugc_cpm` | costul premiilor la 1.000 de vizualizări, în RON |
+| `forecast_error` | eroarea prognozei cozii la 15 min, în minute (T12) |
 
 ## Payload semnat și voucher (D2–D4)
 
@@ -208,7 +223,7 @@ Fiecare mesaj are forma `{ "type": "...", "ts": <unix>, "data": {...} }`.
 
 `web/public/demo/scenario.json` e o seară completă cu seed-ul 7, exportată cu `cd ai && PYTHONPATH=. uv run python scripts/export_scenario.py`. Conține:
 
-- **`frames`:** un cadru pe minut de festival, cu `zones` pe coloanele din `zone_fields`, `kpis` și ofertele active.
+- **`frames`:** un cadru pe minut de festival, cu `zones` pe coloanele din `zone_fields`, `kpis`, ofertele și quest-urile active și `forecast` (zonă → `[queue_15, occupancy_15]`).
 - **`offers`:** ofertele semnate cu o cheie de demo, cu `from_minute` și `to_minute`. Expiră la 30 de zile după export.
 - **`quests`:** quest-urile serii, cu `from_minute` și `to_minute`.
 - **`clips`:** cele mai văzute 60 de clipuri aprobate, cu `from_minute`.

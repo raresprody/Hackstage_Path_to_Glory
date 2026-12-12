@@ -1583,7 +1583,8 @@
        "quest_visits",
        "ugc_clips",
        "ugc_views",
-       "ugc_cpm"
+       "ugc_cpm",
+       "forecast_error"
       ],
       "title": "Id"
      },
@@ -2085,6 +2086,14 @@
       "type": "array",
       "title": "Quests",
       "description": "quest-urile active (T31)"
+     },
+     "forecast": {
+      "items": {
+       "$ref": "#/components/schemas/ZoneForecast"
+      },
+      "type": "array",
+      "title": "Forecast",
+      "description": "prognoza pe zone (T12)"
      }
     },
     "type": "object",
@@ -2407,6 +2416,47 @@
      "abandoned"
     ],
     "title": "Zone"
+   },
+   "ZoneForecast": {
+    "properties": {
+     "zone": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Zone"
+     },
+     "queue_15": {
+      "type": "number",
+      "title": "Queue 15",
+      "description": "coada estimată peste 15 minute de festival, în minute"
+     },
+     "queue_30": {
+      "type": "number",
+      "title": "Queue 30"
+     },
+     "occupancy_15": {
+      "type": "number",
+      "title": "Occupancy 15"
+     },
+     "occupancy_30": {
+      "type": "number",
+      "title": "Occupancy 30"
+     }
+    },
+    "type": "object",
+    "required": [
+     "zone",
+     "queue_15",
+     "queue_30",
+     "occupancy_15",
+     "occupancy_30"
+    ],
+    "title": "ZoneForecast",
+    "description": "Prognoza pentru o zonă (T12), din modelul LightGBM."
    }
   }
  }

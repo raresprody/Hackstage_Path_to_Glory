@@ -1,0 +1,25 @@
+{
+ "nights": 10,
+ "seeds": "1-10",
+ "note": "medie pe seară, simulare cu date fictive",
+ "runs": {
+  "fără Pulse": {
+   "saved": 0,
+   "abandoned": 4422,
+   "lost": 150365,
+   "revenue": 585985
+  },
+  "cu Pulse": {
+   "saved": 86324,
+   "abandoned": 1576,
+   "lost": 53568,
+   "revenue": 662766
+  },
+  "cu Pulse, pesimist": {
+   "saved": 48713,
+   "abandoned": 2579,
+   "lost": 87685,
+   "revenue": 635549
+  }
+ }
+}

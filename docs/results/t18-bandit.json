@@ -2,123 +2,123 @@
  "nights": 10,
  "policies": {
   "regula fixă": {
-   "net_ron": 61791,
-   "saved_ron": 81461,
-   "cost_ron": 19670,
-   "claims": 2616,
-   "abandoned": 1251,
+   "net_ron": 65407,
+   "saved_ron": 86431,
+   "cost_ron": 21024,
+   "claims": 2782,
+   "abandoned": 1533,
    "last_mix": {
-    "credits": 2,
-    "softdrink": 17,
-    "merch": 3
+    "softdrink": 18,
+    "merch": 11,
+    "credits": 2
    }
   },
   "la întâmplare": {
-   "net_ron": 60740,
-   "saved_ron": 78251,
-   "cost_ron": 17511,
-   "claims": 2514,
-   "abandoned": 1327,
+   "net_ron": 64538,
+   "saved_ron": 83948,
+   "cost_ron": 19410,
+   "claims": 2707,
+   "abandoned": 1639,
    "last_mix": {
-    "merch": 3,
-    "discount": 5,
-    "softdrink": 2,
+    "merch": 4,
+    "discount": 9,
+    "softdrink": 5,
     "credits": 6,
     "fasttrack": 5
    }
   },
   "thompson, de la zero": {
-   "net_ron": 65484,
-   "saved_ron": 79793,
-   "cost_ron": 14308,
-   "claims": 2568,
-   "abandoned": 1285,
+   "net_ron": 68198,
+   "saved_ron": 82331,
+   "cost_ron": 14133,
+   "claims": 2653,
+   "abandoned": 1581,
    "last_mix": {
-    "fasttrack": 2,
-    "credits": 6,
-    "softdrink": 12
+    "fasttrack": 26,
+    "discount": 2,
+    "softdrink": 1
    }
   },
   "thompson, învățat": {
-   "net_ron": 66357,
-   "saved_ron": 82513,
-   "cost_ron": 16156,
-   "claims": 2658,
-   "abandoned": 1198,
+   "net_ron": 69699,
+   "saved_ron": 86632,
+   "cost_ron": 16933,
+   "claims": 2792,
+   "abandoned": 1530,
    "last_mix": {
-    "softdrink": 21
+    "softdrink": 32
    }
   },
   "oracol (softdrink)": {
-   "net_ron": 67067,
-   "saved_ron": 83139,
-   "cost_ron": 16072,
-   "claims": 2679,
-   "abandoned": 1218,
+   "net_ron": 70722,
+   "saved_ron": 87637,
+   "cost_ron": 16915,
+   "claims": 2819,
+   "abandoned": 1542,
    "last_mix": {
-    "softdrink": 21
+    "softdrink": 32
    }
   }
  },
  "learned": [
   {
    "reward_type": "fasttrack",
-   "accept_rate": 0.2992,
-   "low": 0.2655,
-   "high": 0.3329,
-   "shown": 493,
-   "accepted": 148,
+   "accept_rate": 0.4377,
+   "low": 0.3938,
+   "high": 0.4816,
+   "shown": 340,
+   "accepted": 150,
    "offers": 1,
    "cost_ron": 2.0,
-   "value_ron": 9.57,
+   "value_ron": 14.01,
    "within_margin": true
   },
   {
    "reward_type": "softdrink",
-   "accept_rate": 0.5599,
-   "low": 0.5561,
-   "high": 0.5637,
-   "shown": 45431,
-   "accepted": 25439,
-   "offers": 196,
+   "accept_rate": 0.5843,
+   "low": 0.5804,
+   "high": 0.5882,
+   "shown": 43378,
+   "accepted": 25347,
+   "offers": 203,
    "cost_ron": 6.0,
-   "value_ron": 15.68,
+   "value_ron": 16.36,
    "within_margin": true
   },
   {
    "reward_type": "credits",
-   "accept_rate": 0.5857,
-   "low": 0.5565,
-   "high": 0.6149,
-   "shown": 765,
-   "accepted": 450,
-   "offers": 3,
+   "accept_rate": 0.2,
+   "low": 0.0,
+   "high": 0.4686,
+   "shown": 0,
+   "accepted": 0,
+   "offers": 0,
    "cost_ron": 9.0,
-   "value_ron": 14.64,
+   "value_ron": 5.0,
    "within_margin": true
   },
   {
    "reward_type": "merch",
-   "accept_rate": 0.6318,
-   "low": 0.5806,
-   "high": 0.683,
-   "shown": 234,
-   "accepted": 150,
-   "offers": 1,
+   "accept_rate": 0.2,
+   "low": 0.0,
+   "high": 0.4686,
+   "shown": 0,
+   "accepted": 0,
+   "offers": 0,
    "cost_ron": 12.0,
-   "value_ron": 13.9,
+   "value_ron": 4.4,
    "within_margin": true
   },
   {
    "reward_type": "discount",
-   "accept_rate": 0.5044,
-   "low": 0.4752,
-   "high": 0.5337,
-   "shown": 784,
-   "accepted": 397,
-   "offers": 3,
+   "accept_rate": 0.5618,
+   "low": 0.5494,
+   "high": 0.5742,
+   "shown": 4306,
+   "accepted": 2421,
+   "offers": 18,
    "cost_ron": 7.0,
-   "value_ron": 13.62,
+   "value_ron": 15.17,
    "within_margin": true
   }
  ]
