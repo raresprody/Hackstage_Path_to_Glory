@@ -10,14 +10,14 @@ import { LiveBento, LiveTicker } from "@/components/landing/LiveParts";
 
 const STEPS = [
   {
-    at: "−20 min",
-    title: "Prognoza vede coada venind",
-    body: "Modelul învățat pe seri simulate știe că la headliner Nibiru Arena se umple, iar HYPE rămâne pe jumătate gol.",
+    at: "−15 min",
+    title: "Prognoza avertizează organizatorii",
+    body: "Modelul învățat pe seri simulate arată în command center unde se va face coadă, de exemplu la Nibiru Arena la headliner.",
   },
   {
     at: "0 min",
-    title: "Oferta apare lângă coadă",
-    body: "Pe ecranul de lângă coadă apare o recompensă valabilă doar în zona liberă. Stocul nu depășește locurile libere de acolo.",
+    title: "Coada crește, oferta apare lângă ea",
+    body: "Când coada trece de prag, pe ecranul de lângă ea apare o recompensă valabilă doar în zona liberă. Stocul nu depășește locurile libere de acolo.",
   },
   {
     at: "+1 min",
@@ -98,7 +98,7 @@ export default function Home() {
           </h1>
           <p className="lp-lead">
             Cu Nibiru Pulse, publicul face promovare organică prin clipurile lui, iar AI-ul nostru transformă acea atenție în flux echilibrat și încasări reale în tot festivalul, chiar și fără semnal.
-            Pulse vede coada înainte să se formeze și îi trimite pe oameni la barul liber, cu un motiv să meargă.
+            Pulse vede unde e coadă și unde e loc și îi trimite pe oameni la barul liber, cu un motiv să meargă.
           </p>
           <div className="lp-hero__cta">
             <Link href="/command-center" className="lp-btn lp-btn--pop">
@@ -126,7 +126,7 @@ export default function Home() {
 
       <section className="lp-section" id="cum">
         <h2 className="pulse-display lp-h2">
-          Cu 20 de minute <span className="pulse-accent">înainte</span>
+          De la coadă la barul <span className="pulse-accent">liber</span>
         </h2>
         <ol className="lp-axis">
           {STEPS.map((s) => (
