@@ -47,8 +47,8 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 | T19 | Jurnal de decizii explicat de LLM (Claude API), cu explicațiile pentru demo salvate ca rezervă offline | AI | | TODO | | etichetat ca generat de AI |
 | T20 | Command center: jurnalul de decizii și curba de învățare a bandit-ului | FE | | TODO | | depinde de T18, T19 |
 | T21 | `/app`: tab Quest-uri legate de zonele goale (Underground Stage, Sponsor Arena), cu link TikTok și verificare pe metadate | FE | | TODO | | recompense non-alcoolice |
-| T22 | Antifraudă la quest-uri (link duplicat, conturi multiple) | AI | Prody | DOING | 13:45 | în backend, branch `t31-quests` |
-| T31 | Quest-uri în backend: motorul lansează quest-ul în zona goală odată cu oferta, clipuri (simulate + trimise din `/app`), moderare, vizualizări, premii non-alcoolice ca vouchere semnate, KPI vizite aduse în zonele goale, WS pentru billboard | AI | Prody | DOING | 13:45 | leagă MVP-ul lui Sebastian (`tiktok-pulse/`) de `ai/`; branch `t31-quests` |
+| T22 | Antifraudă la quest-uri (link duplicat, conturi multiple) | AI | Prody | DONE | 13:45 | în backend, branch `t31-quests` |
+| T31 | Quest-uri în backend: motorul lansează quest-ul în zona goală odată cu oferta, clipuri (simulate + trimise din `/app`), moderare, vizualizări, premii non-alcoolice ca vouchere semnate, KPI vizite aduse în zonele goale, WS pentru billboard | AI | Prody | DONE | 13:45 | leagă MVP-ul lui Sebastian (`tiktok-pulse/`) de `ai/`; branch `t31-quests` |
 | T23 | `/app`: onboarding în 3 pași, header cu credite și bară de progres | FE | | TODO | | |
 | T24 | Offline complet: service worker, Vault și scanner în Airplane Mode | OPS | | TODO | | |
 | T25 | Agent pentru organizatori, cu reguli de siguranță vizibile | AI | | TODO | | bonus, doar dacă e timp |
