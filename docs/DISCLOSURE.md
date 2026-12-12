@@ -16,6 +16,7 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 |---|---|---|
 | `web/app/pulse-tokens.css`, `web/app/fonts.ts`, `docs/FRONTEND_DESIGN.md` | asistat (Claude Code) | sistemul de design, direcție aleasă de echipă dintre 3 drafturi |
 | `web/components/command-center/*`, `web/app/command-center/page.tsx` | asistat (Claude Code) | harta 2.5D, simularea locală, drawer-ul de control |
+| `web/lib/quests/*`, `web/components/quests/*`, `web/app/app`, `web/app/billboard`, `web/app/command-center/quests` | asistat (Claude Code) | quest-urile TikTok pe backend-ul `ai/`: /app, billboard, moderare și demo; vizualizări simulate, etichetate pe ecran |
 | `web/public/nibiru-25d.webp` | generat (Gemini) | imagine de bază pentru hartă |
 | `ai/pulse/` (simulator, motor de oferte, semnare, API), `ai/tests/`, `ai/scripts/` | asistat (Claude Code) | scris în timpul evenimentului, revizuit de echipă |
 | `docs/CONTRACTS.md`, `docs/test-vectors.json`, `docs/openapi.json` | asistat (Claude Code) / generat din cod | |
@@ -33,6 +34,7 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 | Next.js | MIT | aplicația web |
 | React | MIT | aplicația web |
 | Tailwind CSS | MIT | stiluri |
+| qrcode.react | ISC | QR-ul din vault (`/app`) și QR-ul spre profil de pe `/billboard` |
 | Framer Motion | MIT | pan, zoom și animațiile din `/command-center` |
 | Inter (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | textul interfeței, `web/app/fonts.ts` |
 | JetBrains Mono (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | telemetrie și coduri, `web/app/fonts.ts` |

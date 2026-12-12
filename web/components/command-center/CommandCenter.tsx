@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { IsoMap, type IsoMapHandle } from "./IsoMap";
 import { SectorDrawer } from "./SectorDrawer";
@@ -56,6 +57,10 @@ export function CommandCenter() {
             Manual override
           </button>
         </div>
+
+        <Link href="/command-center/quests" className="border border-line-strong px-3 py-1.5 text-sm hover:bg-raise">
+          Quest-uri TikTok
+        </Link>
       </header>
 
       <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px]">
