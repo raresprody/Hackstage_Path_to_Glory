@@ -141,6 +141,12 @@ export function PulseApp(props: Props) {
   const [openPass, setOpenPass] = useState<string | null>(null);
   const [clipFor, setClipFor] = useState<AppChallenge | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  // până alege Denis: 3D implicit, ?map=vector pentru harta desenată
+  const [look, setLook] = useState<"vector" | "3d">("3d");
+  useEffect(() => {
+    const t = setTimeout(() => new URLSearchParams(location.search).get("map") === "vector" && setLook("vector"), 0);
+    return () => clearTimeout(t);
+  }, []);
 
   const phaseRef = useRef(phase);
   useEffect(() => {
@@ -430,6 +436,14 @@ export function PulseApp(props: Props) {
         <button type="button" className="pa-btn pa-btn--free" onClick={sendDemoChallenge}>
           Trimite un challenge acum
         </button>
+        <div className="pa-seg" role="group" aria-label="Harta">
+          <button type="button" className="pa-btn pa-btn--line" aria-pressed={look === "vector"} onClick={() => setLook("vector")}>
+            Hartă vectorială
+          </button>
+          <button type="button" className="pa-btn pa-btn--line" aria-pressed={look === "3d"} onClick={() => setLook("3d")}>
+            Hartă 3D
+          </button>
+        </div>
         <button type="button" className="pa-btn pa-btn--line" onClick={reset}>
           Reset
         </button>
@@ -483,6 +497,8 @@ export function PulseApp(props: Props) {
             <section className="pa-panel" aria-label="Pulse">
               <PulseMap
                 variant="pulse"
+                look={look}
+                levels={levels}
                 here={here}
                 focus={
                   zoomed
@@ -650,7 +666,7 @@ export function PulseApp(props: Props) {
 
           {tab === "zone" && (
             <section className="pa-panel" aria-label="Zone">
-              <PulseMap variant="zones" here={here} levels={levels} onZone={openZone} selected={sheet} />
+              <PulseMap variant="zones" look={look} here={here} levels={levels} onZone={openZone} selected={sheet} />
               <DragSheet detent={detent} onDetent={setDetent} bottomInset={TAB_H} label={sheetZone ? sheetZone.name : "Zone"}>
                 {sheetZone ? (
                   <ZoneDetail

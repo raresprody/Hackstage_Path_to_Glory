@@ -4,9 +4,10 @@
 // (festival-map.ts), dar e făcută pentru telefon: fără pan sau zoom manual, cu fundal estompat în repaus
 // și cu zoom automat pe drumul până la zona ofertei.
 
+import { FestivalVector } from "./FestivalVector";
 import { animate, motion, useMotionValue } from "framer-motion";
 import { useCallback, useEffect, useRef } from "react";
-import { MAP_H, MAP_W, WALKWAYS, pointAt, route, zone, type Pt } from "@/components/command-center/festival-map";
+import { MAP_H, MAP_W, WALKWAYS, ZONES, pointAt, route, zone, type Pt } from "@/components/command-center/festival-map";
 
 export type MapLevel = "free" | "mid" | "crowd";
 
@@ -23,6 +24,8 @@ type Props = {
   onZone?: (id: string) => void;
   /** zona deschisă în sheet: harta se centrează pe ea */
   selected?: string | null;
+  /** fundalul: harta desenată de noi sau imaginea 3D */
+  look?: "vector" | "3d";
 };
 
 const LEVEL_COLOR: Record<MapLevel, string> = {
@@ -31,13 +34,14 @@ const LEVEL_COLOR: Record<MapLevel, string> = {
   crowd: "var(--pulse-crowd)",
 };
 
-// Panoul cu o marcă reală din imaginea generată. Rămâne acoperit până se reface imaginea.
+// Panoul cu o marcă reală din imaginea 3D generată. Rămâne acoperit cât folosim imaginea.
 const BRAND_COVER = "1690,553 1776,570 1752,612 1668,594";
+const shortName = (n: string) => n.split(" și ")[0];
 
 const pts = (p: Pt[]) => p.map((q) => q.join(",")).join(" ");
 const SPRING = { type: "spring" as const, stiffness: 60, damping: 18 };
 
-export function PulseMap({ variant, here, focus = null, levels, onZone, selected = null }: Props) {
+export function PulseMap({ variant, here, focus = null, levels, onZone, selected = null, look = "vector" }: Props) {
   const viewport = useRef<HTMLDivElement>(null);
   const dotsLayer = useRef<SVGGElement>(null);
   const x = useMotionValue(0);
@@ -165,10 +169,21 @@ export function PulseMap({ variant, here, focus = null, levels, onZone, selected
       aria-hidden={variant === "pulse" ? true : undefined}
     >
       <motion.div className="pa-map__in" style={{ x, y, scale: s, width: MAP_W, height: MAP_H }}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- baza unui strat transformat, next/image nu ajută aici */}
-        <img src="/nibiru-25d.webp" alt="" width={MAP_W} height={MAP_H} draggable={false} />
+        {look === "vector" ? (
+          <FestivalVector labels={false} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element -- baza unui strat transformat, next/image nu ajută aici
+          <img className="pa-map__img" src="/nibiru-25d.webp" alt="" width={MAP_W} height={MAP_H} draggable={false} />
+        )}
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} width={MAP_W} height={MAP_H}>
-          <polygon points={BRAND_COVER} strokeWidth={2} style={{ fill: "var(--pulse-raise)", stroke: "var(--pulse-line-strong)" }} />
+          {look === "3d" && <polygon points={BRAND_COVER} strokeWidth={2} style={{ fill: "var(--pulse-raise)", stroke: "var(--pulse-line-strong)" }} />}
+
+          {variant === "pulse" &&
+            !focus &&
+            levels &&
+            Object.entries(levels).map(([id, lvl]) => (
+              <polygon key={`p${id}`} className="pa-map__lvl" points={pts(zone(id).poly)} style={{ fill: LEVEL_COLOR[lvl], stroke: LEVEL_COLOR[lvl] }} />
+            ))}
 
           {variant === "zones" &&
             levels &&
@@ -220,6 +235,24 @@ export function PulseMap({ variant, here, focus = null, levels, onZone, selected
           )}
 
           <g ref={dotsLayer} />
+
+          {(!focus || variant === "zones") &&
+            ZONES.map((z) => {
+              const lvl = levels?.[z.id];
+              return (
+                <text
+                  key={`t${z.id}`}
+                  x={z.center[0]}
+                  y={z.center[1] + 9}
+                  textAnchor="middle"
+                  className="pa-map__name"
+                  data-on={selected === z.id}
+                  style={{ fill: lvl ? LEVEL_COLOR[lvl] : "var(--pulse-fg-2)" }}
+                >
+                  {shortName(z.name).toUpperCase()}
+                </text>
+              );
+            })}
         </svg>
       </motion.div>
       {variant === "pulse" && <div className="pa-map__dim" />}
