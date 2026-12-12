@@ -12,17 +12,24 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 
 | Fișier sau modul | Generat / asistat | Note |
 |---|---|---|
+| `tiktok-pulse/` (MVP TikTok Quests: /app, /billboard, /admin) | generat cu Claude Code, revizuit de echipă | scris pe 12 dec, în timpul evenimentului |
 
 ## Biblioteci și componente open source
 
 | Bibliotecă | Licență | Folosită în |
 |---|---|---|
+| Next.js 15, React 19 | MIT | `tiktok-pulse/` |
+| Tailwind CSS 3 | MIT | `tiktok-pulse/` |
+| lucide-react | ISC | `tiktok-pulse/` (iconițe) |
+| qrcode.react | ISC | `tiktok-pulse/` (QR voucher și QR profil pe billboard) |
+| TikTok oEmbed (endpoint public) | termenii TikTok | `tiktok-pulse/lib/tiktok.ts`: verifică dacă un clip real e public și are hashtag-ul; fără rețea, verificarea e simulată |
 
 ## Seturi de date
 
 | Set de date | Sursă | Note |
 |---|---|---|
 | Date de trafic și tranzacții | generate de simulatorul nostru | fictive, fără date personale |
+| Creatori, clipuri și cifre din `tiktok-pulse/lib/seed.ts` | inventate de echipă | conturi fictive, fără persoane reale |
 
 ## Materiale de la organizator
 
