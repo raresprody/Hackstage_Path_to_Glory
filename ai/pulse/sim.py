@@ -61,6 +61,8 @@ class StepResult:
     claims: dict[str, int] = field(default_factory=dict)  # offer_id → câți au acceptat în pasul ăsta
     exposures: dict[str, int] = field(default_factory=dict)  # offer_id → câți au văzut oferta (până s-a terminat stocul)
     sponsor_arrivals: int = 0
+    arrivals: np.ndarray | None = None  # oameni care au intrat în fiecare zonă în pasul ăsta
+    flows: np.ndarray | None = None  # [de unde, unde] oameni mutați în pasul ăsta
 
 
 class FestivalSim:
@@ -95,6 +97,7 @@ class FestivalSim:
         self.claims_total = 0
         self.served_last = np.zeros(z)
         self.max_occupancy = np.zeros(z)
+        self.quest_boost = np.zeros((z, z))  # [de unde, spre ce zonă]: atracția unui quest activ
 
     # ---------- citire ----------
 
@@ -134,12 +137,23 @@ class FestivalSim:
         # 1. mișcare: cine nu stă la coadă își poate schimba zona
         occ = np.bincount(self.zone[here], minlength=len(ZONES)) / caps
         util = np.array([attraction(zd.id, m) for zd in ZONES]) - 1.6 * np.clip(occ - 0.7, 0, None) ** 2 * 4
-        probs = np.exp(1.6 * util)
-        probs /= probs.sum()
-        movers = here & (self.queue_zone < 0) & (rng.random(self.n) < 0.07)
-        new_zone = rng.choice(len(ZONES), movers.sum(), p=probs)
+        movers = np.flatnonzero(here & (self.queue_zone < 0) & (rng.random(self.n) < 0.07))
+        from_zone = self.zone[movers]
+        new_zone = np.empty(movers.size, dtype=int)
+        for zf in range(len(ZONES)):
+            sel = from_zone == zf
+            if not sel.any():
+                continue
+            # clipurile de pe ecranele din zona zf trag spre zona quest-ului doar pe cei de aici
+            probs = np.exp(1.6 * (util + self.quest_boost[zf]))
+            probs /= probs.sum()
+            new_zone[sel] = rng.choice(len(ZONES), sel.sum(), p=probs)
         sponsor = INDEX["sponsor_arena"]
-        res.sponsor_arrivals += int(((new_zone == sponsor) & (self.zone[movers] != sponsor)).sum())
+        res.sponsor_arrivals += int(((new_zone == sponsor) & (from_zone != sponsor)).sum())
+        moved = new_zone != from_zone
+        res.arrivals = np.bincount(new_zone[moved], minlength=len(ZONES))
+        res.flows = np.zeros((len(ZONES), len(ZONES)), dtype=int)
+        np.add.at(res.flows, (from_zone[moved], new_zone[moved]), 1)
         self.zone[movers] = new_zone
 
         # 2. sete: cine vrea să bea intră la coadă sau renunță din prima

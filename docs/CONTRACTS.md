@@ -33,6 +33,14 @@ Orice schimbare aici se face cu acordul celorlalți doi și se anunță cu `scri
 | POST | `/sim/reset` · `/sim/jump` · `/sim/speed` | admin | D8: `jump {to: "headliner" \| "underground_peak" \| "start" \| minut}`, `speed {speed}` |
 | POST | `/sim/override` | admin | `{zone, occupancy}`, pentru slider-ul din command center |
 | POST | `/sim/autopilot` | admin | `{on}` pornește sau oprește motorul (Manual override) |
+| GET | `/quests` | toți | quest-urile active (`?include_inactive=true` pentru toate) |
+| GET | `/clips` | billboard | clipurile aprobate, cele mai văzute primele (`?status=all\|pending\|rejected`, `?quest_id=`, `?limit=`) |
+| POST | `/quests/{id}/clips` | `/app` | `{device_id, handle, url}` → `Clip`; `409` la link duplicat, quest încheiat sau cont blocat |
+| GET | `/wallet/{device_id}` | `/app` | voucherele telefonului: oferte revendicate și premii din quest-uri |
+| POST | `/quests` | admin | flash quest manual `{zone, minutes, reward_type?, slots}` |
+| DELETE | `/quests/{id}` | admin | oprește quest-ul |
+| POST | `/clips/{id}/approve` · `/reject` | admin | moderare |
+| POST | `/clips/{id}/demo` | admin | `{kind: viral \| bots \| deleted}`, butoanele de demo |
 | WS | `/ws` | toți | mesajele de mai jos |
 
 Rutele de admin cer header-ul `X-Pulse-Admin` cu valoarea din `PULSE_ADMIN_TOKEN`. Dacă variabila nu e setată (local), rutele sunt deschise.
@@ -87,6 +95,7 @@ Valorile posibile pentru `outcome`:
 | `duplicate` | a fost folosit deja pe alt scanner, cât timp erau offline |
 | `expired` | a trecut de `expires_at` + 60 s de toleranță |
 | `bad_signature` | semnătura nu se verifică |
+| `revoked` | premiul din quest a fost anulat de anti-fraudă |
 
 **KPI-uri în `/state`:** `saved_sales` (RON), `queue_mainstage` (min), `sponsor_visits`, `abandoned`, `claims`.
 
@@ -101,6 +110,63 @@ Valorile posibile pentru `outcome`:
 - `value_ron` e `accept_rate × (34 − cost_ron)`: cât aduce în medie un om care vede oferta.
 - `within_margin: false` înseamnă că recompensa costă peste 40% din coșul mediu. La Sponsor Arena, unde coșul e de 28 RON, merch-ul iese din calcul.
 - Ce a învățat bandit-ul rămâne și după `/sim/reset`, așa că învață de la o seară la alta. Se pierde doar la repornirea serverului.
+
+## Quest-uri și clipuri (T31, T22)
+
+Când motorul pune o ofertă pe ecranul de lângă o coadă, lansează și un flash quest de 30 de minute de festival într-o zonă goală (sub 50%). Regulile:
+
+- **Câte și unde:** cel mult 2 quest-uri active, cel mult unul pe zonă.
+- **Oprire automată:** când zona quest-ului trece de 75% sau are coadă de 4 minute. După oprire, zona așteaptă 20 de minute până la următorul quest.
+- **Pe cine atrage:** în simulare, quest-ul îi atrage doar pe cei din zona cu coadă (`relieves`), adică pe cei care văd clipurile pe ecran.
+- **Premii:** doar `softdrink`, `merch` sau `credits`, fără alcool. Premiul e un voucher semnat în formatul P1, cu `offer_id = quest_id` și `shown_at = redeem_at = zona quest-ului`, deci îl validează același scanner, offline.
+
+**Quest** (și în `State.quests`)
+
+```json
+{ "quest_id": "q7k2m9xa", "kind": "flash", "zone": "underground", "relieves": "mainstage",
+  "linked_offer_id": "k3m9x2qa", "title": "Underground, la prima mână",
+  "prompt": "Filmează 10 secunde din fața scenei B, cu sunetul serii.", "hashtag": "NibiruPulse",
+  "reward_type": "softdrink", "reward_label": "Răcoritoare din partea casei", "reward_ron": 6,
+  "slots": 50, "slots_used": 12, "starts_at": 1797107400, "ends_at": 1797107580,
+  "active": true, "auto": true, "visits": 214, "clips": 17, "views": 48210 }
+```
+
+**Clip**
+
+```json
+{ "clip_id": "x8f2k1m0qa", "quest_id": "q7k2m9xa", "zone": "underground", "creator": "sara.loop37",
+  "device_id": null, "simulated": true, "status": "approved", "views": 12786, "likes": 1004,
+  "views_prev": 11930, "public": true, "flag": null, "created_at": 1797107460 }
+```
+
+- **Creatorii simulați** sunt fictivi (`simulated: true`).
+- **Link-ul trimis din `/app`** nu se păstrează, doar hash-ul lui. Vizualizările sunt simulate și trebuie etichetate așa pe ecran.
+- **Viral acum:** se calculează din `views - views_prev`.
+- **Moderare:** clipurile simulate se aprobă singure după 2 minute de festival. Cele trimise din `/app` așteaptă aprobarea din command center.
+
+**Anti-fraudă (T22)**
+
+| Caz | Ce se întâmplă |
+|---|---|
+| link duplicat | `409`, clipul nu intră |
+| același telefon, alt cont | clipul e respins, fără premiu |
+| același cont, alt telefon | clipul e respins, fără premiu |
+| peste 5.000 de vizualizări cu like-uri sub 0,3% | clipul e respins, scos de pe ecrane, premiul revocat |
+| salt de 20x într-un minut | clipul e respins, scos de pe ecrane, premiul revocat |
+| clip șters sau privat după premiu | clipul e respins, premiul revocat, contul blocat |
+
+Un telefon primește cel mult un premiu pe quest. La scanare, un premiu revocat dă `revoked`.
+
+**WalletItem:** `{source: "offer" | "quest", id, title, redeem_at, voucher, status: "ready" | "redeemed" | "revoked"}`.
+
+**KPI-uri noi:**
+
+| id | Ce măsoară |
+|---|---|
+| `quest_visits` | oameni aduși de quest-uri din zona cu coadă, estimați din simulare |
+| `ugc_clips` | clipuri aprobate |
+| `ugc_views` | vizualizări, simulate |
+| `ugc_cpm` | costul premiilor la 1.000 de vizualizări, în RON |
 
 ## Payload semnat și voucher (D2–D4)
 
@@ -127,6 +193,13 @@ Fiecare mesaj are forma `{ "type": "...", "ts": <unix>, "data": {...} }`.
 | `offer.expired` | `{offer_id, reason, claimed}` | timp trecut, stoc terminat sau oprită de operator |
 | `validation` | `ValidationResult` + `zone` | după fiecare scanare sincronizată |
 | `decision` | `DecisionEntry` | o intrare nouă în jurnalul de decizii |
+| `quest.created` | `Quest` | quest nou (motor sau operator) |
+| `quest.expired` | `{quest_id, reason, visits}` | timp trecut, zonă plină sau oprit de operator |
+| `clip.created` | `Clip` | clip nou, încă în moderare |
+| `clip.approved` | `Clip` | clipul intră pe billboard |
+| `clip.flagged` | `Clip` + `was_on_screens` | anti-fraudă sau respins; dispare de pe billboard |
+| `clips.views` | `{clips: [{clip_id, views, likes, views_prev}]}` | o dată pe minut de festival, primele 12 după creștere |
+| `wallet.reward` | `{device_id, item: WalletItem}` | premiu nou pentru un telefon |
 | `sim.reset` | `{sim_time}` | simularea a pornit din nou |
 
 `DecisionEntry` are forma `{id, ts, sim_time, source: engine|operator|system, from, to, offer_id, text}`. Textul vine acum din șabloane. La T19 va fi rescris de LLM și etichetat „Generat de AI”.
@@ -137,6 +210,8 @@ Fiecare mesaj are forma `{ "type": "...", "ts": <unix>, "data": {...} }`.
 
 - **`frames`:** un cadru pe minut de festival, cu `zones` pe coloanele din `zone_fields`, `kpis` și ofertele active.
 - **`offers`:** ofertele semnate cu o cheie de demo, cu `from_minute` și `to_minute`. Expiră la 30 de zile după export.
+- **`quests`:** quest-urile serii, cu `from_minute` și `to_minute`.
+- **`clips`:** cele mai văzute 60 de clipuri aprobate, cu `from_minute`.
 - **`decisions`:** jurnalul de decizii al serii.
 - **`public_key_b64u`:** cheia publică de demo, ca scanner-ul să poată valida ofertele și în modul offline.
 

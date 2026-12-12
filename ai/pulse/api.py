@@ -25,7 +25,13 @@ from pydantic import BaseModel, Field
 
 from .engine import Engine, OfferError
 from .models import (
+    Clip,
+    ClipEvent,
+    ClipSubmit,
     DecisionEntry,
+    Quest,
+    QuestCreate,
+    WalletItem,
     Jump,
     ManualOffer,
     Offer,
@@ -300,6 +306,99 @@ async def override(body: Override) -> State:
     async with lock:
         engine.override(body.zone, body.occupancy)
         result = engine.state()
+    await flush()
+    return result
+
+
+# ---------- quest-uri și clipuri (T31, T22) ----------
+
+
+@app.get("/quests")
+def quests(include_inactive: bool = False) -> list[Quest]:
+    return engine.quests.quest_models(include_inactive)
+
+
+@app.get("/clips")
+def clips(status: str | None = "approved", quest_id: str | None = None, limit: int = 30) -> list[Clip]:
+    """Pentru billboard: implicit doar clipurile aprobate, cele mai văzute primele."""
+    items = [
+        c
+        for c in engine.quests.clip_list()
+        if (status is None or status == "all" or c.status == status) and (quest_id is None or c.quest_id == quest_id)
+    ]
+    items.sort(key=lambda c: c.views, reverse=True)
+    return [c.to_model() for c in items[:limit]]
+
+
+@app.post("/quests/{quest_id}/clips")
+async def submit_clip(quest_id: str, body: ClipSubmit) -> Clip:
+    """Clip trimis din /app. Link-ul nu se păstrează, doar hash-ul lui."""
+    async with lock:
+        try:
+            result = engine.quests.submit(quest_id, body.device_id, body.handle, body.url).to_model()
+        except KeyError:
+            raise HTTPException(404, "Quest-ul nu există.")
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+    await flush()
+    return result
+
+
+@app.get("/wallet/{device_id}")
+def wallet(device_id: str) -> list[WalletItem]:
+    return engine.wallet(device_id)
+
+
+@app.post("/quests", dependencies=[Admin])
+async def create_quest(body: QuestCreate) -> Quest:
+    async with lock:
+        q = engine.quests.create(body.zone, body.minutes, body.reward_type, body.slots, auto=False)
+        engine.log("operator", f"Flash quest lansat manual la {q.zone}: {body.minutes} min, {body.slots} premii.", to=q.zone)
+        result = q.to_model(engine.quests.clip_list())
+    await flush()
+    return result
+
+
+@app.delete("/quests/{quest_id}", dependencies=[Admin])
+async def stop_quest(quest_id: str) -> Quest:
+    async with lock:
+        try:
+            q = engine.quests.stop(quest_id, "oprit de operator")
+        except KeyError:
+            raise HTTPException(404, "Quest-ul nu există.")
+        result = q.to_model(engine.quests.clip_list())
+    await flush()
+    return result
+
+
+def _clip_action(clip_id: str, fn) -> Clip:
+    try:
+        return fn(clip_id).to_model()
+    except KeyError:
+        raise HTTPException(404, "Clipul nu există.")
+
+
+@app.post("/clips/{clip_id}/approve", dependencies=[Admin])
+async def approve_clip(clip_id: str) -> Clip:
+    async with lock:
+        result = _clip_action(clip_id, engine.quests.approve)
+    await flush()
+    return result
+
+
+@app.post("/clips/{clip_id}/reject", dependencies=[Admin])
+async def reject_clip(clip_id: str) -> Clip:
+    async with lock:
+        result = _clip_action(clip_id, engine.quests.reject)
+    await flush()
+    return result
+
+
+@app.post("/clips/{clip_id}/demo", dependencies=[Admin])
+async def clip_demo(clip_id: str, body: ClipEvent) -> Clip:
+    """Butoanele de demo: viral, boți, șters după premiu."""
+    async with lock:
+        result = _clip_action(clip_id, lambda cid: engine.quests.demo_event(cid, body.kind))
     await flush()
     return result
 

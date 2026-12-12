@@ -20,6 +20,7 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 | `ai/pulse/` (simulator, motor de oferte, semnare, API), `ai/tests/`, `ai/scripts/` | asistat (Claude Code) | scris în timpul evenimentului, revizuit de echipă |
 | `docs/CONTRACTS.md`, `docs/test-vectors.json`, `docs/openapi.json` | asistat (Claude Code) / generat din cod | |
 | `ai/pulse/bandit.py`, `ai/scripts/compare_rewards.py`, `docs/results/t18-bandit.json` | asistat (Claude Code) / generat din simulare | bandit Thompson sampling (T18), rezultate pe date fictive |
+| `ai/pulse/quests.py`, `ai/scripts/compare_quests.py`, `docs/results/t31-quests.json` | asistat (Claude Code) / generat din simulare | quest-uri și anti-fraudă (T31, T22); creatori, clipuri și vizualizări fictive |
 
 ## Biblioteci și componente open source
 
