@@ -89,6 +89,18 @@ def test_validation_outcomes(engine):
     assert engine.validate(v3, "s1", o.redeem_at, o.expires_at + 61).outcome == "expired"
 
 
+def test_copied_screen_qr_stops_at_signed_stock(engine):
+    """QR-ul de pe ecran poartă oferta semnată; telefoanele fără semnal își fac voucherul singure.
+    Oricâte telefoane copiază QR-ul, la bar trec cel mult `stock` vouchere."""
+    engine.autopilot = False
+    engine.jump("headliner")
+    o = engine.manual("south_bar", "softdrink", 3)
+    now = engine.now()
+    outcomes = [engine.validate(f"V1.phone{i:03d}.{o.payload}", "s1", "south_bar", now).outcome for i in range(6)]
+    assert outcomes[: o.stock_total] == ["valid"] * o.stock_total
+    assert set(outcomes[o.stock_total :]) == {"sold_out"}
+
+
 def test_qr_rotates_every_30_seconds(engine):
     o = at_headliner(engine)
     first, until = o.payload, o.claim_until

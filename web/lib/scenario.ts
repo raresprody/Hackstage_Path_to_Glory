@@ -60,7 +60,15 @@ export function stateAt(sc: Scenario, i: number, now: number, speed: number): St
   const strip = (x: object): unknown => omit(x, ["from_minute", "to_minute"]);
   return {
     now, sim_time: f.t, sim_minute: f.m, speed, running: true, zones,
-    offers: f.offers.map((id) => offers.get(id)).filter(Boolean).map((o) => strip(o!) as Offer),
+    // orele ofertelor din înregistrare nu au sens acum: le punem pe ceasul demo-ului (sfârșitul ofertei = to_minute)
+    offers: f.offers
+      .map((id) => offers.get(id))
+      .filter(Boolean)
+      .map((o) => {
+        const end = (o as { to_minute?: number }).to_minute;
+        const left = end === undefined ? 900 : Math.max(60, ((end - f.m) * 60) / Math.max(1, speed));
+        return { ...(strip(o!) as Offer), claim_until: Math.floor(now + 30), expires_at: Math.floor(now + left) };
+      }),
     quests: f.quests.map((id) => quests.get(id)).filter(Boolean).map((q) => strip(q!) as Quest),
     kpis,
     walk_minutes: sc.walk_minutes,

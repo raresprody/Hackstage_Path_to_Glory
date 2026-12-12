@@ -103,7 +103,10 @@ export function DisplayScreen({ zone }: { zone: ZoneId }) {
         )}
 
         <section className="dp-qr" aria-label="Deschide Pulse pe telefon">
-          <div className="dp-qr__paper">{appUrl && <Qr value={appUrl} label="Deschide Pulse pe telefon" />}</div>
+          {/* cu ofertă, QR-ul poartă oferta semnată: telefonul o revendică și fără internet */}
+          <div className="dp-qr__paper">
+            {appUrl && <Qr value={offer ? `${appUrl}#o=${offer.payload}` : appUrl} label="Deschide Pulse pe telefon" />}
+          </div>
           <p className="dp-qr__text">Scanează și revendică voucherul pe telefon</p>
         </section>
 

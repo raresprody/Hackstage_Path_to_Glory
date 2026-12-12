@@ -6,7 +6,7 @@
 
 import jsQR from "jsqr";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { offersRedeemAt, usePulse, useScanner, type ZoneId } from "@/lib";
+import { REWARD_TITLES, offersRedeemAt, usePulse, useScanner, type ZoneId } from "@/lib";
 import type { LocalCheck } from "@/lib/voucher";
 import { ZONE_NAMES } from "@/data/mockPulseData";
 import { ZONE_IDS } from "@/lib/types";
@@ -24,16 +24,9 @@ const VERDICT: Record<string, { title: string; ok: boolean }> = {
   bad_signature: { title: "Cod nevalid", ok: false },
   duplicate: { title: "Deja folosit", ok: false },
   revoked: { title: "Anulat", ok: false },
+  sold_out: { title: "Stoc terminat", ok: false },
 };
 
-// aceleași titluri ca în backend (ai/pulse/engine.py), pentru voucherele scanate offline
-const REWARD: Record<string, string> = {
-  fasttrack: "Fast-track la bar",
-  softdrink: "Răcoritoare din partea casei",
-  credits: "Credite Nibiru x2",
-  merch: "-30% la merch",
-  discount: "-20% la bar",
-};
 
 export function ScannerScreen() {
   const [zone, setZone] = useState<ZoneId | null>(null);
@@ -176,7 +169,7 @@ function Scan({ zone, scannerId, onChangeZone }: { zone: ZoneId; scannerId: stri
   const verdict = result ? VERDICT[result.outcome] ?? { title: result.outcome, ok: false } : null;
   const rewardOf = (r: Result) => {
     const o = view.state?.offers.find((x) => x.offer_id === r.offer_id);
-    return o?.title ?? (r.fields ? REWARD[r.fields.reward_type] : undefined);
+    return o?.title ?? (r.fields ? REWARD_TITLES[r.fields.reward_type] : undefined);
   };
   const online = view.source === "live" && view.connected && !offline;
 

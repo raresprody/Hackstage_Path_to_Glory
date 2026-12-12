@@ -4,7 +4,7 @@
 // Fără backend, web/lib rulează scenariul demo; dacă nici acela nu răspunde, rămân datele mock.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ApiError, claimOffer, createOffer, createQuest, getClips, saveToVault, submitClip, syncWallet, useDeviceId, usePulse, usePulseMessages, useVault, type PulseMessage, type Quest } from "@/lib";
+import { ApiError, claimFromScreen, claimOffer, createOffer, createQuest, getClips, isNetworkError, offerFromUrl, onOutboxChange, pendingCount, queueClip, saveToVault, screenOfferOpen, submitClip, syncWallet, useDeviceId, usePulse, usePulseMessages, useVault, walkMinutes, type PulseMessage, type Quest, type ScreenOffer, type ZoneId } from "@/lib";
 import { admin } from "@/components/command-center/useFestival";
 import { MAP_ZONE, ZONE_NAMES, type AppChallenge, type AppOffer, type AppZone, type DemoAppChallenge, type DemoAppOffer, type VaultEntry } from "@/data/mockPulseData";
 import { demoZoneQuests, type AreaId, type ClipState, type Difficulty, type QuestProgress, type ZoneQuest } from "./zoneCatalog";
@@ -101,7 +101,56 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
     });
   }, [state, mockZones]);
 
+  // fără semnal: live, dar deconectat (web/lib păstrează ultima stare reală)
+  const [netDown, setNetDown] = useState(false);
+  useEffect(() => {
+    const upd = () => setNetDown(!navigator.onLine);
+    const t = setTimeout(upd, 0);
+    window.addEventListener("online", upd);
+    window.addEventListener("offline", upd);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("online", upd);
+      window.removeEventListener("offline", upd);
+    };
+  }, []);
+  const offline = netDown || (view.source === "live" && !view.connected && !!state);
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    const upd = () => void pendingCount().then(setPending);
+    upd();
+    return onOutboxChange(upd);
+  }, []);
+
+  // QR-ul de pe ecranul de lângă coadă deschide /app#o=<oferta semnată>: merge și fără semnal pe telefon
+  const [screen, setScreen] = useState<ScreenOffer | null>(null);
+  useEffect(() => {
+    const read = () =>
+      void offerFromUrl(window.location.hash, view.publicKey).then((o) => {
+        if (o && screenOfferOpen(o)) setScreen(o);
+      });
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [view.publicKey]);
+  const screenOffer = useMemo<AppOffer | null>(() => {
+    if (!screen) return null;
+    const f = screen.fields;
+    return {
+      offer_id: f.offer_id,
+      title: screen.title,
+      reward_type: f.reward_type,
+      from: mapId(f.shown_at),
+      to: mapId(f.redeem_at),
+      walk_minutes: walkMinutes(view, f.shown_at as ZoneId, f.redeem_at as ZoneId) ?? 4,
+      stock: f.stock,
+      expires_at_ms: f.expires_at * 1000,
+      code: `PLS-${f.offer_id.slice(0, 4).toUpperCase()}`,
+    };
+  }, [screen, view]);
+
   const liveOffer = useMemo<AppOffer | null>(() => {
+    if (screenOffer) return screenOffer;
     if (!state?.offers.length) return null;
     const hereWire = Object.entries(MAP_ZONE).find(([, m]) => m === here)?.[0];
     const o = state.offers.find((x) => x.shown_at === hereWire && x.stock > 0) ?? state.offers.find((x) => x.stock > 0);
@@ -117,7 +166,7 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
       expires_at_ms: deadline(o.expires_at),
       code: o.code,
     };
-  }, [state, here, deadline]);
+  }, [state, here, deadline, screenOffer]);
 
   const challenges = useMemo<AppChallenge[]>(() => {
     if (!state?.quests?.length) return [];
@@ -184,6 +233,25 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
   const { claim: vaultClaim } = vault;
   const onClaim = useCallback(
     async (o: AppOffer): Promise<ClaimResult> => {
+      // oferta luată de pe ecran: online o cerem la server, fără semnal facem voucherul pe telefon din payload-ul semnat
+      if (screen && o.offer_id === screen.fields.offer_id) {
+        const id = deviceId;
+        if (!id) return "error";
+        const online = view.source === "live" && view.connected && state?.offers.some((x) => x.offer_id === o.offer_id);
+        try {
+          if (online) {
+            const r = await claimOffer(o.offer_id, id);
+            await saveToVault({ source: "offer", id: r.offer.offer_id, title: r.offer.title, redeem_at: r.offer.redeem_at, voucher: r.voucher, status: "ready" });
+          } else await claimFromScreen(screen, id);
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 409) return "soldout";
+          if (!isNetworkError(e)) return "error";
+          await claimFromScreen(screen, id);
+        }
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        setScreen(null);
+        return "ok";
+      }
       const src = state?.offers.find((x) => x.offer_id === o.offer_id);
       try {
         if (src) {
@@ -200,7 +268,7 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
         return e instanceof ApiError && e.status === 409 ? "soldout" : "error";
       }
     },
-    [vaultClaim, state, view.source, deviceId],
+    [vaultClaim, state, view.source, view.connected, deviceId, screen],
   );
 
   const onSubmitClip = useCallback(
@@ -211,6 +279,11 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
         await submitClip(c.quest_id, { device_id: deviceId, handle, url });
         return { ok: true };
       } catch (e) {
+        if (isNetworkError(e)) {
+          // fără semnal: clipul pleacă singur când revine
+          await queueClip(c.quest_id, { device_id: deviceId, handle, url });
+          return { ok: true, queued: true };
+        }
         if (e instanceof ApiError && e.status === 409) return { ok: false, message: "Ai trimis deja un clip pentru challenge-ul ăsta." };
         if (e instanceof ApiError && e.status < 500) return { ok: false, message: "Linkul nu pare un clip valid. Verifică-l și încearcă din nou." };
         return { ok: false, message: "Nu am putut trimite acum. Încearcă din nou peste câteva secunde." };
@@ -256,6 +329,8 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
       autoDemo={!liveOffer && view.source !== "live"}
       onSendOffer={onSendOffer}
       onSendChallenge={onSendChallenge}
+      offline={offline}
+      pending={pending}
     />
   );
 }

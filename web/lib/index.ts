@@ -8,3 +8,4 @@ export { pulse, type JumpTarget } from "./live";
 export { Scanner } from "./scanner";
 export { getDeviceId, listVault, saveToVault, syncWallet, type VaultItem } from "./vault";
 export * from "./react";
+export * from "./offline";

@@ -412,6 +412,10 @@ class Engine:
             if self.used[key] == scanner_id:
                 return result("used", "Voucherul a fost folosit deja.", oid, device_id)
             return result("duplicate", f"Folosit deja pe alt scanner ({self.used[key]}).", oid, device_id)
+        # stocul e semnat în ofertă: un QR copiat pe multe telefoane nu trece de el la bar
+        cap = fields["stock"]
+        if cap > 0 and sum(1 for (o, _) in self.used if o == oid) >= cap:
+            return result("sold_out", "Stocul ofertei s-a terminat.", oid, device_id)
         self.used[key] = scanner_id
         self.redeemed_total += 1
         if oid in self.offers:

@@ -96,6 +96,7 @@ Valorile posibile pentru `outcome`:
 | `expired` | a trecut de `expires_at` + 60 s de toleranță |
 | `bad_signature` | semnătura nu se verifică |
 | `revoked` | premiul din quest a fost anulat de anti-fraudă |
+| `sold_out` | s-au folosit deja atâtea vouchere câte spune stocul semnat în ofertă (un QR copiat pe multe telefoane nu trece de el) |
 
 **KPI-uri în `/state`:** `saved_sales` (RON), `queue_mainstage` (min), `sponsor_visits`, `abandoned`, `claims`.
 

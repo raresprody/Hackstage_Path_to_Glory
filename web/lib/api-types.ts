@@ -912,7 +912,7 @@ export interface components {
              * @description ce a decis scanner-ul offline
              * @enum {string}
              */
-            local_outcome: "valid" | "wrong_zone" | "used" | "expired" | "bad_signature" | "duplicate" | "revoked";
+            local_outcome: "valid" | "wrong_zone" | "used" | "expired" | "bad_signature" | "duplicate" | "revoked" | "sold_out";
         };
         /** ValidationBatch */
         ValidationBatch: {
@@ -945,7 +945,7 @@ export interface components {
              * @description decizia serverului; `duplicate` = folosit și pe alt scanner
              * @enum {string}
              */
-            outcome: "valid" | "wrong_zone" | "used" | "expired" | "bad_signature" | "duplicate" | "revoked";
+            outcome: "valid" | "wrong_zone" | "used" | "expired" | "bad_signature" | "duplicate" | "revoked" | "sold_out";
             /** Detail */
             detail: string;
         };

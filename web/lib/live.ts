@@ -17,6 +17,9 @@ export type JumpTarget = keyof typeof JUMPS | number;
 
 const DEMO_KEY = "pulse:demo-clock";
 const KEY_CACHE = "pulse:public-key";
+/** Telefonul a văzut backend-ul cel puțin o dată: fără semnal rămânem pe datele reale, nu trecem pe demo. */
+const SEEN_LIVE = "pulse:seen-live";
+const LAST_STATE = "pulse:last-state";
 const BUS = "pulse-demo";
 const DEFAULT_DEMO = { startMinute: JUMPS.headliner, speed: 10 };
 
@@ -37,6 +40,7 @@ class PulseLive {
   private demoTimer: ReturnType<typeof setInterval> | null = null;
   private demoIndex = -1;
   private bus: BroadcastChannel | null = null;
+  private lastSaved = 0;
 
   /* ---------- abonare (useSyncExternalStore) ---------- */
   subscribe = (fn: () => void) => {
@@ -59,6 +63,24 @@ class PulseLive {
   private apply(m: PulseMessage) {
     this.set(reduce(this.view, m));
     this.msgListeners.forEach((f) => f(m));
+    // ultima stare reală, ca aplicația să arate zonele și fără semnal (o dată la 5 s)
+    if (this.view.source === "live" && this.view.state && Date.now() - this.lastSaved > 5000) {
+      this.lastSaved = Date.now();
+      try {
+        localStorage.setItem(LAST_STATE, JSON.stringify(this.view.state));
+      } catch {
+        /* plin sau privat */
+      }
+    }
+  }
+  /**
+   * Telefonul fanului (/app) și scanner-ul rămân pe datele reale când pică semnalul: demo-ul ar arăta
+   * oferte inventate, iar pe scanner ar schimba cheia publică și ar respinge voucherele reale.
+   * Command center-ul și ecranele de display trec în continuare pe seara demo (D9) dacă pică backend-ul.
+   */
+  private stayLiveOffline() {
+    if (this.mode !== "auto" || localStorage.getItem(SEEN_LIVE) !== "1") return false;
+    return navigator.onLine === false || /^\/(app|scanner)(\/|$)/.test(window.location.pathname);
   }
 
   start() {
@@ -74,6 +96,17 @@ class PulseLive {
     });
     const cached = localStorage.getItem(KEY_CACHE);
     if (cached) this.set({ ...this.view, publicKey: cached });
+    if (this.mode !== "demo" && this.stayLiveOffline()) {
+      try {
+        const last = JSON.parse(localStorage.getItem(LAST_STATE) ?? "null");
+        if (last) this.set({ ...this.view, source: "live", connected: false, state: last });
+      } catch {
+        /* stricat */
+      }
+    }
+    window.addEventListener("online", () => {
+      if (!this.ws && this.view.source === "live") this.connect();
+    });
     if (this.mode === "demo") void this.startDemo();
     else this.connect();
   }
@@ -92,6 +125,7 @@ class PulseLive {
       clearTimeout(giveUp);
       this.retry = 0;
       this.everLive = true;
+      localStorage.setItem(SEEN_LIVE, "1");
       this.stopDemo();
       this.set({ ...this.view, source: "live", connected: true });
       void this.seedLive();
@@ -108,6 +142,12 @@ class PulseLive {
       this.ws = null;
       if (this.view.source === "live") this.set({ ...this.view, connected: false });
       this.retry += 1;
+      if (this.stayLiveOffline()) {
+        // la festival: fără semnal arătăm ultima stare reală și reîncercăm; demo-ul ar da vouchere false
+        if (this.view.source !== "live") this.set({ ...this.view, source: "live", connected: false });
+        this.timers.push(setTimeout(() => this.connect(), Math.min(15_000, 1000 * 2 ** Math.min(this.retry, 4))));
+        return;
+      }
       if (this.mode === "auto" && (!this.everLive || this.retry >= 3)) {
         if (this.view.source !== "demo") void this.startDemo();
         this.probeLive();

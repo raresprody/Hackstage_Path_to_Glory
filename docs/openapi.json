@@ -2353,7 +2353,8 @@
        "expired",
        "bad_signature",
        "duplicate",
-       "revoked"
+       "revoked",
+       "sold_out"
       ],
       "title": "Local Outcome",
       "description": "ce a decis scanner-ul offline"
@@ -2463,7 +2464,8 @@
        "expired",
        "bad_signature",
        "duplicate",
-       "revoked"
+       "revoked",
+       "sold_out"
       ],
       "title": "Outcome",
       "description": "decizia serverului; `duplicate` = folosit și pe alt scanner"

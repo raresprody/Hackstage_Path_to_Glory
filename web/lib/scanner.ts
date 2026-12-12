@@ -33,6 +33,14 @@ export class Scanner {
     const key = pulse().view.publicKey;
     if (!key) return { outcome: "bad_signature", detail: "Lipsește cheia publică. Conectează scanner-ul o dată la internet.", offer_id: null, device_id: null, fields: null };
     const r = await checkVoucher(raw, { zone: this.o.zone, publicKey: key, now, used: this.used, zoneName: this.o.zoneName });
+    // stocul e semnat în ofertă: un QR copiat pe zeci de telefoane nu trece de el la bar
+    if (r.outcome === "valid" && r.offer_id && r.fields && r.fields.stock > 0) {
+      const taken = [...this.used].filter((k) => k.startsWith(`${r.offer_id}:`)).length;
+      if (taken >= r.fields.stock) {
+        r.outcome = "sold_out";
+        r.detail = "Stocul ofertei s-a terminat aici.";
+      }
+    }
     if (r.outcome === "valid" && r.offer_id && r.device_id) {
       this.used.add(usedKey(r.offer_id, r.device_id));
       await kvSet(`used:${this.o.scannerId}`, [...this.used]);

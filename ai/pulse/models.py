@@ -17,7 +17,7 @@ ZoneId = Literal["mainstage", "south_bar", "sponsor_arena", "underground"]  # D1
 ZoneKind = Literal["stage", "bar", "activation"]
 RewardType = Literal["fasttrack", "softdrink", "credits", "merch", "discount"]  # D2
 Level = Literal["crowd", "normal", "free"]
-ScanOutcome = Literal["valid", "wrong_zone", "used", "expired", "bad_signature", "duplicate", "revoked"]
+ScanOutcome = Literal["valid", "wrong_zone", "used", "expired", "bad_signature", "duplicate", "revoked", "sold_out"]
 QuestReward = Literal["softdrink", "merch", "credits"]  # doar non-alcoolice
 ClipStatus = Literal["pending", "approved", "rejected"]
 

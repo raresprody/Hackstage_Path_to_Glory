@@ -21,7 +21,7 @@ import { QuestRouteMap } from "./QuestRouteMap";
 
 /** local = ofertă demo, voucherul rămâne doar pe telefon; error = backend-ul n-a răspuns, nu dăm voucher */
 export type ClaimResult = "ok" | "soldout" | "local" | "error";
-export type ClipResult = { ok: true; demo?: boolean } | { ok: false; message: string };
+export type ClipResult = { ok: true; demo?: boolean; queued?: boolean } | { ok: false; message: string };
 
 type Props = {
   credits: number;
@@ -51,6 +51,10 @@ type Props = {
   autoDemo?: boolean;
   /** butoanele din panoul de prezentare: pe backend lansează oferta/challenge-ul real; false = folosește demo-ul */
   onSendOffer?: () => Promise<boolean>;
+  /** telefonul nu are semnal: arătăm ultima stare, iar voucherele și clipurile merg mai departe */
+  offline?: boolean;
+  /** câte revendicări și clipuri așteaptă semnal */
+  pending?: number;
   onSendChallenge?: () => Promise<boolean>;
 };
 
@@ -124,7 +128,7 @@ function useNow() {
 }
 
 export function PulseApp(props: Props) {
-  const { credits, nextReward, zones, here: startHere, liveOffer = null, challenges = [], zoneQuests = [], progress: serverProgress = {}, onClaimStep, vault = [], onClaim, onSubmitClip, demo, demoChallenge, autoDemo = true, onSendOffer, onSendChallenge } = props;
+  const { credits, nextReward, zones, here: startHere, liveOffer = null, challenges = [], zoneQuests = [], progress: serverProgress = {}, onClaimStep, vault = [], onClaim, onSubmitClip, demo, demoChallenge, autoDemo = true, onSendOffer, onSendChallenge, offline = false, pending = 0 } = props;
 
   const demoOffer = useCallback((): AppOffer => {
     const { expires_in_s, ...rest } = demo;
@@ -294,7 +298,7 @@ export function PulseApp(props: Props) {
     if (!res.ok) return res;
     setSent((s) => ({ ...s, [c.quest_id]: true }));
     setClipFor(null);
-    say("Clip trimis. Premiul ajunge în Vault după aprobare.");
+    say(res.queued ? "Fără semnal acum. Clipul e salvat și pleacă singur când revine semnalul." : "Clip trimis. Premiul ajunge în Vault după aprobare.");
     if (res.demo) {
       // demo: aprobarea vine după câteva secunde, ca la moderarea reală
       later(() => {
@@ -516,6 +520,12 @@ export function PulseApp(props: Props) {
               {credits}
             </span>
           </header>
+          {offline && (
+            <p className="pa-offline" role="status">
+              Fără semnal. Voucherele merg la bar și așa; ofertele noi le iei scanând ecranul de lângă coadă.
+              {pending > 0 && ` ${pending} ${pending === 1 ? "lucru așteaptă" : "lucruri așteaptă"} semnal.`}
+            </p>
+          )}
           <div className="pa-prog">
             <div className="pa-bar" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
               <i style={{ width: `${progress}%` }} />
