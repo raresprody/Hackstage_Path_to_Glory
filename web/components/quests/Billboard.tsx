@@ -24,7 +24,7 @@ export function Billboard() {
   const top = useMemo(() => [...onAir].sort((a, b) => b.views - a.views).slice(0, 5), [onAir]);
   const rising = useMemo(() => [...onAir].sort((a, b) => b.views - b.views_prev - (a.views - a.views_prev)).slice(0, 5), [onAir]);
   const star = rising[0] ?? top[0];
-  const quests = useMemo(() => view.state?.quests?.filter((q) => q.active) ?? [], [view.state]);
+  const quests = useMemo(() => view.state?.quests?.filter((q) => q.active && q.kind !== "daily") ?? [], [view.state]);
 
   const ticker = useMemo(() => {
     const items = [...feed];

@@ -65,6 +65,68 @@ PROMPTS = {
     "south_bar": ("Barul fără coadă", "Filmează-ți comanda de la South Bar, de la cerere la primul gât."),
     "mainstage": ("Din mijlocul mulțimii", "10 secunde din fața scenei principale."),
 }
+
+# ---------- quest-uri zilnice pe zonele din /app (Festival Zones Explorer) ----------
+# Zonele din /app sunt mai multe decât cele 4 zone D1; fiecare se validează la scanner-ul unei zone D1.
+# Intrarea n-are zonă D1, așa că premiile ei se folosesc la Mainstage. Premiile sunt doar non-alcoolice.
+AREAS = {
+    "main-stage": ("mainstage", "Main Stage"),
+    "stage-b": ("underground", "Stage B"),
+    "food-court": ("south_bar", "Food Court"),
+    "chill-zone": ("sponsor_arena", "Chill Zone"),
+    "entrance": ("mainstage", "Intrare"),
+}
+DAILY_MINUTES = 12 * 60
+DAILY_SLOTS = 500
+DAILY_CLIP_SHARE = 0.03  # quest-urile zilnice aduc mult mai puține clipuri simulate decât un flash
+ZONE_BONUS_AT = 2  # clipuri aprobate pe quest-uri diferite din aceeași zonă → premiul secret
+ZONE_BONUS_LABEL = "Premiu secret de zonă: merch Nibiru"
+# (zona din /app, titlu, format, prompt, tipul premiului, premiul în cuvinte)
+DAILY_QUESTS = [
+    ("main-stage", "The 5-Second Crowd Choir", "Social Chaos",
+     "Convinge cel puțin 5 necunoscuți din jurul tău să cânte sau să strige drop-ul următor, împreună, pe cameră.",
+     "credits", "Skip-the-line la bar + puncte x2"),
+    ("main-stage", "8 PM vs. 3 AM", "Plot Twist",
+     "3 secunde la intrarea în Main Stage, fresh („diseară o iau ușor”), lipite de 3 secunde de haos la headliner.",
+     "credits", "Credite la Food Court"),
+    ("main-stage", "Shoulder POV Challenge", "Cinematic",
+     "10 secunde de panoramare cinematică de pe umerii cuiva (sau hype pentru cineva de pe umeri), pe sunetul oficial Nibiru.",
+     "softdrink", "Energizant gratuit"),
+    ("stage-b", "The Bass Face Rating", "Reaction",
+     "Filmează reacția prietenului tău la cel mai greu drop de la Stage B și dă-i notă de „bass face” de la 1 la 10, pe ecran.",
+     "softdrink", "1+1 răcoritoare la barul Stage B"),
+    ("stage-b", "Stranger Twin Handshake", "Co-op",
+     "Găsește la Stage B un necunoscut cu aceeași culoare sau același accesoriu ca tine și inventați pe loc un salut de 5 secunde.",
+     "softdrink", "2 răcoritoare, câte una pentru fiecare"),
+    ("stage-b", "Underrated Gem", "FOMO",
+     "15 secunde cu textul „Toți sunt la Main Stage, noi trăim aici”.",
+     "credits", "Puncte Rising Star x3"),
+    ("food-court", "The 10-Second Mic", "Street Interview",
+     "Întreabă 3 necunoscuți care mănâncă sau stau la coadă: „Ce scuză ai dat ca să fii aici?”",
+     "credits", "20% la food truck, în credite"),
+    ("food-court", "Bartender's Choice Roulette", "Taste Test",
+     "Cere barmanului o băutură surpriză fără alcool (sau alege o gustare la întâmplare) și filmează prima reacție, nefiltrată.",
+     "credits", "Apă + 25 RON credite la 5k vizualizări"),
+    ("food-court", "Billboard Flex", "Meta",
+     "Filmează-te arătând spre billboard-ul Nibiru din Food Court și reacționând la creatorul de pe locul 1.",
+     "credits", "Credite la bar, pe loc"),
+    ("chill-zone", "The Neon Cap Easter Egg", "Scavenger Hunt",
+     "Găsește omul de staff cu șapcă neon de lângă zona partenerilor, șoptește-i parola „PULSE” și filmează-i reacția.",
+     "merch", "Mocktail de la partener sau merch"),
+    ("chill-zone", "Rate My Festival Fit", "Fit Check",
+     "Roagă 3 oameni de pe fotolii să-ți noteze sincer ținuta de la 1 la 10, în 15 secunde.",
+     "softdrink", "Înghețată sau iced coffee"),
+    ("chill-zone", "2-Minute Recharge", "Relatable POV",
+     "Un edit dramatic de „personaj principal care se odihnește între bătălii”, întins în Chill Zone, cu haosul festivalului în spate.",
+     "merch", "Încărcare telefon + 10% la merch"),
+    ("entrance", "The Gate Transition", "Transition",
+     "Bate din palme în fața porților, în haine normale, apoi tranziție direct înăuntru, în ținută de festival.",
+     "softdrink", "Răcoritoare de bun venit"),
+    ("entrance", "Squad Introductions", "Group Trend",
+     "15 secunde de prezentare rapidă a gașcii: fiecare primește un rol de festival („cel care își pierde telefonul”, „DJ-ul”, „mama grupului”).",
+     "softdrink", "Voucher de grup: 4 răcoritoare la preț de 3"),
+]
+
 # creatori fictivi pentru clipurile simulate, clar marcați ca demo
 FIRST = ("luna", "matei", "ioana", "vlad", "sara", "tudor", "mara", "radu", "irina", "dan", "ana", "bogdan")
 SECOND = ("vibes", "drops", "nights", "moves", "beats", "pulse", "wave", "loop")
@@ -93,9 +155,15 @@ class QuestRecord:
     slots_used: int = 0
     visits: float = 0.0
     rewarded: set[str] = field(default_factory=set)  # device_id-uri care au primit premiul
+    # doar la quest-urile zilnice din /app (flash-urile folosesc textele din PROMPTS)
+    area: str | None = None
+    format_tag: str | None = None
+    title: str | None = None
+    prompt: str | None = None
+    reward_label: str | None = None
 
     def to_model(self, clips: list["ClipRecord"]) -> Quest:
-        title, prompt = PROMPTS[self.zone]
+        title, prompt = (self.title, self.prompt) if self.title and self.prompt else PROMPTS[self.zone]
         mine = [c for c in clips if c.quest_id == self.quest_id]
         return Quest(
             quest_id=self.quest_id,
@@ -107,7 +175,7 @@ class QuestRecord:
             prompt=prompt,
             hashtag=HASHTAG,
             reward_type=self.reward_type,
-            reward_label=REWARD_LABEL[self.reward_type],
+            reward_label=self.reward_label or REWARD_LABEL[self.reward_type],
             reward_ron=COST_RON[self.reward_type],
             slots=self.slots,
             slots_used=self.slots_used,
@@ -118,6 +186,8 @@ class QuestRecord:
             visits=int(self.visits),
             clips=len(mine),
             views=int(sum(c.views for c in mine if c.status == "approved")),
+            area=self.area,
+            format_tag=self.format_tag,
         )
 
 
@@ -177,19 +247,52 @@ class QuestBook:
         self.reward_cost = 0.0
         self.cooldown: dict[str, int] = {}
         self.e.sim.quest_boost[:] = 0
+        # Quest-urile zilnice stau separat de flash-uri: nu intră în limita MAX_ACTIVE, nu se opresc când
+        # zona se umple și nu mută oameni în simulare. active() rămâne doar cu flash-urile.
+        self.daily: dict[str, QuestRecord] = {}
+        self.bonus_id = {area: _id() for area in AREAS}  # offer_id-ul premiului secret, pe zonă
+        self._seed_daily()
+
+    def _seed_daily(self) -> None:
+        now = self.e.now()
+        for area, title, fmt, prompt, reward_type, label in DAILY_QUESTS:
+            q = QuestRecord(
+                quest_id=_id(),
+                kind="daily",
+                zone=AREAS[area][0],
+                relieves=None,
+                linked_offer_id=None,
+                reward_type=reward_type,
+                slots=DAILY_SLOTS,
+                starts_minute=self.e.sim.minute,
+                minutes=DAILY_MINUTES,
+                starts_at=now,
+                ends_at=now + 12 * 3600,
+                auto=False,
+                area=area,
+                format_tag=fmt,
+                title=title,
+                prompt=prompt,
+                reward_label=label,
+            )
+            self.daily[q.quest_id] = q
 
     # ---------- citire ----------
 
     def active(self) -> list[QuestRecord]:
+        """Flash-urile active (cele zilnice sunt în `daily`)."""
         return [q for q in self.quests.values() if q.active]
+
+    def get(self, quest_id: str) -> QuestRecord | None:
+        return self.quests.get(quest_id) or self.daily.get(quest_id)
 
     def clip_list(self) -> list[ClipRecord]:
         return list(self.clips.values())
 
     def quest_models(self, include_inactive: bool = False) -> list[Quest]:
         clips = self.clip_list()
-        items = self.quests.values() if include_inactive else self.active()
-        return [q.to_model(clips) for q in items]
+        items = list(self.quests.values()) if include_inactive else self.active()
+        return [q.to_model(clips) for q in items + list(self.daily.values())]
 
     def totals(self) -> dict[str, float]:
         approved = [c for c in self.clips.values() if c.status == "approved"]
@@ -233,7 +336,9 @@ class QuestBook:
             )
             busy.add(zone)
 
-    def create(self, zone, minutes, reward_type, slots, auto, relieves=None, linked=None) -> QuestRecord:
+    def create(self, zone, minutes, reward_type, slots, auto, relieves=None, linked=None, area=None) -> QuestRecord:
+        if area is not None:  # flash pe o zonă din /app: zona D1 vine din AREAS
+            zone = AREAS[area][0]
         if relieves is None:  # quest lansat manual: descarcă zona cu cea mai mare coadă
             qmin = self.e.sim.queue_minutes()
             relieves = next(ZONES[i].id for i in np.argsort(-qmin) if ZONES[i].id != zone)
@@ -253,6 +358,7 @@ class QuestBook:
             starts_at=now,
             ends_at=now + self.e.real_seconds(minutes),
             auto=auto,
+            area=area,
         )
         self.quests[q.quest_id] = q
         self._boost()
@@ -292,6 +398,9 @@ class QuestBook:
                 self.e.log("engine", f"Quest-ul de la {ZONES[zi].name} s-a oprit: zona e la {occ[zi]:.0%}, coadă de {qmin[zi]:.0f} min.", to=q.zone)
                 continue
             for _ in range(self.rng.poisson(people[zi] * CLIP_RATE)):
+                self._simulated_clip(q)
+        for q in self.daily.values():
+            for _ in range(self.rng.poisson(people[INDEX[q.zone]] * CLIP_RATE * DAILY_CLIP_SHARE)):
                 self._simulated_clip(q)
         self._grow_views()
         self._moderate()
@@ -361,7 +470,7 @@ class QuestBook:
     # ---------- clipuri din /app ----------
 
     def submit(self, quest_id: str, device_id: str, handle: str, url: str) -> ClipRecord:
-        q = self.quests.get(quest_id)
+        q = self.get(quest_id)
         if q is None:
             raise KeyError(quest_id)
         if not q.active:
@@ -402,9 +511,11 @@ class QuestBook:
         c = self.clips[clip_id]
         if c.status != "pending":
             return c
-        q = self.quests[c.quest_id]
+        q = self.get(c.quest_id)
         c.status = "approved"
         self.e.emit("clip.approved", c.to_model().model_dump())
+        if c.device_id and q.area:
+            self._zone_bonus(c.device_id, q.area)
         if q.slots_used >= q.slots:
             return c
         if c.device_id and c.device_id in q.rewarded:
@@ -418,7 +529,7 @@ class QuestBook:
             item = WalletItem(
                 source="quest",
                 id=q.quest_id,
-                title=REWARD_LABEL[q.reward_type],
+                title=q.reward_label or REWARD_LABEL[q.reward_type],
                 redeem_at=q.zone,
                 voucher=f"V1.{c.device_id}.{payload}",
                 status="ready",
@@ -426,6 +537,28 @@ class QuestBook:
             self.wallet.setdefault(c.device_id, {})[q.quest_id] = item
             self.e.emit("wallet.reward", {"device_id": c.device_id, "item": item.model_dump()})
         return c
+
+    def area_done(self, device_id: str, area: str) -> int:
+        """Câte quest-uri zilnice diferite din zonă are telefonul, cu clip aprobat."""
+        return len({
+            c.quest_id for c in self.clips.values()
+            if c.device_id == device_id and c.status == "approved" and c.quest_id in self.daily and self.daily[c.quest_id].area == area
+        })
+
+    def _zone_bonus(self, device_id: str, area: str) -> None:
+        """Zone Master Bonus: 2 din 3 quest-uri din aceeași zonă → premiul secret, o singură dată."""
+        bid = self.bonus_id[area]
+        if bid in self.wallet.get(device_id, {}) or self.area_done(device_id, area) < ZONE_BONUS_AT:
+            return
+        zone = AREAS[area][0]
+        expires = self.e.now() + REWARD_TTL_SECONDS
+        payload = self.e.signer.sign_offer(bid, zone, zone, "merch", expires, expires, DAILY_SLOTS)
+        item = WalletItem(source="quest", id=bid, title=f"{ZONE_BONUS_LABEL} ({AREAS[area][1]})", redeem_at=zone,
+                          voucher=f"V1.{device_id}.{payload}", status="ready")
+        self.wallet.setdefault(device_id, {})[bid] = item
+        self.reward_cost += COST_RON["merch"]
+        self.e.emit("wallet.reward", {"device_id": device_id, "item": item.model_dump()})
+        self.e.log("system", f"Premiu secret de zonă la {AREAS[area][1]}: {ZONE_BONUS_AT} quest-uri aprobate de pe același telefon.", to=zone)
 
     def reject(self, clip_id: str, reason: str = "respins la moderare") -> ClipRecord:
         c = self.clips[clip_id]
@@ -442,6 +575,14 @@ class QuestBook:
             if item and item.status == "ready":
                 item.status = "revoked"
                 self.revoked.add(key)
+            # premiul secret de zonă cade dacă nu mai are destule clipuri curate în spate
+            q = self.get(c.quest_id)
+            if q and q.area:
+                bid = self.bonus_id[q.area]
+                bonus = self.wallet.get(c.device_id, {}).get(bid)
+                if bonus and bonus.status == "ready" and self.area_done(c.device_id, q.area) < ZONE_BONUS_AT:
+                    bonus.status = "revoked"
+                    self.revoked.add((bid, c.device_id))
         self.e.emit("clip.flagged", c.to_model().model_dump() | {"was_on_screens": was_approved})
         if c.device_id or was_approved:
             self.e.log("system", f"Anti-fraudă: clipul lui @{c.creator} scos de pe ecrane ({reason}).", to=c.zone)

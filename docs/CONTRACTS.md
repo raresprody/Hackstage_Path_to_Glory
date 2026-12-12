@@ -173,6 +173,18 @@ Un telefon primește cel mult un premiu pe quest. La scanare, un premiu revocat 
 
 **WalletItem:** `{source: "offer" | "quest", id, title, redeem_at, voucher, status: "ready" | "redeemed" | "revoked"}`.
 
+**Quest-uri zilnice pe zonele din /app (Festival Zones Explorer).** Câmpuri noi pe `Quest`, opționale (`null` la flash), deci clienții vechi nu se schimbă:
+
+| Câmp | Ce e |
+|---|---|
+| `area` | zona din /app: `main-stage`, `stage-b`, `food-court`, `chill-zone`, `entrance` |
+| `format_tag` | formatul TikTok: `POV`, `Street Interview`, `Transition`, `Co-op`... |
+
+- **14 quest-uri `kind: "daily"`**, create la pornire și după `/sim/reset`, cu titlu, prompt și `reward_label` proprii. Premiile rămân `softdrink`, `merch` sau `credits`, fără alcool.
+- **Zona D1 a fiecărei zone din /app** (`zone`, unde se validează premiul): `main-stage` → `mainstage`, `stage-b` → `underground`, `food-court` → `south_bar`, `chill-zone` → `sponsor_arena`, `entrance` → `mainstage`. D1 rămâne neschimbat.
+- **Separat de flash-uri:** nu intră în limita de 2 flash-uri active, nu se opresc când zona se umple, nu mută oameni în simulare și nu se pot opri din command center. `GET /quests` și `State.quests` le întorc după flash-uri.
+- **Zone Master Bonus:** când același telefon are clipuri aprobate pe 2 quest-uri zilnice diferite din aceeași zonă, primește în wallet „Premiu secret de zonă” (`merch`, voucher P1 cu un `offer_id` propriu zonei). Dacă un clip care îl susține e marcat de anti-fraudă, premiul secret e revocat și el.
+
 **KPI-uri noi:**
 
 | id | Ce măsoară |

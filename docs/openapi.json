@@ -794,6 +794,22 @@
       }
      },
      {
+      "name": "device_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Device Id"
+      }
+     },
+     {
       "name": "limit",
       "in": "query",
       "required": false,
@@ -1964,6 +1980,30 @@
      "views": {
       "type": "integer",
       "title": "Views"
+     },
+     "area": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Area",
+      "description": "zona din /app (main-stage, stage-b, food-court, chill-zone, entrance); doar la quest-urile zilnice"
+     },
+     "format_tag": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Format Tag",
+      "description": "formatul TikTok (POV, Street Interview...); doar la quest-urile zilnice"
      }
     },
     "type": "object",
@@ -2034,6 +2074,25 @@
       "minimum": 1.0,
       "title": "Slots",
       "default": 50
+     },
+     "area": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "main-stage",
+         "stage-b",
+         "food-court",
+         "chill-zone",
+         "entrance"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Area",
+      "description": "zona din /app unde apare flash-ul; trebuie să fie pe aceeași zonă D1 ca `zone`"
      }
     },
     "type": "object",

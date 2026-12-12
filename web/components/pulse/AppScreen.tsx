@@ -4,8 +4,9 @@
 // Fără backend, web/lib rulează scenariul demo; dacă nici acela nu răspunde, rămân datele mock.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ApiError, submitClip, syncWallet, useDeviceId, usePulse, usePulseMessages, useVault, type PulseMessage, type Quest } from "@/lib";
+import { ApiError, getClips, submitClip, syncWallet, useDeviceId, usePulse, usePulseMessages, useVault, type PulseMessage, type Quest } from "@/lib";
 import { MAP_ZONE, ZONE_NAMES, type AppChallenge, type AppOffer, type AppZone, type DemoAppChallenge, type DemoAppOffer, type VaultEntry } from "@/data/mockPulseData";
+import { demoZoneQuests, type AreaId, type ClipState, type ZoneQuest } from "./zoneCatalog";
 import { PulseApp, type ClaimResult, type ClipResult } from "./PulseApp";
 
 type Props = {
@@ -18,6 +19,8 @@ type Props = {
 };
 
 const mapId = (wire: string) => MAP_ZONE[wire as keyof typeof MAP_ZONE] ?? wire;
+const hostOf = (wire: string) => ZONE_NAMES[wire as keyof typeof ZONE_NAMES] ?? wire;
+const RANK: Record<ClipState, number> = { approved: 3, pending: 2, rejected: 1 };
 
 /** termenele vin în timpul serverului (state.now); pe telefon le ținem în ceasul local */
 function useSkew(now: number | undefined) {
@@ -53,6 +56,40 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
     return () => clearInterval(t);
   }, [deviceId, view.source]);
 
+  // Clipurile mele, pentru starea quest-urilor din zone și Zone Master Bonus.
+  const [myClips, setMyClips] = useState<Record<string, ClipState>>({});
+  const loadMine = useCallback(async () => {
+    if (!deviceId) return;
+    try {
+      const list = await getClips({ status: "all", device_id: deviceId, limit: 200 });
+      const out: Record<string, ClipState> = {};
+      for (const c of list) {
+        const st = c.status as ClipState;
+        if (!out[c.quest_id] || RANK[st] > RANK[out[c.quest_id]]) out[c.quest_id] = st;
+      }
+      setMyClips(out);
+    } catch {
+      // fără backend rămâne ce știm
+    }
+  }, [deviceId]);
+  useEffect(() => {
+    if (!deviceId || view.source !== "live") return;
+    const first = setTimeout(() => void loadMine(), 0);
+    const t = setInterval(() => void loadMine(), 5_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(t);
+    };
+  }, [deviceId, view.source, loadMine]);
+  const onMine = useCallback(
+    (m: PulseMessage) => {
+      if (m.type === "sim.reset") setMyClips({});
+      if ((m.type === "clip.created" || m.type === "clip.approved" || m.type === "clip.flagged") && deviceId && m.data.device_id === deviceId) void loadMine();
+    },
+    [deviceId, loadMine],
+  );
+  usePulseMessages(onMine);
+
   const zones = useMemo<AppZone[]>(() => {
     if (!state) return mockZones;
     return mockZones.map((z) => {
@@ -82,8 +119,9 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
   const challenges = useMemo<AppChallenge[]>(() => {
     if (!state?.quests?.length) return [];
     return state.quests
-      .filter((q: Quest) => q.active && q.slots_used < q.slots)
+      .filter((q: Quest) => q.active && q.kind !== "daily" && q.slots_used < q.slots)
       .map((q: Quest) => ({
+        area: q.area ?? null,
         quest_id: q.quest_id,
         title: q.title,
         prompt: q.prompt,
@@ -96,6 +134,26 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
         expires_at_ms: deadline(q.ends_at),
       }));
   }, [state, deadline]);
+
+  // Quest-urile zilnice pe zonele din /app; fără backend, catalogul demo cu aceleași texte.
+  const zoneQuests = useMemo<ZoneQuest[]>(() => {
+    const daily = (state?.quests ?? []).filter((q: Quest) => q.kind === "daily" && q.active && q.area);
+    if (!daily.length) return view.source === "live" ? [] : demoZoneQuests(mapId, hostOf);
+    return daily.map((q: Quest) => ({
+      quest_id: q.quest_id,
+      title: q.title,
+      prompt: q.prompt,
+      hashtag: q.hashtag,
+      host: hostOf(q.zone),
+      zone: mapId(q.zone),
+      reward_label: q.reward_label,
+      reward_type: q.reward_type,
+      slots_left: q.slots - q.slots_used,
+      expires_at_ms: deadline(q.ends_at),
+      area: q.area as AreaId,
+      format_tag: q.format_tag ?? "",
+    }));
+  }, [state, view.source, deadline]);
 
   const entries = useMemo<VaultEntry[]>(
     () =>
@@ -151,6 +209,8 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
       here={here}
       liveOffer={liveOffer}
       challenges={challenges}
+      zoneQuests={zoneQuests}
+      myClips={view.source === "live" ? myClips : undefined}
       vault={entries}
       onClaim={onClaim}
       onSubmitClip={onSubmitClip}

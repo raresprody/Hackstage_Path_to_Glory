@@ -92,3 +92,33 @@ def test_quests_bring_people_and_reduce_abandons_on_average():
     on = [night(s, True) for s in seeds]
     assert all(e.quests.totals()["visits"] > 0 for e in on)
     assert sum(e.sim.abandoned.sum() for e in on) < sum(e.sim.abandoned.sum() for e in off)
+
+
+def test_daily_zone_quests_are_seeded_and_survive_reset(engine):
+    daily = [q for q in engine.state().quests if q.kind == "daily"]
+    assert len(daily) == 14 and {q.area for q in daily} == {"main-stage", "stage-b", "food-court", "chill-zone", "entrance"}
+    assert all(q.format_tag and q.reward_type in ("softdrink", "merch", "credits") for q in daily)
+    assert all(q.kind == "flash" for q in engine.quests.active())  # nu intră în limita flash-urilor
+    engine.reset()
+    assert len([q for q in engine.state().quests if q.kind == "daily"]) == 14
+
+
+def test_zone_master_bonus_after_two_quests_in_the_same_area(engine):
+    stage_b = [q for q in engine.quests.daily.values() if q.area == "stage-b"]
+    dev = "dv7k2m9q"
+    c1 = engine.quests.submit(stage_b[0].quest_id, dev, "ana.test", "https://example.test/v/1")
+    engine.quests.approve(c1.clip_id)
+    assert engine.quests.area_done(dev, "stage-b") == 1
+    assert not [w for w in engine.wallet(dev) if w.id == engine.quests.bonus_id["stage-b"]]
+    c2 = engine.quests.submit(stage_b[1].quest_id, dev, "ana.test", "https://example.test/v/2")
+    engine.quests.approve(c2.clip_id)
+    [bonus] = [w for w in engine.wallet(dev) if w.id == engine.quests.bonus_id["stage-b"]]
+    assert bonus.status == "ready" and bonus.redeem_at == "underground"
+    engine.quests.demo_event(c2.clip_id, "deleted")  # clipul șters după premiu ia și premiul secret
+    assert engine.validate(bonus.voucher, "s1", "underground", int(T0)).outcome == "revoked"
+
+
+def test_flash_on_an_app_area_keeps_the_area_and_its_d1_zone(engine):
+    q = engine.quests.create("mainstage", 30, None, 25, auto=False, area="stage-b")
+    m = q.to_model([])
+    assert m.kind == "flash" and m.area == "stage-b" and m.zone == "underground" and m.format_tag is None

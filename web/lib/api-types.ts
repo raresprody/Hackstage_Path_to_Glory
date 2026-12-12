@@ -754,6 +754,16 @@ export interface components {
             clips: number;
             /** Views */
             views: number;
+            /**
+             * Area
+             * @description zona din /app (main-stage, stage-b, food-court, chill-zone, entrance); doar la quest-urile zilnice
+             */
+            area?: string | null;
+            /**
+             * Format Tag
+             * @description formatul TikTok (POV, Street Interview...); doar la quest-urile zilnice
+             */
+            format_tag?: string | null;
         };
         /** QuestCreate */
         QuestCreate: {
@@ -775,6 +785,11 @@ export interface components {
              * @default 50
              */
             slots: number;
+            /**
+             * Area
+             * @description zona din /app unde apare flash-ul; trebuie să fie pe aceeași zonă D1 ca `zone`
+             */
+            area?: ("main-stage" | "stage-b" | "food-court" | "chill-zone" | "entrance") | null;
         };
         /** Speed */
         Speed: {
@@ -1523,6 +1538,7 @@ export interface operations {
             query?: {
                 status?: string | null;
                 quest_id?: string | null;
+                device_id?: string | null;
                 limit?: number;
             };
             header?: never;

@@ -50,7 +50,7 @@ export const claimOffer = (id: string, deviceId: string) => call<ClaimResponse>(
 export const postValidations = (items: Validation[]) => call<ValidationResult[]>("/validations", post({ items }));
 export const getDecisions = () => call<DecisionEntry[]>("/decisions");
 export const getQuests = (includeInactive = false) => call<Quest[]>("/quests" + qs({ include_inactive: includeInactive || undefined }));
-export const getClips = (p: { status?: "approved" | "all" | "pending" | "rejected"; quest_id?: string; limit?: number } = {}) =>
+export const getClips = (p: { status?: "approved" | "all" | "pending" | "rejected"; quest_id?: string; device_id?: string; limit?: number } = {}) =>
   call<Clip[]>("/clips" + qs(p));
 /** 409 la link duplicat, quest încheiat sau cont blocat. */
 export const submitClip = (questId: string, body: { device_id: string; handle: string; url: string }) =>

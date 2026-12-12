@@ -335,6 +335,8 @@ export interface AppChallenge {
   /** punctul de activare care trimite challenge-ul (numele zonei de pe hartă) */
   host: string;
   zone: string; // id pe hartă
+  /** zona din /app (tab-ul Quests); lipsă = se deduce din zona de pe hartă */
+  area?: string | null;
   reward_label: string;
   reward_type: string;
   slots_left: number;

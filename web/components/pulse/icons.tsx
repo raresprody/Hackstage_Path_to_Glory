@@ -42,3 +42,49 @@ export const OfflineIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M3 3l18 18" />
   </svg>
 );
+
+// ---------- zonele din /app (Festival Zones Explorer), în stilul lucide ----------
+
+export const StageIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M3 21h18M5 21V10l7-5 7 5v11" />
+    <path d="M9 21v-5h6v5" />
+  </svg>
+);
+
+export const BassIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <rect x="5" y="2" width="14" height="20" rx="2" />
+    <circle cx="12" cy="14" r="4" />
+    <path d="M12 6h.01" />
+  </svg>
+);
+
+export const FoodIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20" />
+    <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7" />
+  </svg>
+);
+
+export const ChillIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" />
+    <path d="M6 2v2M10 2v2M14 2v2" />
+  </svg>
+);
+
+export const GateIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z" />
+    <path d="M13 5v2M13 17v2M13 11v2" />
+  </svg>
+);
+
+export const QuestIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="m22 8-6 4 6 4V8z" />
+    <rect x="2" y="6" width="14" height="12" rx="2" />
+  </svg>
+);

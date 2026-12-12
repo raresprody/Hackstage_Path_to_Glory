@@ -6,8 +6,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ApiError, approveClip, createQuest, demoClip, getAdminToken, getClips, kpi, rejectClip, setAdminToken, simReset, stopQuest,
-  usePulse, usePulseMessages, ZONE_IDS, type Clip, type PulseMessage, type ZoneId,
+  usePulse, usePulseMessages, type Clip, type PulseMessage,
 } from "@/lib";
+import { AREAS, areaOf, type AreaId } from "@/components/pulse/zoneCatalog";
 import { compact, PAID_CPM_RON, zoneName } from "./format";
 
 type Note = { text: string; bad?: boolean } | null;
@@ -59,7 +60,9 @@ export function QuestOps() {
   const pending = clips.filter((c) => c.status === "pending").sort((a, b) => b.created_at - a.created_at);
   const flagged = clips.filter((c) => c.flag || !c.public).sort((a, b) => b.created_at - a.created_at);
   const offenders = [...new Set(clips.filter((c) => !c.public && c.status === "rejected").map((c) => c.creator))];
-  const quests = view.state?.quests?.filter((q) => q.active) ?? [];
+  const all = view.state?.quests?.filter((q) => q.active) ?? [];
+  const quests = all.filter((q) => q.kind !== "daily");
+  const daily = all.length - quests.length;
   const views = kpi(view, "ugc_views")?.value ?? 0;
   const cpm = kpi(view, "ugc_cpm")?.value ?? 0;
 
@@ -160,14 +163,15 @@ export function QuestOps() {
           <FlashLauncher busy={busy} run={run} />
           <section className="cc-sec bg-base">
             <h2 className="cc-h2">Challenge-uri active</h2>
-            {!quests.length && <p className="cc-muted">Niciun challenge activ.</p>}
+            {!quests.length && <p className="cc-muted">Niciun challenge flash activ.</p>}
+            {daily > 0 && <p className="cc-muted">Plus {daily} quest-uri zilnice pe zonele din /app, active toată seara.</p>}
             <ul className="cc-log" style={{ flex: "none" }}>
               {quests.map((q) => (
                 <li key={q.quest_id} style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
                   <div className="min-w-0">
                     <p className="truncate text-fg">{q.title}</p>
                     <p className="cc-mono text-xs">
-                      {zoneName(q.zone)} · {q.slots_used}/{q.slots} premii · {q.clips} clipuri · {q.auto ? "autopilot" : "operator"}
+                      {areaOf(q.area)?.name ?? zoneName(q.zone)} · {q.slots_used}/{q.slots} premii · {q.clips} clipuri · {q.auto ? "autopilot" : "operator"}
                     </p>
                   </div>
                   <button type="button" disabled={busy} className="cc-btn" onClick={() => run("Challenge oprit", () => stopQuest(q.quest_id))}>
@@ -205,19 +209,23 @@ const REWARDS = [
 ] as const;
 
 function FlashLauncher({ busy, run }: { busy: boolean; run: Run }) {
-  const [zone, setZone] = useState<ZoneId>("underground");
+  const [area, setArea] = useState<AreaId>("stage-b");
+  const zone = areaOf(area)!.wire;
   const [slots, setSlots] = useState(50);
   const [reward, setReward] = useState<(typeof REWARDS)[number]["type"] | null>(null);
   return (
     <section className="cc-sec bg-base">
       <h2 className="cc-h2">Challenge flash · 30 min</h2>
-      <div className="cc-choices">
-        {ZONE_IDS.map((z) => (
-          <button key={z} type="button" aria-pressed={zone === z} className="cc-btn" onClick={() => setZone(z)}>
-            {zoneName(z)}
-          </button>
+      <label className="cc-label" htmlFor="flash-area">
+        Zona din /app
+      </label>
+      <select id="flash-area" className="cc-input" value={area} onChange={(e) => setArea(e.target.value as AreaId)}>
+        {AREAS.map((a) => (
+          <option key={a.id} value={a.id}>
+            {a.name} · {a.nick} ({zoneName(a.wire)})
+          </option>
         ))}
-      </div>
+      </select>
       <div className="cc-limits">
         Premii
         {[25, 50, 100].map((n) => (
@@ -240,7 +248,7 @@ function FlashLauncher({ busy, run }: { busy: boolean; run: Run }) {
         type="button"
         disabled={busy}
         className="cc-btn cc-btn--go cc-btn--wide"
-        onClick={() => run(`Challenge lansat la ${zoneName(zone)}`, () => createQuest({ zone, minutes: 30, slots, reward_type: reward ?? undefined }))}
+        onClick={() => run(`Challenge lansat la ${areaOf(area)!.name}`, () => createQuest({ zone, area, minutes: 30, slots, reward_type: reward ?? undefined }))}
       >
         Trimite pe toate telefoanele și pe billboard
       </button>

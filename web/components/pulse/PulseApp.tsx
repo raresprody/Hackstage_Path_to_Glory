@@ -11,7 +11,9 @@ import { lastOffer, subscribe, type ChallengeBroadcast, type OfferBroadcast } fr
 import type { AppChallenge, AppOffer, AppZone, DemoAppChallenge, DemoAppOffer, VaultEntry } from "@/data/mockPulseData";
 import { QrMark, seedOf } from "./codes";
 import { DragSheet, type Detent } from "./DragSheet";
-import { CloseIcon, OfflineIcon, PulseIcon, VaultIcon, ZoneIcon } from "./icons";
+import { FestivalZones, type FlashChallenge } from "./FestivalZones";
+import { AREAS, ZONE_BONUS_AT, type ClipState, type ZoneQuest } from "./zoneCatalog";
+import { CloseIcon, OfflineIcon, PulseIcon, QuestIcon, VaultIcon, ZoneIcon } from "./icons";
 import { OfferTicket } from "./OfferTicket";
 import { PulseLogo, PulseWordmark } from "./PulseLogo";
 import { PulseMap, type MapLevel } from "./PulseMap";
@@ -29,6 +31,10 @@ type Props = {
   liveOffer?: AppOffer | null;
   /** challenge-urile active */
   challenges?: AppChallenge[];
+  /** quest-urile zilnice pe zonele din /app (tab-ul Quests) */
+  zoneQuests?: ZoneQuest[];
+  /** starea clipurilor trimise de pe telefonul ăsta, pe quest (de pe server) */
+  myClips?: Record<string, ClipState>;
   /** voucherele și premiile salvate pe telefon */
   vault?: VaultEntry[];
   /** revendicarea pe server; lipsă = voucher local (demo) */
@@ -42,7 +48,7 @@ type Props = {
 };
 
 type Phase = "idle" | "incoming" | "offer" | "claiming" | "zoomed" | "pending";
-type Tab = "pulse" | "zone" | "vault";
+type Tab = "pulse" | "quests" | "zone" | "vault";
 type Item = { kind: "offer"; offer: AppOffer } | { kind: "challenge"; ch: AppChallenge };
 
 const vibrate = (p: number | number[]) => {
@@ -111,7 +117,7 @@ function useNow() {
 }
 
 export function PulseApp(props: Props) {
-  const { credits, nextReward, zones, here: startHere, liveOffer = null, challenges = [], vault = [], onClaim, onSubmitClip, demo, demoChallenge, autoDemo = true } = props;
+  const { credits, nextReward, zones, here: startHere, liveOffer = null, challenges = [], zoneQuests = [], myClips = {}, vault = [], onClaim, onSubmitClip, demo, demoChallenge, autoDemo = true } = props;
 
   const demoOffer = useCallback((): AppOffer => {
     const { expires_in_s, ...rest } = demo;
@@ -140,6 +146,7 @@ export function PulseApp(props: Props) {
   const [openPass, setOpenPass] = useState<string | null>(null);
   const [clipFor, setClipFor] = useState<AppChallenge | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [localMine, setLocalMine] = useState<Record<string, ClipState>>({});
 
   const phaseRef = useRef(phase);
   useEffect(() => {
@@ -241,6 +248,7 @@ export function PulseApp(props: Props) {
     setBarFor(null);
     setOpenPass(null);
     setClipFor(null);
+    setLocalMine({});
     setTab("pulse");
     setHere(startHere);
   };
@@ -270,6 +278,21 @@ export function PulseApp(props: Props) {
         setVaultNew(true);
         vibrate([30, 40, 30]);
         say(`Clip aprobat. ${c.reward_label} e în Vault.`);
+        const zq = zoneQuests.find((q) => q.quest_id === c.quest_id);
+        setLocalMine((m) => {
+          const next = { ...m, [c.quest_id]: "approved" as const };
+          const area = zq?.area;
+          const got = area ? zoneQuests.filter((q) => q.area === area && next[q.quest_id] === "approved").length : 0;
+          if (area && got === ZONE_BONUS_AT) {
+            const name = AREAS.find((a) => a.id === area)?.name ?? area;
+            const id = `bonus-${area}`;
+            setLocalVault((v) => [
+              { id, kind: "quest", title: `Premiu secret de zonă: merch Nibiru (${name})`, to: c.zone, code: codeOf(id), expires_at_ms: null, status: "ready", qr: codeOf(id) },
+              ...v.filter((x) => x.id !== id),
+            ]);
+          }
+          return next;
+        });
       }, 4000);
     }
     return res;
@@ -365,6 +388,12 @@ export function PulseApp(props: Props) {
   const levels = Object.fromEntries(zones.map((z) => [z.map_id, levelOf(z.occupancy)]));
   const zoomed = phase === "zoomed" && active ? active : null;
   const challengeAt = (id: string) => allChallenges.find((c) => c.zone === id);
+  // flash-urile pe zonele din /app: cu zona trimisă de command center sau, altfel, prima zonă cu aceeași zonă D1
+  const flashes: FlashChallenge[] = allChallenges.map((c) => ({
+    ...c,
+    area: (c as FlashChallenge).area ?? AREAS.find((a) => mapIdOf(a.wire) === c.zone)?.id ?? null,
+  }));
+  const mine = { ...localMine, ...myClips };
 
   const sheetZone = sheet ? zones.find((z) => z.map_id === sheet) : undefined;
   const openZone = (id: string) => {
@@ -626,6 +655,21 @@ export function PulseApp(props: Props) {
             </section>
           )}
 
+          {tab === "quests" && (
+            <section className="pa-panel" aria-label="Quests">
+              <FestivalZones
+                quests={zoneQuests}
+                flashes={flashes}
+                zones={zones}
+                mine={mine}
+                sent={sent}
+                mapOf={mapIdOf}
+                onSubmit={(q) => setClipFor(q)}
+                onFlash={showChallenge}
+              />
+            </section>
+          )}
+
           {tab === "zone" && (
             <section className="pa-panel" aria-label="Zone">
               <PulseMap variant="zones" here={here} levels={levels} onZone={openZone} selected={sheet} />
@@ -702,10 +746,11 @@ export function PulseApp(props: Props) {
             </section>
           )}
 
-          <nav className="pa-tabbar" role="tablist">
+          <nav className="pa-tabbar" role="tablist" data-tabs="4">
             {(
               [
                 ["pulse", "Pulse", PulseIcon],
+                ["quests", "Quests", QuestIcon],
                 ["zone", "Zone", ZoneIcon],
                 ["vault", "Vault", VaultIcon],
               ] as const

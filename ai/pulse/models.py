@@ -119,6 +119,11 @@ class Quest(BaseModel):
     visits: int = Field(description="oameni aduși în zonă de quest (estimare din simulare)")
     clips: int
     views: int
+    area: str | None = Field(
+        default=None,
+        description="zona din /app (main-stage, stage-b, food-court, chill-zone, entrance); doar la quest-urile zilnice",
+    )
+    format_tag: str | None = Field(default=None, description="formatul TikTok (POV, Street Interview...); doar la quest-urile zilnice")
 
 
 class Clip(BaseModel):
@@ -150,6 +155,9 @@ class QuestCreate(BaseModel):
     minutes: int = Field(default=30, ge=5, le=120, description="minute de festival")
     reward_type: QuestReward | None = None
     slots: int = Field(default=50, ge=1, le=500)
+    area: Literal["main-stage", "stage-b", "food-court", "chill-zone", "entrance"] | None = Field(
+        default=None, description="zona din /app unde apare flash-ul; trebuie să fie pe aceeași zonă D1 ca `zone`"
+    )
 
 
 class ClipEvent(BaseModel):
