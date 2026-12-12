@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Nibiru Pulse",
-  description: "Coada are un vecin gol.",
+  description: "Pulse trimite oamenii de la coada de la festival la barul liber de lângă, cu un motiv să meargă.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
