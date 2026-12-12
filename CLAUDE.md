@@ -71,9 +71,10 @@ Ca să nu intrăm unii peste alții, fiecare director are un proprietar principa
 
 Sistemul de design e în `docs/FRONTEND_DESIGN.md`, iar token-urile în `web/app/pulse-tokens.css`. Citește-le înainte să atingi `web/app`, `web/components` sau `web/data`. Pe scurt:
 
-- Fundal negru-verde `#08140F`, verde laser `#3DFF8B` = liber, magenta `#FF2D95` = coadă, galben `#EAFF00` doar pentru ofertă, countdown și „Revendică” (maximum 2 pe ecran). Proporții 75 / 20 / 5.
-- Fonturi: Big Shoulders Display (titluri, accent la greutatea 400) + Inter + JetBrains Mono.
-- Colțuri de 0–4px, badge-uri cu colțuri tăiate la 45° (chamfer, interior transparent), grilă bento de 1px, cifre-cheie în rame de 1px, biletul de ofertă perforat (găuri transparente prin mască, nu cercuri pictate).
+- Bază carbon / zinc neutru: fundal `#09090B`, `#050507` pentru navigare și Pitch Mode, carduri `#111114`, hover `#18181C`, linii `#27272A` / `#3F3F46`, text `#F4F4F6` / `#A1A1AA`. Accente: verde `#3DFF8B` = liber, magenta `#FF2D95` = coadă, galben `#EAFF00` doar pentru ofertă, countdown și „Revendică” (maximum 2 pe ecran).
+- Fonturi: Space Grotesk (titluri și cifre, 700, -0.04em, h1 max 88px, h2 max 56px) + Plus Jakarta Sans (UI) + Space Mono (doar coduri și ceasuri).
+- Cifrele stau în carduri `#111114` cu bordură de 1px, fără crop-marks. Badge-urile nu au index numeric. Biletul stă drept, fără umbră.
+- Colțuri de 0–4px, badge-uri cu colțuri tăiate la 45° (chamfer, interior transparent), grilă bento de 1px, biletul de ofertă perforat (găuri transparente prin mască, nu cercuri pictate).
 - **Interzis:** carduri `rounded-2xl/3xl`, butoane pill, gradiente, glow, blur decorativ, glass, emoji, etichete fake-tech cu `//`, **orice text mic sub sau deasupra unui titlu mare** (eyebrow, caption), texte de documentație în UI („pagina asta devine…”), mărci terțe reale și handle-uri sociale care par reale.
 - Conținutul AI se etichetează prin titlul panoului din command center („Explicații generate de AI”), nu prin etichete mici pe fiecare rând.
 - Niciun HEX scris direct în componente, doar token-uri. `/app` e mobile-first: tot viewport-ul, bottom tab bar (Pulse, Zone, Vault), ținte de minimum 44px.
