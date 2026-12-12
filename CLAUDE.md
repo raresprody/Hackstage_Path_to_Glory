@@ -28,9 +28,11 @@ Mesajele sunt scurte, la obiect și scrise pentru colegi, nu pentru tine. Fără
 
 ## Produsul, pe scurt
 
-Nibiru Pulse echilibrează mulțimea la festival. Un simulator generează traficul pe zone, un model prezice ce zonă se golește în 15–30 min, un bandit alege oferta (flash-deal de 15 min, stoc limitat), oferta ajunge pe telefonul participantului, iar barmanul validează voucherul QR offline. Quest-urile TikTok aduc oamenii în aplicație și le dau credite.
+Pulse le arată oamenilor din coada de 40 de minute barul liber de lângă, cu un motiv să meargă acolo. Un simulator generează traficul pe zone, inclusiv oamenii care renunță la coadă. Un model prezice unde se face coadă și unde e loc liber în 15–30 min, iar un bandit alege recompensa (fast-track, răcoritoare, credite, merch sau reducere). Oferta apare pe ecranul de lângă coadă (`shown_at`) și se folosește doar în zona liberă (`redeem_at`). Stocul e limitat la capacitatea liberă a zonei, iar barmanul validează voucherul QR offline. Quest-urile TikTok se fac în zonele goale.
 
-Patru ecrane: `/app` (participant, mobil), `/display/[zona]` (QR-ul mare de lângă bar), `/scanner` (staff), `/command-center` (organizatori).
+Metrica principală e vânzările salvate din cozi abandonate. Detaliile și motivele sunt în `docs/BRIEF.md`, la „Ce s-a schimbat”.
+
+Patru ecrane: `/app` (participant, mobil), `/display/[zona]` (ecranul de lângă coadă, cu QR pentru zona liberă), `/scanner` (staff-ul zonei libere), `/command-center` (organizatori).
 
 ## Protocolul de rezervare a muncii (obligatoriu)
 
@@ -55,7 +57,7 @@ Ca să nu intrăm unii peste alții, fiecare director are un proprietar principa
 
 ## Contracte între module
 
-`docs/CONTRACTS.md` se scrie în prima oră și apoi nu se schimbă fără acordul celorlalți doi. Conține: formatul evenimentelor din simulator, răspunsul endpoint-ului de prognoză, formatul unei oferte și payload-ul semnat din QR. Până e gata backend-ul, frontend-ul lucrează pe date mock care respectă exact contractul.
+`docs/CONTRACTS.md` se scrie în prima oră și apoi nu se schimbă fără acordul celorlalți doi. Conține: formatul evenimentelor din simulator, răspunsul endpoint-ului de prognoză, formatul unei oferte și payload-ul semnat din QR. Oferta are obligatoriu `shown_at`, `redeem_at`, `reward_type` și un stoc care nu depășește capacitatea liberă din `redeem_at`. Fiecare zonă are `capacity` și `queue_minutes`. Până e gata backend-ul, frontend-ul lucrează pe date mock care respectă exact contractul.
 
 ## Stack
 
@@ -80,4 +82,4 @@ Interfață aerisită (`p-6`, `gap-5`, `rounded-3xl`), fără detalii tehnice vi
 
 ## Definiția lui „gata”
 
-Rulează local, nu strică build-ul de pe `main`, folosește contractul din `docs/CONTRACTS.md` și are cel puțin un caz testat de mână. Pentru componentele AI, afișează o metrică (eroarea prognozei, venit recuperat în simulare).
+Rulează local, nu strică build-ul de pe `main`, folosește contractul din `docs/CONTRACTS.md` și are cel puțin un caz testat de mână. Pentru componentele AI, afișează o metrică: eroarea prognozei comparată cu regula bazată doar pe program, sau vânzările salvate în simulare.

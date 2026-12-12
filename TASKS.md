@@ -7,18 +7,18 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 
 ## Faza 1 — lanțul cap-coadă cu reguli simple (10:00–14:00)
 
-Ținta: simulatorul golește o zonă → se creează oferta → apare pe `/display` → telefonul o revendică → scanner-ul o validează.
+Ținta: în simulator se face coadă într-o zonă și alta e liberă → se creează oferta → apare pe `/display` lângă coadă → telefonul o revendică → scanner-ul din zona liberă o validează.
 
 | ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
 | T01 | Schelet: Next.js + Tailwind + shadcn în `web/`, FastAPI în `ai/`, deploy de test pe Vercel | OPS | | TODO | | primul, ceilalți încep pe T02 în paralel |
-| T02 | `docs/CONTRACTS.md`: evenimente simulator, `/state`, ofertă, payload QR semnat, voucher, validare, mesaje WebSocket | toți (scrie OPS) | | TODO | | împreună, max 45 min |
-| T03 | Simulator simplu: câteva mii de participanți, 4 zone, programul scenelor, cozi, venit pe zonă | AI | | TODO | | |
-| T04 | Motor de oferte pe reguli + semnare Ed25519 + endpoint-uri `/state`, `/offers`, `/validations` + WebSocket | AI | | TODO | | |
+| T02 | `docs/CONTRACTS.md`: evenimente simulator, `/state` (zone cu `capacity`, `queue_minutes`), ofertă (`shown_at`, `redeem_at`, `reward_type`, stoc), payload QR semnat, voucher, validare, mesaje WebSocket | toți (scrie OPS) | | TODO | | împreună, max 45 min |
+| T03 | Simulator simplu: câteva mii de participanți, 4 zone cu capacitate, programul scenelor, cozi, abandon la coadă, model de răspuns la ofertă, venit pe zonă | AI | | TODO | | |
+| T04 | Motor de oferte pe reguli (zonă cu coadă → zonă liberă, stoc ≤ capacitatea liberă) + semnare Ed25519 + endpoint-uri `/state`, `/offers`, `/validations` + WebSocket | AI | | TODO | | |
 | T05 | `web/lib`: client API și WS, mock-uri exact pe contract, verificare Ed25519 în browser, Vault în IndexedDB | OPS | | TODO | | FE pornește pe mock-urile de aici |
-| T06 | `/display/[zona]`: QR mare cu oferta activă, se schimbă live | FE | | TODO | | |
-| T07 | `/app`: tab Acasă (ofertă activă, statusul zonelor), scanare QR de pe display, Vault | FE | | TODO | | |
-| T08 | `/scanner`: cameră, validare offline, stoc, comutator „Offline mode”, coadă de sincronizare | FE | | TODO | | logica de validare vine din `web/lib` (T05) |
+| T06 | `/display/[zona]`: ecranul de lângă coadă — timpul de așteptare aici, zona liberă recomandată și drumul până acolo, QR mare cu oferta, se schimbă live | FE | | TODO | | |
+| T07 | `/app`: tab Acasă (ofertă activă, zonele cu timpul de așteptare), scanare QR de pe display, Vault cu zona unde se folosește voucherul | FE | | TODO | | |
+| T08 | `/scanner`: zona scanner-ului aleasă la pornire, cameră, validare offline, refuz pentru vouchere din altă zonă, stoc, comutator „Offline mode”, coadă de sincronizare | FE | | TODO | | logica de validare vine din `web/lib` (T05) |
 | T09 | `/command-center` v1: harta pe zone cu densitatea live | FE | | TODO | | |
 | T10 | Backend mereu pornit: Railway sau Cloudflare Tunnel permanent, URL fix, variabile în Vercel | OPS | | TODO | | trebuie să meargă fără nimeni lângă laptop |
 
@@ -26,8 +26,8 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 
 | ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
-| T11 | Rulare comparativă: aceeași seară fără Pulse și cu Pulse (coadă la barul principal, venit în zonele goale, vizitatori la sponsor) | AI | | TODO | | cifrele pentru pitch |
-| T12 | Prognoză a densității la 15–30 min (LightGBM sau regresie pe ferestre), cu eroarea afișată | AI | | TODO | | |
+| T11 | Rulare comparativă: aceeași seară fără Pulse și cu Pulse. Principal: vânzări salvate din cozi abandonate; apoi coada la barul principal, vizitatori verificați la sponsor, zero depășiri de capacitate. Plus varianta pesimistă | AI | | TODO | | cifrele pentru pitch |
+| T12 | Prognoză a densității și a cozii la 15–30 min (LightGBM sau regresie pe ferestre, programul ca intrare), cu eroarea afișată lângă regula bazată doar pe program | AI | | TODO | | |
 | T13 | Command center: graficul înainte/după primul pe pagină, plus prognoza pe zone | FE | | TODO | | depinde de T11, T12 |
 | T14 | Test cap-coadă pe telefon cu date mobile, plus lista de bug-uri pentru FE și AI | OPS | | TODO | | se repetă după fiecare merge mare |
 
@@ -43,10 +43,10 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 
 | ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
-| T18 | Bandit Thompson sampling pe tipuri de ofertă, cu limită de marjă | AI | | TODO | | |
+| T18 | Bandit Thompson sampling pe tipuri de recompensă (fast-track, răcoritoare, credite, merch, reducere), cu limită de marjă | AI | | TODO | | |
 | T19 | Jurnal de decizii explicat de LLM (Claude API), cu explicațiile pentru demo salvate ca rezervă offline | AI | | TODO | | etichetat ca generat de AI |
 | T20 | Command center: jurnalul de decizii și curba de învățare a bandit-ului | FE | | TODO | | depinde de T18, T19 |
-| T21 | `/app`: tab Quest-uri cu link TikTok și verificare pe metadate | FE | | TODO | | recompense non-alcoolice |
+| T21 | `/app`: tab Quest-uri legate de zonele goale (Underground Stage, Sponsor Arena), cu link TikTok și verificare pe metadate | FE | | TODO | | recompense non-alcoolice |
 | T22 | Antifraudă la quest-uri (link duplicat, conturi multiple) | AI | | TODO | | |
 | T23 | `/app`: onboarding în 3 pași, header cu credite și bară de progres | FE | | TODO | | |
 | T24 | Offline complet: service worker, Vault și scanner în Airplane Mode | OPS | | TODO | | |
