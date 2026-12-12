@@ -74,6 +74,21 @@ class Kpi(BaseModel):
     unit: str
 
 
+class BanditArm(BaseModel):
+    """Ce a învățat bandit-ul despre o recompensă (T18). Doar pentru command center."""
+
+    reward_type: RewardType
+    accept_rate: float = Field(description="media Beta: cât din cei care văd oferta o acceptă")
+    low: float
+    high: float
+    shown: int
+    accepted: int
+    offers: int
+    cost_ron: float
+    value_ron: float = Field(description="accept_rate × (coș mediu − cost), la coșul de 34 RON")
+    within_margin: bool
+
+
 class State(BaseModel):
     now: int
     sim_time: str
@@ -84,6 +99,7 @@ class State(BaseModel):
     offers: list[Offer]
     kpis: list[Kpi]
     walk_minutes: dict[str, int] = Field(description='cheie "mainstage>south_bar"')
+    bandit: list[BanditArm] = Field(default_factory=list, description="T18, doar pentru command center")
 
 
 class Validation(BaseModel):

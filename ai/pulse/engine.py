@@ -7,7 +7,7 @@ O ofertă pleacă dintr-o zonă cu coadă (`shown_at`, unde e ecranul) spre o zo
   (coada de aici − drumul − coada de acolo);
 - stocul: cel mult locurile libere din țintă până la FILL_TO din capacitate, minus ce au promis
   deja alte oferte active spre aceeași zonă, și cel mult cât stă la coadă la sursă.
-Recompensa se alege acum după reguli (`choose_reward`); T18 o înlocuiește cu bandit-ul.
+Recompensa o alege bandit-ul (T18, `bandit.py`), care învață din cine acceptă și ține costul sub marjă.
 Titlurile sunt șabloane fixe (D12); textul din jurnal e tot din șablon până la T19.
 """
 
@@ -22,7 +22,8 @@ from typing import Callable
 
 import numpy as np
 
-from .models import DecisionEntry, Kpi, Offer, State, ValidationResult, Zone
+from .bandit import RewardBandit
+from .models import BanditArm, DecisionEntry, Kpi, Offer, State, ValidationResult, Zone
 from .signing import Signer, parse_voucher, verify
 from .sim import ActiveOffer, FestivalSim
 from .zones import INDEX, JUMPS, NIGHT_MINUTES, ZONES, sim_clock, walk_minutes, walk_table
@@ -55,7 +56,7 @@ class OfferError(Exception):
 
 
 def choose_reward(target_kind: str, gain_minutes: float) -> str:
-    """Regulă provizorie până la bandit (T18). Toate recompensele sunt non-alcoolice."""
+    """Regula de dinainte de bandit, păstrată ca termen de comparație (policy="rule")."""
     if target_kind == "activation":
         return "merch"
     if target_kind == "bar":
@@ -113,12 +114,14 @@ class Engine:
         signer: Signer,
         clock: Callable[[], float] = time.time,
         speed: float = 10.0,
+        bandit: RewardBandit | None = None,
     ):
         self.sim = sim
         self.signer = signer
         self.clock = clock
         self.speed = speed
         self.autopilot = True
+        self.bandit = bandit or RewardBandit()
         self.running = True
         self.offers: dict[str, OfferRecord] = {}
         self.decisions: deque[DecisionEntry] = deque(maxlen=200)
@@ -176,7 +179,9 @@ class Engine:
         live = self.active_offers()
         res = self.sim.step([o.sim for o in live if o.sim])
         for o in live:
-            o.claimed += res.claims.get(o.offer_id, 0)
+            accepted = res.claims.get(o.offer_id, 0)
+            o.claimed += accepted
+            self.bandit.update(o.reward_type, res.exposures.get(o.offer_id, 0), accepted)
             if o.stock <= 0:
                 self.expire(o, "stocul s-a terminat")
             elif self.sim.minute - o.created_minute >= OFFER_SIM_MINUTES:
@@ -228,14 +233,24 @@ class Engine:
                 continue
             tgt, gain, free, walk = best
             stock = int(min(free, max(qlen[s], MIN_STOCK), AUTO_MAX_STOCK))
-            reward = choose_reward(ZONES[INDEX[tgt]].kind, gain)
+            basket = ZONES[INDEX[tgt]].price_ron
+            if self.bandit.policy == "rule":
+                reward, why = choose_reward(ZONES[INDEX[tgt]].kind, gain), ""
+            else:
+                reward, _ = self.bandit.choose(basket)
+                arm = self.bandit.arms[reward]
+                why = (
+                    f" Recompensa: acceptare estimată {arm.mean:.0%} din {arm.shown} oameni care au văzut-o până acum."
+                    if arm.shown
+                    else " Recompensa: încă fără date, o testăm."
+                )
             o = self.create(src, tgt, reward, stock, auto=True)
             self.log(
                 "engine",
                 f"{NAME[src]}: coadă de {qmin[s]:.0f} min. {NAME[tgt]} e la {occ[INDEX[tgt]]:.0%}, "
                 f"cu {free} locuri libere și {walk} min de mers. Pe ecranele din {NAME[src]}: "
                 f"„{TITLES[reward]}”, {stock} bucăți, valabil doar la {NAME[tgt]}. "
-                f"Fiecare om câștigă cam {gain:.0f} min.",
+                f"Fiecare om câștigă cam {gain:.0f} min.{why}",
                 frm=src,
                 to=tgt,
                 offer_id=o.offer_id,
@@ -437,4 +452,5 @@ class Engine:
             offers=[o.to_model() for o in self.active_offers()],
             kpis=self.kpis(),
             walk_minutes=walk_table(),
+            bandit=[BanditArm(**a) for a in self.bandit.snapshot()],
         )

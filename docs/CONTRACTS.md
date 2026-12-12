@@ -90,6 +90,18 @@ Valorile posibile pentru `outcome`:
 
 **KPI-uri în `/state`:** `saved_sales` (RON), `queue_mainstage` (min), `sponsor_visits`, `abandoned`, `claims`.
 
+**Bandit-ul în `/state` (T18):** câmpul `bandit` e o listă cu câte un element pe recompensă. Apare doar în command center, iar în `/app` nu se vede nimic din el.
+
+```json
+{ "reward_type": "softdrink", "accept_rate": 0.583, "low": 0.579, "high": 0.586,
+  "shown": 45345, "accepted": 26440, "offers": 180, "cost_ron": 6, "value_ron": 16.31, "within_margin": true }
+```
+
+- `accept_rate` e cât din cei care au văzut oferta au acceptat-o, iar `low` și `high` dau intervalul de 90%.
+- `value_ron` e `accept_rate × (34 − cost_ron)`: cât aduce în medie un om care vede oferta.
+- `within_margin: false` înseamnă că recompensa costă peste 40% din coșul mediu. La Sponsor Arena, unde coșul e de 28 RON, merch-ul iese din calcul.
+- Ce a învățat bandit-ul rămâne și după `/sim/reset`, așa că învață de la o seară la alta. Se pierde doar la repornirea serverului.
+
 ## Payload semnat și voucher (D2–D4)
 
 ```

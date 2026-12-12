@@ -26,7 +26,8 @@ from .zones import INDEX, NIGHT_MINUTES, ZONES, attraction, walk_minutes
 N_PEOPLE = 4000
 
 # răspunsul „adevărat” la fiecare recompensă (log-odds în plus); bandit-ul nu le vede
-REWARD_PULL = {"fasttrack": 0.9, "softdrink": 0.7, "credits": 0.35, "merch": 0.25, "discount": 0.55}
+# În zona liberă nu e coadă, deci fast-track-ul valorează puțin; o răcoritoare gratuită trage cel mai tare.
+REWARD_PULL = {"fasttrack": -0.2, "softdrink": 0.8, "credits": 0.3, "merch": 0.45, "discount": 0.6}
 
 
 @dataclass
@@ -58,6 +59,7 @@ class ActiveOffer:
 @dataclass
 class StepResult:
     claims: dict[str, int] = field(default_factory=dict)  # offer_id → câți au acceptat în pasul ăsta
+    exposures: dict[str, int] = field(default_factory=dict)  # offer_id → câți au văzut oferta (până s-a terminat stocul)
     sponsor_arrivals: int = 0
 
 
@@ -160,7 +162,12 @@ class FestivalSim:
             cand = np.concatenate([in_queue, joining])
             see = self.response.see_prob * (0.5 if self.response.pessimistic else 1.0)
             seen = cand[rng.random(cand.size) < see * 0.25]  # ~un sfert din audiență pe minut
-            acc = seen[rng.random(seen.size) < p_acc][: off.stock_left]
+            says_yes = rng.random(seen.size) < p_acc
+            # se observă doar răspunsurile date până s-a terminat stocul
+            cut = np.searchsorted(np.cumsum(says_yes), off.stock_left, side="left") + 1
+            observed = min(int(cut), seen.size)
+            acc = seen[:observed][says_yes[:observed]]
+            res.exposures[off.offer_id] = res.exposures.get(off.offer_id, 0) + observed
             if acc.size:
                 self.zone[acc] = t
                 self.queue_zone[acc] = t

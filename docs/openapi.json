@@ -672,6 +672,74 @@
     ],
     "title": "Autopilot"
    },
+   "BanditArm": {
+    "properties": {
+     "reward_type": {
+      "type": "string",
+      "enum": [
+       "fasttrack",
+       "softdrink",
+       "credits",
+       "merch",
+       "discount"
+      ],
+      "title": "Reward Type"
+     },
+     "accept_rate": {
+      "type": "number",
+      "title": "Accept Rate",
+      "description": "media Beta: cât din cei care văd oferta o acceptă"
+     },
+     "low": {
+      "type": "number",
+      "title": "Low"
+     },
+     "high": {
+      "type": "number",
+      "title": "High"
+     },
+     "shown": {
+      "type": "integer",
+      "title": "Shown"
+     },
+     "accepted": {
+      "type": "integer",
+      "title": "Accepted"
+     },
+     "offers": {
+      "type": "integer",
+      "title": "Offers"
+     },
+     "cost_ron": {
+      "type": "number",
+      "title": "Cost Ron"
+     },
+     "value_ron": {
+      "type": "number",
+      "title": "Value Ron",
+      "description": "accept_rate × (coș mediu − cost), la coșul de 34 RON"
+     },
+     "within_margin": {
+      "type": "boolean",
+      "title": "Within Margin"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reward_type",
+     "accept_rate",
+     "low",
+     "high",
+     "shown",
+     "accepted",
+     "offers",
+     "cost_ron",
+     "value_ron",
+     "within_margin"
+    ],
+    "title": "BanditArm",
+    "description": "Ce a învățat bandit-ul despre o recompensă (T18). Doar pentru command center."
+   },
    "ClaimRequest": {
     "properties": {
      "device_id": {
@@ -1147,6 +1215,14 @@
       "type": "object",
       "title": "Walk Minutes",
       "description": "cheie \"mainstage>south_bar\""
+     },
+     "bandit": {
+      "items": {
+       "$ref": "#/components/schemas/BanditArm"
+      },
+      "type": "array",
+      "title": "Bandit",
+      "description": "T18, doar pentru command center"
      }
     },
     "type": "object",
