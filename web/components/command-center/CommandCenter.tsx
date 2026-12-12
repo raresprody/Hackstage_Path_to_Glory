@@ -1,7 +1,9 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createQuest } from "@/lib";
 import { IsoMap, type IsoMapHandle } from "./IsoMap";
 import { SectorDrawer, type ChallengeDraft } from "./SectorDrawer";
 import { walkMinutes, zone } from "./festival-map";
@@ -32,10 +34,20 @@ export function CommandCenter() {
     return () => clearTimeout(t);
   }, [challenge, now]);
 
-  const launchChallenge = (id: string, c: ChallengeDraft) => {
+  const launchChallenge = async (id: string, c: ChallengeDraft) => {
     const z = zone(id);
+    // Zonele cu simId există și în backend: challenge-ul ajunge pe toate telefoanele și pe /billboard,
+    // cu același quest_id, ca /app să nu-l arate de două ori. Fără backend rămâne doar pe canalul local.
+    let questId = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+    if (z.simId) {
+      try {
+        questId = (await createQuest({ zone: z.simId, minutes: 30, slots: c.slots, reward_type: c.reward_type })).quest_id;
+      } catch {
+        /* backend oprit: doar demo local */
+      }
+    }
     const data: ChallengeBroadcast = {
-      quest_id: Math.random().toString(36).slice(2, 10).padEnd(8, "0"),
+      quest_id: questId,
       zone: id,
       host: z.name,
       title: c.title,
@@ -89,6 +101,10 @@ export function CommandCenter() {
             Manual
           </button>
         </div>
+
+        <Link href="/command-center/quests" className="cc-btn">
+          Challenge-uri TikTok
+        </Link>
       </header>
 
       <main className="cc-main">

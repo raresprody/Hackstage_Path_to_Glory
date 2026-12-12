@@ -745,7 +745,7 @@ export function PulseApp(props: Props) {
 
           {barFor && (
             <div className="pa-barscr" role="dialog" aria-label="Voucher pentru barman">
-              <QrMark seed={seedOf(barFor.qr)} label={`Voucher ${barFor.code}`} />
+              <QrMark seed={seedOf(barFor.qr)} value={barFor.qr} label={`Voucher ${barFor.code}`} />
               <p className="pa-code">{barFor.code}</p>
               <p className="pa-offline">
                 <OfflineIcon />
@@ -817,7 +817,7 @@ function WalletPass({
         </div>
       </dl>
       <button type="button" className="pa-wpass__qr" onClick={onBar} disabled={!usable} aria-label="Mărește QR pentru barman">
-        <QrMark seed={seedOf(v.qr)} label={`Voucher ${v.code}`} />
+        <QrMark seed={seedOf(v.qr)} value={v.qr} label={`Voucher ${v.code}`} />
       </button>
       <p className="pa-offline">
         <OfflineIcon />

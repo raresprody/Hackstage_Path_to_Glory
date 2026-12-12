@@ -1,5 +1,7 @@
 // Codul de bare de pe cotor și QR-ul din Vault, desenate din codul voucherului.
-// QR-ul de aici e doar forma vizuală: payload-ul semnat (V1.<device>.<P1…>) îl codifică web/lib (OPS).
+// Când primește voucherul semnat (V1.<device>.<P1…>), QR-ul e real și îl citește scanner-ul;
+// altfel (demo local) e doar forma vizuală.
+import { QRCodeSVG } from "qrcode.react";
 
 const rng = (seed: number) => {
   let s = seed % 2147483647 || 1;
@@ -25,7 +27,14 @@ export function Barcode({ seed, className }: { seed: number; className?: string 
   );
 }
 
-export function QrMark({ seed, label }: { seed: number; label: string }) {
+export function QrMark({ seed, label, value }: { seed: number; label: string; value?: string }) {
+  if (value?.startsWith("V1.")) {
+    return (
+      <div className="pa-qr">
+        <QRCodeSVG value={value} size={256} level="M" bgColor="transparent" fgColor="currentColor" role="img" aria-label={label} style={{ color: "var(--pulse-on-color)" }} />
+      </div>
+    );
+  }
   const N = 25;
   const r = rng(seed);
   const cells: [number, number][] = [];

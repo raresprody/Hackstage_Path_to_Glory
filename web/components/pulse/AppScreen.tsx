@@ -4,7 +4,7 @@
 // Fără backend, web/lib rulează scenariul demo; dacă nici acela nu răspunde, rămân datele mock.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ApiError, submitClip, useDeviceId, usePulse, useVault, type Quest } from "@/lib";
+import { ApiError, submitClip, syncWallet, useDeviceId, usePulse, usePulseMessages, useVault, type PulseMessage, type Quest } from "@/lib";
 import { MAP_ZONE, ZONE_NAMES, type AppChallenge, type AppOffer, type AppZone, type DemoAppChallenge, type DemoAppOffer, type VaultEntry } from "@/data/mockPulseData";
 import { PulseApp, type ClaimResult, type ClipResult } from "./PulseApp";
 
@@ -37,6 +37,21 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
   const state = view.state;
   const skew = useSkew(state?.now);
   const deadline = useCallback((at: number) => Math.round((at + skew) * 1000), [skew]);
+
+  // Premiile din challenge-uri: aprobat → apare în Vault, clip șters sau marcat de anti-fraudă → anulat.
+  // Pe lângă mesajele WS, verificăm wallet-ul la 10 s, ca să nu pierdem nimic dacă WS-ul a căzut o clipă.
+  const onClip = useCallback(
+    (m: PulseMessage) => {
+      if ((m.type === "clip.flagged" || m.type === "clip.approved") && deviceId && m.data.device_id === deviceId) void syncWallet(deviceId);
+    },
+    [deviceId],
+  );
+  usePulseMessages(onClip);
+  useEffect(() => {
+    if (!deviceId || view.source !== "live") return;
+    const t = setInterval(() => void syncWallet(deviceId), 10_000);
+    return () => clearInterval(t);
+  }, [deviceId, view.source]);
 
   const zones = useMemo<AppZone[]>(() => {
     if (!state) return mockZones;
