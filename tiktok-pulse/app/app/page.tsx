@@ -60,7 +60,7 @@ export default function ParticipantApp() {
   if (!state || !me) {
     return (
       <Shell>
-        <div className="flex h-[60vh] items-center justify-center text-zinc-500">
+        <div className="flex h-[60vh] items-center justify-center text-white/35">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       </Shell>
@@ -79,7 +79,7 @@ export default function ParticipantApp() {
           <Ban className="h-5 w-5 shrink-0 text-danger" />
           <div className="flex flex-col gap-1">
             <b className="text-danger">Cont suspendat din quest-uri</b>
-            <span className="text-zinc-300">{me.banReason}. Voucherele tale au fost anulate și nu mai apari pe ecranul mare.</span>
+            <span className="text-white/70">{me.banReason}. Voucherele tale au fost anulate și nu mai apari pe ecranul mare.</span>
           </div>
         </div>
       )}
@@ -95,7 +95,7 @@ export default function ParticipantApp() {
         />
       )}
 
-      <nav className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-[430px] -translate-x-1/2 gap-2 border-t border-line bg-black/85 p-3 backdrop-blur">
+      <nav className="fixed bottom-3 left-1/2 z-30 flex w-[calc(100%-1.5rem)] max-w-[406px] -translate-x-1/2 gap-1 rounded-2xl border border-white/10 bg-black/70 p-1.5 shadow-3xl backdrop-blur-xl">
         {([
           ["quests", "Quest-uri", Flame, 0],
           ["tiers", "Viral", Trophy, 0],
@@ -104,8 +104,8 @@ export default function ParticipantApp() {
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={`relative flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-xs font-semibold transition ${
-              tab === id ? "bg-pink text-black" : "text-zinc-400"
+            className={`relative flex flex-1 flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-black uppercase tracking-wider transition-all ${
+              tab === id ? "bg-primary text-black shadow-glow" : "text-white/40 hover:text-white/80"
             }`}
           >
             <Icon className="h-5 w-5" />
@@ -157,16 +157,16 @@ function Header({ state, meId }: { state: PublicState; meId: string }) {
   const tier = [...state.tiers].reverse().find((t) => best && best.views >= t.views && best.likes >= t.likes);
   const tierName = me.banned ? "Suspendat" : tier ? `Tier ${tier.level}` : "Creator";
   return (
-    <header className="flex items-center gap-4 pt-2">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-pink to-lav text-2xl">
-        {me.avatar}
+    <header className="card flex animate-rise items-center gap-4 p-4">
+      <div className="rounded-full bg-gradient-to-br from-primary to-accent p-[2px]">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-2xl">{me.avatar}</div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-lg font-bold">@{me.handle}</span>
-        <span className="text-sm text-zinc-400">{fmt(me.followers)} urmăritori</span>
+        <span className="truncate font-black tracking-tight">@{me.handle}</span>
+        <span className="text-xs font-medium text-white/40">{fmt(me.followers)} urmăritori</span>
       </div>
       <span
-        className={`chip ${me.banned ? "bg-danger/20 text-danger" : tier ? "bg-gold/20 text-gold" : "bg-white/10 text-zinc-300"}`}
+        className={`chip ${me.banned ? "bg-danger/20 text-danger" : tier ? "bg-gold/20 text-gold" : "bg-white/10 text-white/70"}`}
       >
         {me.banned ? <Ban className="h-3.5 w-3.5" /> : <Trophy className="h-3.5 w-3.5" />}
         {tierName}
@@ -186,14 +186,15 @@ function QuestsTab({
     <>
       {flash.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-gold">
+          <h2 className="label flex items-center gap-2 !text-gold">
             <Zap className="h-4 w-4" /> Flash Quests
           </h2>
           {flash.map((q) => {
             const left = (q.endsAt ?? 0) - now;
             const full = q.slots ? q.slotsUsed >= q.slots : false;
             return (
-              <article key={q.id} className="card relative overflow-hidden border-gold/50 p-5">
+              <article key={q.id} className="card relative animate-rise overflow-hidden border-gold/40 p-5">
+                <div className="pointer-events-none absolute inset-0 overflow-hidden"><div className="h-full w-1/2 animate-sweep bg-gradient-to-r from-transparent via-gold/10 to-transparent" /></div>
                 <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gold/20 blur-3xl" />
                 <div className="flex items-center justify-between">
                   <span className="chip bg-gold text-black">
@@ -203,10 +204,10 @@ function QuestsTab({
                     <Clock className="h-4 w-4" /> {mmss(left)}
                   </span>
                 </div>
-                <h3 className="mt-3 text-xl font-bold">{q.title}</h3>
-                <p className="mt-1 text-sm text-zinc-400">{q.prompt}</p>
+                <h3 className="mt-3 text-xl font-black tracking-tight">{q.title}</h3>
+                <p className="mt-1 text-sm text-white/50">{q.prompt}</p>
                 <div className="mt-3 flex items-center justify-between text-sm">
-                  <span className="text-zinc-300">
+                  <span className="text-white/70">
                     📍 {ZONES[q.zone].short} · <b className="text-white">{q.reward}</b>
                   </span>
                 </div>
@@ -215,7 +216,7 @@ function QuestsTab({
                     <div className="h-2 overflow-hidden rounded-full bg-white/10">
                       <div className="h-full bg-gold" style={{ width: `${(q.slotsUsed / q.slots) * 100}%` }} />
                     </div>
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-white/35">
                       {q.slotsUsed} / {q.slots} locuri ocupate
                     </span>
                   </div>
@@ -231,28 +232,28 @@ function QuestsTab({
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-400">Quest-urile zilei</h2>
+        <h2 className="label">Quest-urile zilei</h2>
         {daily.map((q) => (
           <button
             key={q.id}
             disabled={banned}
             onClick={() => onSubmit(q)}
-            className="card flex items-center gap-4 p-5 text-left transition hover:border-pink/60 disabled:opacity-50"
+            className="card group flex animate-rise items-center gap-4 p-4 text-left transition-all hover:border-primary/40 hover:bg-white/[0.05] disabled:opacity-50"
           >
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-pink/15 text-pink">
+            <div className="tile h-12 w-12 group-hover:border-primary/30">
               <Gift className="h-6 w-6" />
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <b>{q.title}</b>
-              <span className="text-sm text-zinc-400">15–30 s · {ZONES[q.zone].short}</span>
-              <span className="text-sm font-semibold text-lime">🎁 {q.reward}</span>
+              <b className="text-sm font-bold tracking-tight">{q.title}</b>
+              <span className="text-xs font-medium text-white/40">15–30 s · {ZONES[q.zone].short}</span>
+              <span className="chip w-fit bg-lime/10 text-lime">{q.reward}</span>
             </div>
-            {banned ? <Lock className="h-5 w-5 text-zinc-500" /> : <ChevronRight className="h-5 w-5 text-zinc-500" />}
+            {banned ? <Lock className="h-5 w-5 text-white/35" /> : <ChevronRight className="h-5 w-5 text-white/35" />}
           </button>
         ))}
       </section>
 
-      <p className="text-center text-xs text-zinc-600">
+      <p className="text-center text-xs text-white/25">
         Pune {state.hashtag} în descriere și lasă clipul public. Îl verificăm din nou când folosești voucherul.
       </p>
     </>
@@ -270,19 +271,20 @@ function TiersTab({ state, meId }: { state: PublicState; meId: string }) {
   const likes = best?.likes ?? 0;
   return (
     <>
-      <section className="card flex flex-col gap-2 p-6">
-        <span className="text-sm text-zinc-400">Cel mai bun clip al tău</span>
+      <section className="card relative flex animate-rise flex-col gap-3 overflow-hidden p-6">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-accent/20 blur-3xl" />
+        <span className="label">Cel mai bun clip al tău</span>
         <div className="flex items-end gap-6">
           <div>
             <div className="font-mono text-4xl font-black text-sky glow-sky">{short(views)}</div>
-            <div className="text-xs uppercase tracking-wider text-zinc-500">vizualizări</div>
+            <div className="text-xs uppercase tracking-wider text-white/35">vizualizări</div>
           </div>
           <div>
             <div className="font-mono text-4xl font-black text-pink glow-pink">{short(likes)}</div>
-            <div className="text-xs uppercase tracking-wider text-zinc-500">like-uri</div>
+            <div className="text-xs uppercase tracking-wider text-white/35">like-uri</div>
           </div>
         </div>
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-white/35">
           Premiile cer ambele praguri: vizualizări și like-uri. Așa nu contează vizualizările cumpărate.
         </p>
       </section>
@@ -294,7 +296,7 @@ function TiersTab({ state, meId }: { state: PublicState; meId: string }) {
         return (
           <article key={t.level} className={`card flex flex-col gap-4 p-5 ${done ? "border-lime/60" : ""}`}>
             <div className="flex items-center justify-between">
-              <span className={`chip ${done ? "bg-lime text-black" : "bg-white/10 text-zinc-300"}`}>
+              <span className={`chip ${done ? "bg-lime text-black" : "bg-white/10 text-white/70"}`}>
                 {done ? <Check className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />} Tier {t.level}
               </span>
               <span className="text-sm font-semibold text-gold">{t.reward}</span>
@@ -307,16 +309,16 @@ function TiersTab({ state, meId }: { state: PublicState; meId: string }) {
 
       {mine.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-400">Clipurile tale</h2>
+          <h2 className="label">Clipurile tale</h2>
           {mine.map((s) => (
             <div key={s.id} className="card flex items-center justify-between p-4 text-sm">
-              <span className="truncate text-zinc-300">{state.quests.find((q) => q.id === s.questId)?.title}</span>
+              <span className="truncate text-white/70">{state.quests.find((q) => q.id === s.questId)?.title}</span>
               <span
                 className={`chip ${
                   !s.isPublic ? "bg-danger/20 text-danger"
                   : s.botFlag ? "bg-danger/20 text-danger"
                   : s.status === "approved" ? "bg-lime/20 text-lime"
-                  : s.status === "rejected" ? "bg-white/10 text-zinc-400"
+                  : s.status === "rejected" ? "bg-white/10 text-white/50"
                   : "bg-gold/20 text-gold"
                 }`}
               >
@@ -333,14 +335,14 @@ function TiersTab({ state, meId }: { state: PublicState; meId: string }) {
 function Bar({ label, value, target, pct, color }: { label: string; value: number; target: number; pct: number; color: string }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex justify-between text-xs text-zinc-400">
+      <div className="flex justify-between text-xs text-white/50">
         <span>{label}</span>
         <span className="font-mono">
           {fmt(Math.min(value, target))} / {fmt(target)}
         </span>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
-        <div className={`h-full ${color} transition-all duration-700`} style={{ width: `${pct * 100}%` }} />
+      <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
+        <div className={`h-full rounded-full ${color} shadow-glow transition-all duration-700`} style={{ width: `${pct * 100}%` }} />
       </div>
     </div>
   );
@@ -375,7 +377,7 @@ function WalletTab({
 
   if (sorted.length === 0) {
     return (
-      <div className="card flex flex-col items-center gap-3 p-10 text-center text-zinc-400">
+      <div className="card flex flex-col items-center gap-3 p-10 text-center text-white/50">
         <Ticket className="h-10 w-10" />
         Trimite primul TikTok și recompensa apare aici.
       </div>
@@ -384,25 +386,25 @@ function WalletTab({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-400">Voucherele tale</h2>
+      <h2 className="label">Voucherele tale</h2>
       {sorted.map((v) => {
         const isTier = v.kind !== "quest";
         const dead = v.status === "revoked" || v.status === "redeemed";
         return (
           <article
             key={v.id}
-            className={`card relative flex flex-col gap-4 overflow-hidden p-5 ${dead ? "opacity-60" : ""} ${
+            className={`card relative flex animate-rise flex-col gap-4 overflow-hidden p-5 ${dead ? "opacity-50" : ""} ${
               isTier && !dead ? "border-gold/60" : ""
             }`}
           >
             {isTier && !dead && <div className="pointer-events-none absolute -left-10 -top-10 h-32 w-32 rounded-full bg-gold/25 blur-3xl" />}
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
-                <span className={`text-xs font-bold uppercase tracking-wider ${isTier ? "text-gold" : "text-pink"}`}>
+                <span className={`text-[10px] font-black uppercase tracking-[0.18em] ${isTier ? "text-gold" : "text-primary"}`}>
                   {isTier ? `Premiu Tier ${v.kind.slice(-1)}` : "Recompensă quest"}
                 </span>
-                <b className="text-lg">{v.title}</b>
-                <span className="text-sm text-zinc-400">📍 {v.where}</span>
+                <b className="text-lg font-black tracking-tight">{v.title}</b>
+                <span className="text-sm text-white/50">📍 {v.where}</span>
               </div>
               {v.status === "redeemed" && <span className="chip bg-lime/20 text-lime">Folosit</span>}
               {v.status === "revoked" && <span className="chip bg-danger/20 text-danger">Anulat</span>}
@@ -432,7 +434,7 @@ function WalletTab({
           </article>
         );
       })}
-      <p className="text-center text-xs text-zinc-600">
+      <p className="text-center text-xs text-white/25">
         QR-ul apare doar la activare și e valid 5 minute. Dacă ștergi clipul, voucherul se anulează.
       </p>
     </section>
@@ -446,7 +448,7 @@ function QrModal({ voucher, now, onClose }: { voucher?: Voucher; now: number; on
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div
-        className="flex w-full max-w-[430px] animate-pop flex-col items-center gap-5 rounded-t-[2rem] border border-line bg-card p-6 pb-10 sm:rounded-[2rem]"
+        className="flex w-full max-w-[430px] animate-rise flex-col items-center gap-5 rounded-t-[2rem] border border-white/10 bg-panel p-6 pb-10 shadow-3xl sm:rounded-[2rem]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex w-full items-center justify-between">
@@ -462,7 +464,7 @@ function QrModal({ voucher, now, onClose }: { voucher?: Voucher; now: number; on
             </div>
             <div className="flex flex-col items-center gap-1">
               <span className="font-mono text-4xl font-black text-sky glow-sky">{mmss(left)}</span>
-              <span className="text-sm text-zinc-400">Arată codul barmanului. Expiră automat.</span>
+              <span className="text-sm text-white/50">Arată codul barmanului. Expiră automat.</span>
             </div>
             <span className="chip bg-lime/15 text-lime">
               <CheckCircle2 className="h-3.5 w-3.5" /> Clip verificat acum pe TikTok
@@ -474,7 +476,7 @@ function QrModal({ voucher, now, onClose }: { voucher?: Voucher; now: number; on
             <b className="text-xl">Folosit. Distracție plăcută!</b>
           </div>
         ) : (
-          <div className="py-8 text-center text-zinc-400">Codul a expirat. Activează-l din nou din Wallet.</div>
+          <div className="py-8 text-center text-white/50">Codul a expirat. Activează-l din nou din Wallet.</div>
         )}
       </div>
     </div>
@@ -533,7 +535,7 @@ function SubmitModal({
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div
-        className="flex w-full max-w-[430px] animate-pop flex-col gap-5 rounded-t-[2rem] border border-line bg-card p-6 pb-10 sm:rounded-[2rem]"
+        className="flex w-full max-w-[430px] animate-rise flex-col gap-5 rounded-t-[2rem] border border-white/10 bg-panel p-6 pb-10 shadow-3xl sm:rounded-[2rem]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -544,7 +546,7 @@ function SubmitModal({
         </div>
 
         <label className="flex flex-col gap-2 text-sm">
-          <span className="text-zinc-400">Quest</span>
+          <span className="label">Quest</span>
           <select className="input" value={questId} onChange={(e) => setQuestId(e.target.value)} disabled={step === "checking"}>
             {quests.map((q) => (
               <option key={q.id} value={q.id}>
@@ -556,7 +558,7 @@ function SubmitModal({
         </label>
 
         <label className="flex flex-col gap-2 text-sm">
-          <span className="text-zinc-400">Link-ul clipului</span>
+          <span className="label">Link-ul clipului</span>
           <input
             className="input font-mono"
             placeholder="https://www.tiktok.com/@cont/video/…"
@@ -564,23 +566,23 @@ function SubmitModal({
             onChange={(e) => setUrl(e.target.value)}
             disabled={step === "checking"}
           />
-          <button type="button" onClick={demoLink} className="w-fit text-xs font-semibold text-pink underline-offset-2 hover:underline">
+          <button type="button" onClick={demoLink} className="btn-soft w-fit px-3 py-1.5 text-[10px]">
             Folosește un link demo
           </button>
         </label>
 
         {step !== "form" && (
-          <ul className="flex flex-col gap-2 rounded-2xl bg-black/40 p-4 text-sm">
+          <ul className="flex flex-col gap-2 rounded-xl border border-white/5 bg-black/40 p-4 font-mono text-xs">
             {rows.map(([k, label]) => (
               <li key={k} className="flex items-center gap-2">
                 {checks[k] === undefined ? (
-                  step === "checking" ? <Loader2 className="h-4 w-4 animate-spin text-zinc-500" /> : <span className="h-4 w-4" />
+                  step === "checking" ? <Loader2 className="h-4 w-4 animate-spin text-white/35" /> : <span className="h-4 w-4" />
                 ) : checks[k] ? (
                   <CheckCircle2 className="h-4 w-4 text-lime" />
                 ) : (
                   <X className="h-4 w-4 text-danger" />
                 )}
-                <span className={checks[k] === false ? "text-danger" : "text-zinc-300"}>{label}</span>
+                <span className={checks[k] === false ? "text-danger" : "text-white/70"}>{label}</span>
               </li>
             ))}
           </ul>

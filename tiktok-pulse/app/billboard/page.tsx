@@ -33,7 +33,7 @@ function Counter({ value, className }: { value: number; className?: string }) {
 export default function Billboard() {
   const { state, mode } = useLive();
   const now = useNow();
-  if (!state) return <div className="flex h-screen items-center justify-center text-3xl text-zinc-600">Se conectează…</div>;
+  if (!state) return <div className="flex h-screen items-center justify-center text-3xl text-white/25">Se conectează…</div>;
 
   const { allTime, rising, spotlight } = leaderboards(state);
   const flash = state.quests.find((q) => q.kind === "flash" && q.active && (q.endsAt ?? 0) > now);
@@ -41,34 +41,37 @@ export default function Billboard() {
   const clock = new Date(now).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
 
   return (
-    <main className="relative flex h-screen w-screen flex-col gap-[1.2vw] overflow-hidden p-[1.6vw]">
+    <main className="relative flex h-screen w-screen flex-col gap-[1.2vw] overflow-hidden bg-ink p-[1.6vw]">
+      <div className="pointer-events-none absolute inset-0 grid-bg opacity-60" />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[140vh] w-[140vh] -translate-x-1/2 -translate-y-1/2 rounded-full speed-lines opacity-70" />
       {/* bara de sus */}
-      <header className="flex items-center gap-[1.5vw]">
+      <header className="relative flex items-center gap-[1.5vw]">
         <h1 className="h-display text-[2.6vw] leading-none">
-          Nibiru <span className="text-pink glow-pink">Pulse</span>
+          Nibiru <span className="grad-text">Pulse</span>
         </h1>
-        <span className="rounded-full border border-line bg-white/5 px-[1vw] py-[0.4vw] text-[1.1vw] font-semibold text-zinc-300">
-          Postează cu <b className="text-pink">{state.hashtag}</b> și urcă pe ecran
+        <span className="rounded-[0.6vw] border border-primary/20 bg-primary/10 px-[1vw] py-[0.45vw] text-[1vw] font-black uppercase tracking-widest text-white/80">
+          Postează cu <b className="text-primary">{state.hashtag}</b> și urcă pe ecran
         </span>
         <div className="flex-1" />
         {flash && (
-          <div className="flex items-center gap-[0.8vw] rounded-full bg-gold px-[1.2vw] py-[0.5vw] text-[1.2vw] font-black uppercase text-black shadow-[0_0_40px_rgba(221,187,99,.55)]">
+          <div className="flex items-center gap-[0.8vw] rounded-[0.7vw] bg-gold px-[1.2vw] py-[0.5vw] text-[1.15vw] font-black uppercase tracking-wider text-black shadow-[0_0_40px_rgba(250,204,21,.5)]">
             <Zap className="h-[1.4vw] w-[1.4vw]" />
             Flash Quest · {ZONES[flash.zone].short} · 2x
             <span className="font-mono">{mmss((flash.endsAt ?? 0) - now)}</span>
           </div>
         )}
-        <span className="font-mono text-[1.6vw] font-bold text-zinc-400">{clock}</span>
+        <span className="font-mono text-[1.6vw] font-bold text-white/50">{clock}</span>
         <span className={`h-[0.7vw] w-[0.7vw] rounded-full ${mode === "sse" ? "bg-lime" : "bg-gold"} animate-pulse`} title={mode} />
       </header>
 
       {/* corpul */}
-      <section className="grid min-h-0 flex-1 grid-cols-[1fr_1.25fr_1fr] gap-[1.2vw]">
+      <section className="relative grid min-h-0 flex-1 grid-cols-[1fr_1.25fr_1fr] gap-[1.2vw]">
         <Board title="Top 5 All-Time" icon={<Crown className="h-[1.6vw] w-[1.6vw] text-gold" />} rows={allTime} accent="text-gold" />
 
-        <div className="card relative flex min-h-0 flex-col items-center justify-center gap-[1vw] overflow-hidden border-pink/50 p-[1.5vw] neon-border">
-          <div className="pointer-events-none absolute -top-[10vw] left-1/2 h-[20vw] w-[30vw] -translate-x-1/2 rounded-full bg-pink/20 blur-[6vw]" />
-          <span className="flex items-center gap-[0.5vw] text-[1.3vw] font-black uppercase tracking-[0.2em] text-pink">
+        <div className="relative flex min-h-0 flex-col items-center justify-center gap-[1vw] overflow-hidden rounded-[1.4vw] border border-primary/40 bg-black/60 p-[1.5vw] backdrop-blur-xl neon-border">
+          <div className="pointer-events-none absolute -top-[10vw] left-1/2 h-[20vw] w-[30vw] -translate-x-1/2 rounded-full bg-accent/25 blur-[6vw]" />
+          <div className="pointer-events-none absolute -bottom-[10vw] left-1/2 h-[18vw] w-[30vw] -translate-x-1/2 rounded-full bg-primary/20 blur-[6vw]" />
+          <span className="relative flex items-center gap-[0.5vw] rounded-[0.5vw] bg-primary/10 px-[0.8vw] py-[0.3vw] text-[1.1vw] font-black uppercase tracking-[0.25em] text-primary">
             <Sparkles className="h-[1.4vw] w-[1.4vw]" /> Viral of the Hour
           </span>
           {spotlight ? (
@@ -85,19 +88,19 @@ export default function Billboard() {
               <div className="flex gap-[3vw]">
                 <div className="flex flex-col items-center">
                   <Counter value={spotlight.sub.views} className="font-mono text-[4.4vw] font-black leading-none text-sky glow-sky" />
-                  <span className="flex items-center gap-[0.3vw] text-[1vw] uppercase tracking-widest text-zinc-400">
+                  <span className="flex items-center gap-[0.3vw] text-[1vw] uppercase tracking-widest text-white/50">
                     <Eye className="h-[1vw] w-[1vw]" /> vizualizări
                   </span>
                 </div>
                 <div className="flex flex-col items-center">
                   <Counter value={spotlight.sub.likes} className="font-mono text-[4.4vw] font-black leading-none text-pink glow-pink" />
-                  <span className="flex items-center gap-[0.3vw] text-[1vw] uppercase tracking-widest text-zinc-400">
+                  <span className="flex items-center gap-[0.3vw] text-[1vw] uppercase tracking-widest text-white/50">
                     <Heart className="h-[1vw] w-[1vw]" /> like-uri
                   </span>
                 </div>
               </div>
               <div className="flex items-center gap-[1.5vw]">
-                <div className="rounded-[1.2vw] bg-white p-[0.8vw]">
+                <div className="rounded-[1.2vw] bg-white p-[0.8vw] shadow-glow">
                   <QRCodeSVG
                     value={`https://www.tiktok.com/@${spotlight.user.handle}`}
                     size={512}
@@ -107,14 +110,14 @@ export default function Billboard() {
                 </div>
                 <div className="flex max-w-[14vw] flex-col gap-[0.4vw]">
                   <span className="text-[1.6vw] font-black uppercase leading-tight">Scanează și dă follow</span>
-                  <span className="text-[1vw] text-zinc-400">
+                  <span className="text-[1vw] text-white/50">
                     +{short(spotlight.sub.views - spotlight.sub.viewsHourAgo)} vizualizări în ultima oră
                   </span>
                 </div>
               </div>
             </>
           ) : (
-            <span className="text-[2vw] text-zinc-500">Primul clip aprobat apare aici.</span>
+            <span className="text-[2vw] text-white/35">Primul clip aprobat apare aici.</span>
           )}
         </div>
 
@@ -129,8 +132,8 @@ export default function Billboard() {
       </section>
 
       {/* ticker */}
-      <footer className="relative flex h-[4.2vw] items-center overflow-hidden rounded-full border border-line bg-black/70">
-        <span className="z-10 flex h-full items-center bg-pink px-[1.5vw] text-[1.2vw] font-black uppercase text-black">Live</span>
+      <footer className="relative flex h-[4.2vw] items-center overflow-hidden rounded-[1vw] border border-white/10 bg-black/70 backdrop-blur-xl">
+        <span className="z-10 flex h-full items-center gap-[0.5vw] bg-primary px-[1.5vw] text-[1.1vw] font-black uppercase tracking-widest text-black shadow-glow"><span className="h-[0.6vw] w-[0.6vw] animate-pulse rounded-full bg-black" />Live</span>
         <div className="flex min-w-0 flex-1 overflow-hidden">
           <div key={events[0]?.id} className="flex shrink-0 animate-ticker gap-[4vw] whitespace-nowrap pl-[2vw] text-[1.5vw] font-semibold">
             {[...events, ...events].map((e, i) => (
@@ -141,7 +144,7 @@ export default function Billboard() {
           </div>
         </div>
       </footer>
-      <span className="absolute bottom-[0.3vw] right-[1.6vw] text-[0.6vw] text-zinc-700">
+      <span className="absolute bottom-[0.3vw] right-[1.6vw] text-[0.6vw] text-white/20">
         Concept HACKSTAGE · creatori fictivi · doar clipuri aprobate de moderare
       </span>
     </main>
@@ -159,27 +162,27 @@ function Board({
   showFollowers?: boolean;
 }) {
   return (
-    <div className="card flex min-h-0 flex-col gap-[0.8vw] p-[1.4vw]">
+    <div className="flex min-h-0 flex-col gap-[0.8vw] rounded-[1.4vw] border border-white/[0.08] bg-black/55 p-[1.4vw] backdrop-blur-xl">
       <div className="flex items-baseline gap-[0.6vw]">
         {icon}
         <h2 className="h-display text-[1.8vw]">{title}</h2>
-        {subtitle && <span className="text-[0.9vw] text-zinc-500">{subtitle}</span>}
+        {subtitle && <span className="text-[0.9vw] text-white/35">{subtitle}</span>}
       </div>
       <ol className="flex flex-1 flex-col justify-around gap-[0.5vw]">
         {rows.map((r, i) => (
-          <li key={r.sub.id} className="flex items-center gap-[0.9vw] rounded-[1vw] bg-white/[0.04] px-[0.9vw] py-[0.6vw]">
-            <span className={`w-[2vw] font-mono text-[2vw] font-black ${i === 0 ? accent : "text-zinc-500"}`}>{i + 1}</span>
+          <li key={r.sub.id} className={`flex items-center gap-[0.9vw] rounded-[0.9vw] border px-[0.9vw] py-[0.6vw] ${i === 0 ? "border-primary/25 bg-primary/[0.07]" : "border-white/5 bg-white/[0.03]"}`}>
+            <span className={`w-[2vw] font-mono text-[2vw] font-black ${i === 0 ? accent : "text-white/35"}`}>{i + 1}</span>
             <span className="text-[1.8vw]">{r.user.avatar}</span>
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-[1.35vw] font-bold">@{r.user.handle}</span>
-              <span className="text-[0.85vw] text-zinc-500">
+              <span className="text-[0.85vw] text-white/35">
                 {showFollowers ? `${fmt(r.user.followers)} urmăritori` : `${short(r.sub.likes)} like-uri`}
               </span>
             </div>
             <Counter value={r.sub.views} className="font-mono text-[1.5vw] font-bold text-sky" />
           </li>
         ))}
-        {rows.length === 0 && <li className="text-[1.2vw] text-zinc-600">Încă nimeni. Fii primul!</li>}
+        {rows.length === 0 && <li className="text-[1.2vw] text-white/25">Încă nimeni. Fii primul!</li>}
       </ol>
     </div>
   );

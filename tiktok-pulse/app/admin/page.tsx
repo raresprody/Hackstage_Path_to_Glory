@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Activity, AlertTriangle, Ban, Bot, Check, ChevronDown, ExternalLink, Eye, FlaskConical, Megaphone, RotateCcw,
+  Activity, AlertTriangle, LayoutGrid, Ban, Bot, Check, ChevronDown, ExternalLink, Eye, FlaskConical, Megaphone, RotateCcw,
   ScanLine, ShieldAlert, Ticket, Trash2, TrendingUp, Video, X, Zap,
 } from "lucide-react";
 import { ZONES } from "@/lib/config";
@@ -19,7 +19,7 @@ export default function Admin() {
     return () => clearTimeout(t);
   }, [flashMsg]);
 
-  if (!state) return <div className="p-10 text-zinc-500">Se conectează…</div>;
+  if (!state) return <div className="p-10 text-white/35">Se conectează…</div>;
 
   const run = async (name: string, body: Record<string, unknown>, okText: string) => {
     const r = await act(name, body);
@@ -27,64 +27,102 @@ export default function Admin() {
     return r;
   };
 
+  const pending = state.submissions.filter((x) => x.status === "pending").length;
+  const flags = state.submissions.filter((x) => x.botFlag).length + state.users.filter((u) => u.banned).length;
+  const nav = [
+    { id: "simulator", label: "Simulator", icon: FlaskConical },
+    { id: "roi", label: "ROI", icon: TrendingUp },
+    { id: "moderare", label: "Moderare", icon: Check, badge: pending },
+    { id: "bar", label: "Bar", icon: ScanLine },
+    { id: "fraud", label: "Fraudă", icon: ShieldAlert, badge: flags },
+    { id: "flash", label: "Flash", icon: Zap },
+    { id: "jurnal", label: "Jurnal", icon: Activity },
+  ];
+
   return (
-    <main className="mx-auto flex max-w-[1500px] flex-col gap-5 p-6">
-      <header className="flex flex-wrap items-center gap-4">
-        <h1 className="h-display text-3xl">
-          Nibiru <span className="text-pink">Pulse</span> <span className="text-zinc-500">· Control Center</span>
-        </h1>
-        <span className={`chip ${mode === "sse" ? "bg-lime/15 text-lime" : "bg-gold/15 text-gold"}`}>
-          <Activity className="h-3.5 w-3.5" /> {mode === "sse" ? "Live (SSE)" : mode === "poll" ? "Live (polling 2s)" : "conectare…"}
-        </span>
+    <div className="flex min-h-screen">
+      {/* sidebar de studio */}
+      <aside className="sticky top-0 hidden h-screen w-[88px] shrink-0 flex-col items-center gap-2 border-r border-white/[0.06] bg-panel/80 py-5 backdrop-blur-xl md:flex">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-lg font-black text-black shadow-glow">
+          P
+        </div>
+        {nav.map((n) => (
+          <a
+            key={n.id}
+            href={"#" + n.id}
+            className="group relative flex w-16 flex-col items-center gap-1 rounded-xl py-2.5 text-[9px] font-black uppercase tracking-wider text-white/40 transition-all hover:bg-white/5 hover:text-white"
+          >
+            <n.icon className="h-5 w-5 group-hover:text-primary" />
+            {n.label}
+            {!!n.badge && (
+              <span className="absolute right-2 top-1 rounded-md bg-primary px-1 text-[9px] text-black">{n.badge}</span>
+            )}
+          </a>
+        ))}
         <div className="flex-1" />
-        <a href="/app" target="_blank" className="pill-ghost py-2 text-sm">/app ↗</a>
-        <a href="/billboard" target="_blank" className="pill-ghost py-2 text-sm">/billboard ↗</a>
-        <button
-          className="pill-ghost py-2 text-sm"
-          onClick={() => run("reset", {}, "Demo resetat la datele inițiale.")}
-        >
-          <RotateCcw className="h-4 w-4" /> Reset demo
-        </button>
-      </header>
+        <a href="/" className="flex w-16 flex-col items-center gap-1 rounded-xl py-2.5 text-[9px] font-black uppercase tracking-wider text-white/30 hover:text-white">
+          <LayoutGrid className="h-5 w-5" /> Launcher
+        </a>
+      </aside>
 
-      <Simulator state={state} run={run} />
-      <Kpis state={state} />
+      <main className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-white/[0.06] bg-ink/80 px-6 py-4 backdrop-blur-xl">
+          <div className="flex flex-col">
+            <span className="label">Nibiru Pulse</span>
+            <h1 className="text-xl font-black tracking-tight">Control Center</h1>
+          </div>
+          <span className={`chip ${mode === "sse" ? "bg-lime/10 text-lime" : "bg-gold/10 text-gold"}`}>
+            <span className={`h-1.5 w-1.5 animate-pulse rounded-full ${mode === "sse" ? "bg-lime" : "bg-gold"}`} />
+            {mode === "sse" ? "Live · SSE" : mode === "poll" ? "Live · polling 2s" : "conectare…"}
+          </span>
+          <div className="flex-1" />
+          <a href="/app" target="_blank" className="pill-ghost px-4 py-2">/app <ExternalLink className="h-3.5 w-3.5" /></a>
+          <a href="/billboard" target="_blank" className="pill-ghost px-4 py-2">/billboard <ExternalLink className="h-3.5 w-3.5" /></a>
+          <button className="btn-soft px-4 py-2" onClick={() => run("reset", {}, "Demo resetat la datele inițiale.")}>
+            <RotateCcw className="h-3.5 w-3.5" /> Reset demo
+          </button>
+        </header>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="flex flex-col gap-5">
-          <Moderation state={state} run={run} />
-          <BarValidator state={state} now={now} run={run} />
+        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 p-6">
+          <Simulator state={state} run={run} />
+          <Kpis state={state} />
+          <div className="grid gap-5 xl:grid-cols-2">
+            <div className="flex flex-col gap-5">
+              <Moderation state={state} run={run} />
+              <BarValidator state={state} now={now} run={run} />
+            </div>
+            <div className="flex flex-col gap-5">
+              <Integrity state={state} run={run} />
+              <FlashLauncher state={state} now={now} run={run} />
+              <EventLog state={state} />
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-5">
-          <Integrity state={state} run={run} />
-          <FlashLauncher state={state} now={now} run={run} />
-          <EventLog state={state} />
-        </div>
-      </div>
+      </main>
 
       {flashMsg && (
         <div
-          className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 animate-pop rounded-2xl px-5 py-3 font-semibold text-black shadow-2xl ${
-            flashMsg.ok ? "bg-lime" : "bg-danger"
+          className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 animate-rise rounded-xl px-5 py-3 text-sm font-black uppercase tracking-wider text-black shadow-3xl ${
+            flashMsg.ok ? "bg-primary" : "bg-danger"
           }`}
         >
           {flashMsg.text}
         </div>
       )}
-    </main>
+    </div>
   );
 }
 
 type Run = (name: string, body: Record<string, unknown>, okText: string) => Promise<{ ok: boolean }>;
 
-function Panel({ title, icon, children, right, className = "" }: {
-  title: string; icon: React.ReactNode; children: React.ReactNode; right?: React.ReactNode; className?: string;
+function Panel({ id, title, icon, children, right, className = "" }: {
+  id?: string; title: string; icon: React.ReactNode; children: React.ReactNode; right?: React.ReactNode; className?: string;
 }) {
   return (
-    <section className={`card flex flex-col gap-4 p-5 ${className}`}>
-      <div className="flex items-center gap-2">
-        {icon}
-        <h2 className="text-sm font-bold uppercase tracking-wider">{title}</h2>
+    <section id={id} className={`card flex scroll-mt-24 flex-col gap-4 p-5 ${className}`}>
+      <div className="flex items-center gap-3">
+        <span className="tile h-9 w-9 rounded-xl">{icon}</span>
+        <h2 className="text-[13px] font-black uppercase tracking-widest">{title}</h2>
         <div className="flex-1" />
         {right}
       </div>
@@ -117,16 +155,17 @@ function Simulator({ state, run }: { state: PublicState; run: Run }) {
   };
 
   return (
-    <section className="card overflow-hidden border-lav/50">
-      <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 p-5 text-left">
-        <FlaskConical className="h-5 w-5 text-lav" />
-        <h2 className="text-sm font-bold uppercase tracking-wider">Demo Simulator</h2>
-        <span className="text-xs text-zinc-500">pentru pitch: virale, ștergeri și boți la un click</span>
+    <section id="simulator" className="card relative scroll-mt-24 overflow-hidden border-accent/30">
+      <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-accent/15 blur-3xl" />
+      <button onClick={() => setOpen(!open)} className="relative flex w-full items-center gap-3 p-5 text-left">
+        <span className="tile h-9 w-9 rounded-xl text-accent"><FlaskConical className="h-5 w-5" /></span>
+        <h2 className="text-[13px] font-black uppercase tracking-widest">Demo Simulator</h2>
+        <span className="text-xs text-white/35">pentru pitch: virale, ștergeri și boți la un click</span>
         <div className="flex-1" />
         <ChevronDown className={`h-5 w-5 transition ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="grid gap-4 border-t border-line p-5 md:grid-cols-3">
+        <div className="relative grid gap-4 border-t border-white/[0.06] p-5 md:grid-cols-3">
           <SimCard
             n={1} color="text-sky" icon={<TrendingUp className="h-5 w-5" />} title="Simulate Viral Spike"
             desc="Duce clipul la 55.000 vizualizări / 3.200 like-uri. Billboard + ticker + Tier 2 Merch în /app."
@@ -172,13 +211,13 @@ function SimCard({ n, color, icon, title, desc, children }: {
   n: number; color: string; icon: React.ReactNode; title: string; desc: string; children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-black/40 p-4">
+    <div className="flex flex-col gap-3 rounded-xl border border-white/5 bg-black/50 p-4">
       <div className={`flex items-center gap-2 font-bold ${color}`}>
-        <span className="font-mono text-xs text-zinc-500">{n}</span>
+        <span className="font-mono text-xs text-white/35">{n}</span>
         {icon}
         {title}
       </div>
-      <p className="text-xs text-zinc-400">{desc}</p>
+      <p className="text-xs text-white/50">{desc}</p>
       <div className="mt-auto flex flex-col gap-2">{children}</div>
     </div>
   );
@@ -200,14 +239,14 @@ function Kpis({ state }: { state: PublicState }) {
     },
   ];
   return (
-    <section className="grid gap-4 md:grid-cols-4">
+    <section id="roi" className="grid scroll-mt-24 gap-4 md:grid-cols-4">
       {cards.map((c) => (
-        <div key={c.label} className="card flex flex-col gap-1 p-5">
-          <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+        <div key={c.label} className="card relative flex flex-col gap-1 overflow-hidden p-5">
+          <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/40">
             <c.icon className={`h-4 w-4 ${c.color}`} /> {c.label}
           </span>
           <span className={`font-mono text-3xl font-black ${c.color}`}>{c.value}</span>
-          <span className="text-xs text-zinc-500">{c.sub}</span>
+          <span className="text-xs text-white/35">{c.sub}</span>
         </div>
       ))}
     </section>
@@ -220,35 +259,36 @@ function Moderation({ state, run }: { state: PublicState; run: Run }) {
   const pending = state.submissions.filter((s) => s.status === "pending").sort((a, b) => a.createdAt - b.createdAt);
   return (
     <Panel
+      id="moderare"
       title="Coada de moderare"
       icon={<Check className="h-4 w-4 text-lime" />}
-      right={<span className="chip bg-white/10 text-zinc-300">{pending.length} de verificat</span>}
+      right={<span className="chip bg-white/10 text-white/70">{pending.length} de verificat</span>}
     >
-      {pending.length === 0 && <p className="text-sm text-zinc-500">Nimic în așteptare. Clipurile noi din /app apar aici.</p>}
+      {pending.length === 0 && <p className="text-sm text-white/35">Nimic în așteptare. Clipurile noi din /app apar aici.</p>}
       {pending.map((s) => {
         const u = state.users.find((x) => x.id === s.userId)!;
         const q = state.quests.find((x) => x.id === s.questId);
         return (
-          <div key={s.id} className="flex items-center gap-3 rounded-2xl bg-black/40 p-3">
+          <div key={s.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-black/40 p-3">
             <span className="text-2xl">{u.avatar}</span>
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="font-semibold">
-                @{u.handle} <span className="text-xs font-normal text-zinc-500">· {fmt(u.followers)} urmăritori</span>
+                @{u.handle} <span className="text-xs font-normal text-white/35">· {fmt(u.followers)} urmăritori</span>
               </span>
-              <span className="truncate text-xs text-zinc-400">
+              <span className="truncate text-xs text-white/50">
                 {q?.kind === "flash" ? "⚡ " : ""}{q?.title} · „{s.caption}”
               </span>
-              <span className="text-[11px] text-zinc-600">
+              <span className="text-[11px] text-white/25">
                 {s.source === "tiktok-oembed" ? "verificat prin TikTok oEmbed" : "metadate demo"} ·{" "}
-                <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 hover:text-zinc-300">
+                <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 hover:text-white/70">
                   link <ExternalLink className="h-3 w-3" />
                 </a>
               </span>
             </div>
-            <button className="pill bg-lime px-4 py-2 text-sm text-black" onClick={() => run("moderate", { submissionId: s.id, approve: true }, `@${u.handle} aprobat, apare pe billboard.`)}>
+            <button className="pill bg-lime px-4 py-2 text-black" onClick={() => run("moderate", { submissionId: s.id, approve: true }, `@${u.handle} aprobat, apare pe billboard.`)}>
               <Check className="h-4 w-4" /> Aprobă
             </button>
-            <button className="pill border border-line px-4 py-2 text-sm" onClick={() => run("moderate", { submissionId: s.id, approve: false }, `Clipul lui @${u.handle} a fost respins.`)}>
+            <button className="pill border border-white/10 px-3 py-2" onClick={() => run("moderate", { submissionId: s.id, approve: false }, `Clipul lui @${u.handle} a fost respins.`)}>
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -264,8 +304,8 @@ function BarValidator({ state, now, run }: { state: PublicState; now: number; ru
   const [token, setToken] = useState("");
   const active = state.vouchers.filter((v) => v.status === "active" && (v.activeUntil ?? 0) > now);
   return (
-    <Panel title="Validare la bar" icon={<ScanLine className="h-4 w-4 text-sky" />}>
-      <p className="text-xs text-zinc-500">
+    <Panel id="bar" title="Validare la bar" icon={<ScanLine className="h-4 w-4 text-sky" />}>
+      <p className="text-xs text-white/35">
         Barmanul scanează QR-ul din /app. Verificăm semnătura, expirarea de 5 minute, folosirea dublă și dacă clipul mai e public.
       </p>
       <div className="flex gap-2">
@@ -275,18 +315,18 @@ function BarValidator({ state, now, run }: { state: PublicState; now: number; ru
         </button>
       </div>
       {active.map((v) => (
-        <div key={v.id} className="flex items-center gap-3 rounded-2xl bg-black/40 p-3 text-sm">
+        <div key={v.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-black/40 p-3 text-sm">
           <Ticket className="h-4 w-4 text-pink" />
           <span className="flex-1">
             <b>@{handleOf(state, v.userId)}</b> · {v.title}
           </span>
           <span className="font-mono text-sky">{mmss((v.activeUntil ?? 0) - now)}</span>
-          <button className="pill bg-sky px-4 py-1.5 text-sm text-black" onClick={() => run("redeem", { token: v.token }, `Validat: ${v.title}`)}>
+          <button className="btn-primary px-4 py-1.5" onClick={() => run("redeem", { token: v.token }, `Validat: ${v.title}`)}>
             Scanează
           </button>
         </div>
       ))}
-      {active.length === 0 && <p className="text-sm text-zinc-600">Niciun QR activ acum.</p>}
+      {active.length === 0 && <p className="text-sm text-white/25">Niciun QR activ acum.</p>}
     </Panel>
   );
 }
@@ -298,18 +338,18 @@ function Integrity({ state, run }: { state: PublicState; run: Run }) {
   const banned = state.users.filter((u) => u.banned);
   const ghosts = state.submissions.filter((s) => !s.isPublic && !state.users.find((u) => u.id === s.userId)?.banned);
   return (
-    <Panel title="Anti-fraudă & integritate" icon={<ShieldAlert className="h-4 w-4 text-danger" />}>
+    <Panel id="fraud" title="Anti-fraudă & integritate" icon={<ShieldAlert className="h-4 w-4 text-danger" />}>
       <div className="flex flex-col gap-2">
         <span className="flex items-center gap-2 text-xs font-semibold uppercase text-gold">
           <Bot className="h-3.5 w-3.5" /> Vizualizări de boți (like-uri sub 2% din vizualizări)
         </span>
-        {bots.length === 0 && <p className="text-sm text-zinc-600">Nimic suspect.</p>}
+        {bots.length === 0 && <p className="text-sm text-white/25">Nimic suspect.</p>}
         {bots.map((s) => (
-          <div key={s.id} className="flex items-center gap-3 rounded-2xl border border-gold/30 bg-gold/5 p-3 text-sm">
+          <div key={s.id} className="flex items-center gap-3 rounded-xl border border-gold/30 bg-gold/5 p-3 text-sm">
             <AlertTriangle className="h-4 w-4 shrink-0 text-gold" />
             <span className="flex-1">
-              <b>@{handleOf(state, s.userId)}</b> <span className="text-zinc-400">· {s.botReason}</span>
-              <span className="block text-xs text-zinc-500">blocat de pe billboard și de la premiile sponsorilor</span>
+              <b>@{handleOf(state, s.userId)}</b> <span className="text-white/50">· {s.botReason}</span>
+              <span className="block text-xs text-white/35">blocat de pe billboard și de la premiile sponsorilor</span>
             </span>
             <button className="pill-ghost px-3 py-1.5 text-xs" onClick={() => run("clear-bot", { submissionId: s.id }, "Marcat ca legitim.")}>
               E legitim
@@ -321,13 +361,13 @@ function Integrity({ state, run }: { state: PublicState; run: Run }) {
         <span className="flex items-center gap-2 text-xs font-semibold uppercase text-danger">
           <Ban className="h-3.5 w-3.5" /> „Post & Delete”, suspendați automat
         </span>
-        {banned.length === 0 && <p className="text-sm text-zinc-600">Niciun cont suspendat.</p>}
+        {banned.length === 0 && <p className="text-sm text-white/25">Niciun cont suspendat.</p>}
         {banned.map((u) => (
-          <div key={u.id} className="flex items-center gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-3 text-sm">
+          <div key={u.id} className="flex items-center gap-3 rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm">
             <span className="text-xl">{u.avatar}</span>
             <span className="flex-1">
               <b>@{u.handle}</b>
-              <span className="block text-xs text-zinc-400">{u.banReason}</span>
+              <span className="block text-xs text-white/50">{u.banReason}</span>
             </span>
             <button className="pill-ghost px-3 py-1.5 text-xs" onClick={() => run("unban", { userId: u.id }, `@${u.handle} reactivat.`)}>
               Ridică
@@ -335,7 +375,7 @@ function Integrity({ state, run }: { state: PublicState; run: Run }) {
           </div>
         ))}
         {ghosts.length > 0 && (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-white/35">
             {ghosts.length} clip(uri) șters(e) încă nedetectat(e): se prind la următoarea activare de voucher.
           </p>
         )}
@@ -353,7 +393,7 @@ function FlashLauncher({ state, now, run }: { state: PublicState; now: number; r
   const [slots, setSlots] = useState(50);
   const live = state.quests.filter((q) => q.kind === "flash" && q.active && (q.endsAt ?? 0) > now);
   return (
-    <Panel title="Lansează Flash Quest (30 min)" icon={<Zap className="h-4 w-4 text-gold" />}>
+    <Panel id="flash" title="Lansează Flash Quest (30 min)" icon={<Zap className="h-4 w-4 text-gold" />}>
       <div className="grid gap-2 md:grid-cols-2">
         <input className="input md:col-span-2" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Titlu" />
         <select className="input" value={zone} onChange={(e) => setZone(e.target.value as ZoneId)}>
@@ -366,10 +406,10 @@ function FlashLauncher({ state, now, run }: { state: PublicState; now: number; r
         <Megaphone className="h-4 w-4" /> Trimite acum pe telefoane și billboard
       </button>
       {live.map((q) => (
-        <div key={q.id} className="flex items-center gap-3 rounded-2xl bg-black/40 p-3 text-sm">
+        <div key={q.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-black/40 p-3 text-sm">
           <Zap className="h-4 w-4 text-gold" />
           <span className="flex-1">{q.title} · {ZONES[q.zone].short}</span>
-          <span className="text-xs text-zinc-500">{q.slotsUsed}/{q.slots}</span>
+          <span className="text-xs text-white/35">{q.slotsUsed}/{q.slots}</span>
           <span className="font-mono text-gold">{mmss((q.endsAt ?? 0) - now)}</span>
         </div>
       ))}
@@ -379,15 +419,15 @@ function FlashLauncher({ state, now, run }: { state: PublicState; now: number; r
 
 function EventLog({ state }: { state: PublicState }) {
   return (
-    <Panel title="Jurnal live" icon={<Activity className="h-4 w-4 text-lav" />}>
+    <Panel id="jurnal" title="Jurnal live" icon={<Activity className="h-4 w-4 text-lav" />}>
       <ul className="flex max-h-64 flex-col gap-1.5 overflow-auto text-sm no-scrollbar">
         {state.ticker.map((t) => (
           <li key={t.id} className="flex gap-3">
-            <span className="font-mono text-xs text-zinc-600">
+            <span className="font-mono text-xs text-white/25">
               {new Date(t.ts).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
             </span>
-            <span className={t.public ? "text-zinc-200" : "text-zinc-500"}>{t.text}</span>
-            {t.public && <span className="chip ml-auto shrink-0 bg-white/5 text-[10px] text-zinc-500">billboard</span>}
+            <span className={t.public ? "text-white/85" : "text-white/35"}>{t.text}</span>
+            {t.public && <span className="chip ml-auto shrink-0 bg-white/5 text-[10px] text-white/35">billboard</span>}
           </li>
         ))}
       </ul>

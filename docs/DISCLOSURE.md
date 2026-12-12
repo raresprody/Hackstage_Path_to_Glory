@@ -22,6 +22,8 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 | Tailwind CSS 3 | MIT | `tiktok-pulse/` |
 | lucide-react | ISC | `tiktok-pulse/` (iconițe) |
 | qrcode.react | ISC | `tiktok-pulse/` (QR voucher și QR profil pe billboard) |
+| Open-Generative-AI (Anil-matcha) | MIT | doar inspirație vizuală pentru redesign-ul `tiktok-pulse/` (paletă, stil de panouri); niciun fișier copiat |
+| Inter, JetBrains Mono (Google Fonts) | OFL | `tiktok-pulse/` |
 | TikTok oEmbed (endpoint public) | termenii TikTok | `tiktok-pulse/lib/tiktok.ts`: verifică dacă un clip real e public și are hashtag-ul; fără rețea, verificarea e simulată |
 
 ## Seturi de date

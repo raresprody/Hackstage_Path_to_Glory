@@ -40,6 +40,10 @@ Deschide `/billboard` pe ecranul mare, `/app` pe telefon și `/admin` pe laptop.
 
 Cardurile ROI de sus (vizualizări organice, clipuri UGC, vouchere folosite, CPM estimat) se actualizează live la fiecare pas.
 
+## Design
+
+Stilul vizual e inspirat de [Open-Generative-AI](https://github.com/Anil-matcha/Open-Generative-AI) (MIT): negru aproape pur, panouri „glass”, cyan electric `#22d3ee` cu mov `#a855f7`, butoane uppercase și un layout de studio cu sidebar de iconițe în `/admin`. Am preluat doar limbajul vizual (paletă, spațiere, tipografie). Codul e scris de la zero, conform regulamentului. Tokenii sunt în `tailwind.config.ts`, iar clasele comune (`card`, `btn-primary`, `tile`, `label`) sunt în `app/globals.css`. Fontul Inter se încarcă de pe Google Fonts. Fără internet, se folosește fontul sistemului.
+
 ## Cum funcționează
 
 - **Un singur backend** în rutele API Next.js (`app/api/*`), cu un store în memorie (`lib/store.ts`).
