@@ -1,9 +1,10 @@
-// Ajutoare de afișare pentru ecranele de quest-uri TikTok (/billboard, /command-center/quests).
+// Ajutoare de afișare pentru ecranele de challenge-uri video (/billboard, /command-center/quests).
 import { ZONE_NAMES } from "@/data/mockPulseData";
 
 export const zoneName = (id: string) => ZONE_NAMES[id as keyof typeof ZONE_NAMES] ?? id;
 
-export const profileUrl = (handle: string) => `https://www.tiktok.com/@${handle}`;
+/** QR-ul de pe billboard duce în Pulse, la challenge-uri: niciun link spre profiluri de pe rețele reale. */
+export const profileUrl = (handle: string) => `${typeof window === "undefined" ? "" : window.location.origin}/app#creator=${encodeURIComponent(handle)}`;
 
 /** Reper pentru reclame plătite, ca să comparăm CPM-ul. Estimare de lucru. */
 export const PAID_CPM_RON = 30;
@@ -15,8 +16,8 @@ export function compact(n: number) {
   return String(Math.round(n));
 }
 
-/** Link de test pentru demo; ID-urile încep cu 7512 ca să se vadă că nu sunt reale. */
+/** Link de test pentru demo, pe un domeniu rezervat pentru exemple (nu duce nicăieri). */
 export function demoUrl(handle: string) {
-  const digits = Array.from({ length: 15 }, () => Math.floor(Math.random() * 10)).join("");
-  return `https://www.tiktok.com/@${handle}/video/7512${digits}`;
+  const digits = Array.from({ length: 12 }, () => Math.floor(Math.random() * 10)).join("");
+  return `https://clips.example/${handle}/${digits}`;
 }

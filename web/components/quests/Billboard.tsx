@@ -154,7 +154,7 @@ export function Billboard() {
                   <QRCodeSVG value={profileUrl(star.creator)} size={200} bgColor="transparent" fgColor="currentColor" className="text-on-color" />
                 </div>
                 <p className="pulse-display max-w-[12ch] text-4xl">
-                  Scanează și <span className="pulse-accent">urmărește</span>
+                  Scanează și <span className="pulse-accent">intră în joc</span>
                 </p>
               </div>
             </>

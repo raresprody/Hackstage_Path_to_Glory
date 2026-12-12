@@ -28,14 +28,14 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 |---|---|---|---|---|---|---|
 | T11 | Rulare comparativă: aceeași seară fără Pulse și cu Pulse. Principal: vânzări salvate din cozi abandonate; apoi coada la barul principal, vizitatori verificați la sponsor, zero depășiri de capacitate. Plus varianta pesimistă | AI | | TODO | | cifrele pentru pitch |
 | T12 | Prognoză a densității și a cozii la 15–30 min (LightGBM sau regresie pe ferestre, programul ca intrare), cu eroarea afișată lângă regula bazată doar pe program | AI | Prody | DONE | 14:03 | branch `t12-prognoza` |
-| T13 | Command center: graficul înainte/după primul pe pagină, plus prognoza pe zone | FE | | TODO | | depinde de T11, T12 |
+| T13 | Command center: graficul înainte/după primul pe pagină, plus prognoza pe zone | FE | Prody | DONE | 16:58 | panoul „Ce a învățat AI-ul”: prognoza live pe zone (+15/+30), eroarea față de program, fără/cu Pulse pe 10 seri |
 | T14 | Test cap-coadă pe telefon cu date mobile, plus lista de bug-uri pentru FE și AI | OPS | | TODO | | se repetă după fiecare merge mare |
 
 ## Faza 3 — freeze și vitrina pentru 20:00 (18:30–19:30)
 
 | ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
-| T15 | README: fraza din brief pe primul rând, link-ul live, „testează în 60 de secunde”, GIF sau video scurt | OPS | | TODO | | |
+| T15 | README: fraza din brief pe primul rând, link-ul live, „testează în 60 de secunde”, GIF sau video scurt | OPS | Prody | DONE | 17:00 | capturi în docs/screenshots; lipsește încă GIF-ul sau video-ul |
 | T16 | `docs/DISCLOSURE.md` la zi cu tot ce s-a folosit până acum | OPS | | TODO | | |
 | T17 | Bug-uri din T14, doar fix-uri, nimic nou | toți | | TODO | | push pe `main` la 19:30 |
 
@@ -45,7 +45,7 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 |---|---|---|---|---|---|---|
 | T18 | Bandit Thompson sampling pe tipuri de recompensă (fast-track, răcoritoare, credite, merch, reducere), cu limită de marjă | AI | Prody | DONE | 13:27 | branch `t18-bandit` |
 | T19 | Jurnal de decizii explicat de LLM (Claude API), cu explicațiile pentru demo salvate ca rezervă offline | AI | Prody | DONE | 14:16 | etichetat ca generat de AI; pe main; cache-ul demo: ai/scripts/explain_demo.py |
-| T20 | Command center: jurnalul de decizii și curba de învățare a bandit-ului | FE | | TODO | | depinde de T18, T19 |
+| T20 | Command center: jurnalul de decizii și curba de învățare a bandit-ului | FE | Prody | DONE | 16:58 | jurnalul cu „Generat de AI”; în panoul AI: acceptarea live pe recompensă, cu interval, și câștigul net pe 10 seri față de regula fixă |
 | T21 | `/app`: tab Quest-uri legate de zonele goale (Underground Stage, Sponsor Arena), cu link TikTok și verificare pe metadate | FE | | TODO | | recompense non-alcoolice |
 | T22 | Antifraudă la quest-uri (link duplicat, conturi multiple) | AI | Prody | DONE | 13:45 | în backend, branch `t31-quests` |
 | T31 | Quest-uri în backend: motorul lansează quest-ul în zona goală odată cu oferta, clipuri (simulate + trimise din `/app`), moderare, vizualizări, premii non-alcoolice ca vouchere semnate, KPI vizite aduse în zonele goale, WS pentru billboard | AI | Prody | DONE | 13:45 | leagă MVP-ul lui Sebastian (`tiktok-pulse/`) de `ai/`; branch `t31-quests` |

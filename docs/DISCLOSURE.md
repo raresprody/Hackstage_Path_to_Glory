@@ -16,6 +16,8 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 |---|---|---|
 | `web/app/pulse-tokens.css`, `web/app/fonts.ts`, `docs/FRONTEND_DESIGN.md` | asistat (Claude Code) | sistemul de design, direcție aleasă de echipă dintre 3 drafturi |
 | `web/components/command-center/*`, `web/app/command-center/page.tsx` | asistat (Claude Code) | harta 2.5D, simularea locală, drawer-ul de control |
+| `web/components/command-center/AiPanel.tsx`, `web/data/aiResults.ts` | asistat (Claude Code) | panoul „Ce a învățat AI-ul”: prognoza, bandit-ul și vânzările salvate, live și pe 10 seri simulate |
+| `web/lib/offline.ts`, `web/public/sw.js`, `web/components/pwa/RegisterSW.tsx` | asistat (Claude Code) | Pulse fără semnal: oferta semnată din QR-ul display-ului, cozile pentru revendicări și clipuri, service worker |
 | `web/components/quests/*`, `web/app/billboard`, `web/app/command-center/quests` | asistat (Claude Code) | challenge-urile TikTok pe backend-ul `ai/`, prin `web/lib`: billboard, moderare, anti-fraudă și butoanele de demo; vizualizările sunt simulate și etichetate pe ecran |
 | `web/components/pulse/FestivalZones.tsx`, `web/components/pulse/zoneCatalog.ts`, quest-urile zilnice, scările de premii și Zone Master Bonus din `ai/pulse/quests.py` | asistat (Claude Code) | tab-ul Quests din `/app`: 17 quest-uri TikTok pe niveluri (Easy/Medium/Hard) și Acasă, cu scări de premii pe vizualizări, premii fără alcool |
 | `web/public/nibiru-25d.webp` | generat (Gemini) | imagine de bază pentru hartă |

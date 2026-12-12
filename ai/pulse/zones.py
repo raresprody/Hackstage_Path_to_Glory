@@ -19,10 +19,10 @@ class ZoneDef:
 
 
 ZONES: tuple[ZoneDef, ...] = (
-    ZoneDef("mainstage", "Mainstage Orbit", "stage", capacity=3000, service_per_min=18, price_ron=34),
-    ZoneDef("south_bar", "South Bar Sector", "bar", capacity=700, service_per_min=22, price_ron=32),
-    ZoneDef("sponsor_arena", "Sponsor Arena", "activation", capacity=500, service_per_min=10, price_ron=28),
-    ZoneDef("underground", "Underground Stage", "stage", capacity=1400, service_per_min=14, price_ron=34),
+    ZoneDef("mainstage", "Nibiru Arena", "stage", capacity=3000, service_per_min=18, price_ron=34),
+    ZoneDef("south_bar", "HYPE", "bar", capacity=700, service_per_min=22, price_ron=32),
+    ZoneDef("sponsor_arena", "Pavilionul partenerilor", "activation", capacity=500, service_per_min=10, price_ron=28),
+    ZoneDef("underground", "Nibiru Central Stage", "stage", capacity=1400, service_per_min=14, price_ron=34),
 )
 ZONE_IDS = tuple(z.id for z in ZONES)
 INDEX = {z.id: i for i, z in enumerate(ZONES)}

@@ -62,7 +62,7 @@ const SCREENS = [
   },
   {
     href: "/command-center/quests",
-    title: "Challenge-urile TikTok",
+    title: "Challenge-urile video",
     body: "Quest-urile pe zone și niveluri, aprobarea clipurilor, anti-frauda și scările de premii.",
     cta: "Deschide panoul",
     size: "",
