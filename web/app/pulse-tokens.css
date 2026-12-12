@@ -48,6 +48,7 @@
 
   /* Umbra decalată: semnătura biletului. Doar pe ticket și pe CTA-ul hero */
   --pulse-offset-shadow: 16px 16px 0 var(--pulse-crowd);
+  --pulse-ticket-shadow: var(--pulse-offset-shadow);
 
   /* Chenare chamfer (badge-uri de acreditare) și perforația biletului */
   --pulse-chamfer: 10px;        /* tăietura la 45° din colțuri */
@@ -58,6 +59,8 @@
   --pulse-tabbar-h: 64px;       /* bottom tab bar în /app */
   --pulse-touch: 44px;          /* țintă minimă de atingere */
   --pulse-safe-b: env(safe-area-inset-bottom, 0px);
+  --pulse-pitchbar-h: 56px;     /* bara Pitch Mode, jos, în --pulse-base-deep */
+  --pulse-paper: #ffffff;       /* doar ecranul „La bar” (QR maxim pentru camera barmanului) */
 
   /* Mișcare: o singură curbă */
   --pulse-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -81,6 +84,7 @@
   --color-crowd: var(--pulse-crowd);
   --color-pop: var(--pulse-pop);
   --color-on-color: var(--pulse-on-color);
+  --color-paper: var(--pulse-paper);
 
   --font-display: var(--pulse-font-display);
   --font-sans: var(--pulse-font-body);
@@ -175,26 +179,49 @@ body {
 }
 .pulse-grid-1px > *:hover::after { opacity: 1; }
 
-/* Badge de acreditare: colțuri tăiate la 45°, bordură 1px, index și crosshairs.
-   <div class="pulse-chamfer"><span class="pulse-meta">01</span> FAST-TRACK</div> */
+/* Badge de acreditare: colțuri tăiate la 45°, contur 1px, interior TRANSPARENT
+   (merge peste base, deep, raise sau hârtia biletului fără pete).
+   Conturul = border 1px + 4 diagonale desenate cu gradiente în colțuri; clip-path taie colțurile.
+   Culoarea vine din currentColor: .pulse-chamfer--free / --crowd / --pop / --ink.
+   <span class="pulse-chamfer"><span class="pulse-meta">01</span> FAST-TRACK</span> */
 .pulse-chamfer {
   --c: var(--pulse-chamfer);
+  --d: calc(50% - 0.75px);
+  --e: calc(50% + 0.75px);
   position: relative;
-  isolation: isolate;
-  padding: 14px 20px;
-  background: var(--pulse-fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 30px 10px 14px;
+  border: 1px solid currentColor;
+  background:
+    linear-gradient(to bottom right, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) top left / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(to bottom left, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) top right / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(to bottom left, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) bottom left / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(to bottom right, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) bottom right / var(--c) var(--c) no-repeat border-box;
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+  font-family: var(--pulse-font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1;
 }
-.pulse-chamfer::before {
+/* crosshair-ul din colțul dreapta-sus al badge-ului */
+.pulse-chamfer::after {
   content: "";
   position: absolute;
-  inset: 1px;
-  z-index: -1;
-  background: var(--pulse-base);
-  clip-path: inherit;
+  top: 6px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  opacity: 0.55;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
 }
-.pulse-chamfer--free { background: var(--pulse-free); }
-.pulse-chamfer--crowd { background: var(--pulse-crowd); }
+.pulse-chamfer--free { color: var(--pulse-free); }
+.pulse-chamfer--crowd { color: var(--pulse-crowd); }
+.pulse-chamfer--pop { color: var(--pulse-pop); }
+.pulse-chamfer--ink { color: var(--pulse-on-color); } /* pe hârtia biletului */
 
 /* Crosshair de înregistrare (colțurile badge-urilor și celula activă) */
 .pulse-crosshair {
@@ -231,41 +258,139 @@ body {
 .pulse-frame::before { top: 4px; left: 4px; border-right: 0; border-bottom: 0; }
 .pulse-frame::after { bottom: 4px; right: 4px; border-left: 0; border-top: 0; }
 
-/* Biletul perforat: zimți pe laterale + crestături pe linia dintre ofertă și cotor.
+/* Biletul perforat: două bucăți hârtie, fiecare cu masca ei, ca cotorul să se poată rupe și muta.
+   - __main: zimți pe stânga + jumătăți de crestătură în colțurile din dreapta
+   - __stub: jumătăți de crestătură în colțurile din stânga + zimți pe dreapta
+   Găurile sunt transparente (mask-composite), deci biletul stă curat peste orice fundal.
+   Umbra decalată se pune pe .pulse-ticket (părinte nemascat), cu filter: drop-shadow.
    Structura: .pulse-ticket > .pulse-ticket__main + .pulse-ticket__stub (vezi OfferTicket) */
 .pulse-ticket {
   --t: var(--pulse-tooth);
   --n: var(--pulse-notch);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  background: var(--pulse-fg);
   color: var(--pulse-on-color);
+  filter: drop-shadow(var(--pulse-ticket-shadow, 16px 16px 0 var(--pulse-crowd)));
+}
+.pulse-ticket__main,
+.pulse-ticket__stub {
+  background: var(--pulse-fg);
+}
+.pulse-ticket__main {
   -webkit-mask:
-    radial-gradient(circle var(--t) at 0 50%, #0000 98%, #000) 0 0 / 51% calc(var(--t) * 3) repeat-y,
-    radial-gradient(circle var(--t) at 100% 50%, #0000 98%, #000) 100% 0 / 51% calc(var(--t) * 3) repeat-y;
+    radial-gradient(circle var(--n) at 100% 0, #0000 calc(var(--n) - 0.5px), #000 var(--n)),
+    radial-gradient(circle var(--n) at 100% 100%, #0000 calc(var(--n) - 0.5px), #000 var(--n)),
+    radial-gradient(circle var(--t) at 0 50%, #0000 98%, #000) 0 0 / 100% calc(var(--t) * 3) repeat-y;
   mask:
-    radial-gradient(circle var(--t) at 0 50%, #0000 98%, #000) 0 0 / 51% calc(var(--t) * 3) repeat-y,
-    radial-gradient(circle var(--t) at 100% 50%, #0000 98%, #000) 100% 0 / 51% calc(var(--t) * 3) repeat-y;
+    radial-gradient(circle var(--n) at 100% 0, #0000 calc(var(--n) - 0.5px), #000 var(--n)),
+    radial-gradient(circle var(--n) at 100% 100%, #0000 calc(var(--n) - 0.5px), #000 var(--n)),
+    radial-gradient(circle var(--t) at 0 50%, #0000 98%, #000) 0 0 / 100% calc(var(--t) * 3) repeat-y;
+  -webkit-mask-composite: source-in, source-in, source-over;
+  mask-composite: intersect, intersect, add;
 }
 .pulse-ticket__stub {
   position: relative;
   border-left: 2px dashed rgb(5 13 10 / 0.35);
   transition: transform var(--pulse-slow) var(--pulse-ease);
+  -webkit-mask:
+    radial-gradient(circle var(--n) at 0 0, #0000 calc(var(--n) - 0.5px), #000 var(--n)),
+    radial-gradient(circle var(--n) at 0 100%, #0000 calc(var(--n) - 0.5px), #000 var(--n)),
+    radial-gradient(circle var(--t) at 100% 50%, #0000 98%, #000) 0 0 / 100% calc(var(--t) * 3) repeat-y;
+  mask:
+    radial-gradient(circle var(--n) at 0 0, #0000 calc(var(--n) - 0.5px), #000 var(--n)),
+    radial-gradient(circle var(--n) at 0 100%, #0000 calc(var(--n) - 0.5px), #000 var(--n)),
+    radial-gradient(circle var(--t) at 100% 50%, #0000 98%, #000) 0 0 / 100% calc(var(--t) * 3) repeat-y;
+  -webkit-mask-composite: source-in, source-in, source-over;
+  mask-composite: intersect, intersect, add;
 }
-.pulse-ticket__stub::before,
-.pulse-ticket__stub::after {
-  content: "";
-  position: absolute;
-  left: calc(var(--n) * -1 - 1px);
-  width: calc(var(--n) * 2);
-  height: calc(var(--n) * 2);
-  border-radius: 50%;
-  background: var(--pulse-base);
-}
-.pulse-ticket__stub::before { top: calc(var(--n) * -1); }
-.pulse-ticket__stub::after { bottom: calc(var(--n) * -1); }
 .pulse-ticket[data-state="claimed"] .pulse-ticket__stub {
   transform: translate(14px, 10px) rotate(5deg);
+}
+/* Pe mobil (≤ 400px): zimți și crestături mai mici, umbră de 8px */
+@media (max-width: 400px) {
+  .pulse-ticket { --t: 5px; --n: 9px; --pulse-ticket-shadow: 8px 8px 0 var(--pulse-crowd); }
+}
+
+/* Intrarea „Flash Drop”: biletul vine din dreapta */
+@keyframes pulse-drop-in {
+  from { transform: translateX(110%) rotate(6deg); }
+  to { transform: none; }
+}
+.pulse-drop-in { animation: pulse-drop-in 360ms var(--pulse-ease) both; }
+
+/* Spotlight-ul din Pitch Mode: ramă 1px galbenă + colțuri crop de 8px, fără glow */
+.pulse-spotlight {
+  position: relative;
+  outline: 1px solid var(--pulse-pop);
+  outline-offset: 4px;
+}
+.pulse-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  pointer-events: none;
+  z-index: 10;
+  background:
+    linear-gradient(var(--pulse-pop), var(--pulse-pop)) top left / 8px 2px no-repeat,
+    linear-gradient(var(--pulse-pop), var(--pulse-pop)) top left / 2px 8px no-repeat,
+    linear-gradient(var(--pulse-pop), var(--pulse-pop)) top right / 8px 2px no-repeat,
+    linear-gradient(var(--pulse-pop), var(--pulse-pop)) top right / 2px 8px no-repeat,
+    linear-gradient(var(--pulse-pop), var(--pulse-pop)) bottom left / 8px 2px no-repeat,
+    linear-gradient(var(--pulse-pop), var(--pulse-pop)) bottom left / 2px 8px no-repeat,
+    linear-gradient(var(--pulse-pop), var(--pulse-pop)) bottom right / 8px 2px no-repeat,
+    linear-gradient(var(--pulse-pop), var(--pulse-pop)) bottom right / 2px 8px no-repeat;
+}
+
+/* Scanner: validare = flash verde plin pe panou */
+@keyframes pulse-flash-ok {
+  0% { background-color: var(--pulse-free); }
+  100% { background-color: transparent; }
+}
+.pulse-flash-ok { animation: pulse-flash-ok 280ms linear; }
+
+/* Scanner: respingere = glitch brutalist pe titlu (offset ±3px, steps, fără blur sau blend).
+   <h2 class="pulse-glitch" data-text="FOLOSIT">FOLOSIT</h2> */
+.pulse-glitch { position: relative; }
+.pulse-glitch::before,
+.pulse-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: pulse-glitch 240ms steps(2, end) 1;
+  opacity: 0;
+}
+.pulse-glitch::before { color: var(--pulse-crowd); clip-path: inset(0 0 52% 0); }
+.pulse-glitch::after { color: var(--pulse-free); clip-path: inset(48% 0 0 0); animation-direction: reverse; }
+@keyframes pulse-glitch {
+  0% { opacity: 1; transform: translateX(-3px); }
+  50% { opacity: 1; transform: translateX(3px); }
+  100% { opacity: 0; transform: none; }
+}
+
+/* Bottom sheet (quest-uri, detalii zonă): colțuri 0, linie de 1px sus, urcă din jos */
+.pulse-sheet {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: var(--pulse-base-deep);
+  border-top: 1px solid var(--pulse-line-strong);
+  transform: translateY(100%);
+  transition: transform var(--pulse-mid) var(--pulse-ease);
+}
+.pulse-sheet[data-open="true"] { transform: none; }
+
+/* Ecranul „La bar”: QR pe alb pur, fără nimic altceva decât codul și starea */
+.pulse-paper-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: var(--pulse-paper);
+  color: var(--pulse-on-color);
 }
 
 /* Ticker-ul diagonal cu date live */
