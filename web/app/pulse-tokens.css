@@ -11,20 +11,21 @@
  */
 
 :root {
-  /* Bază, ~75% din ecran: noaptea de festival, negru tras spre verde */
-  --pulse-base: #08140f;        /* fundalul paginii */
-  --pulse-base-deep: #050d0a;   /* zone mai adânci: hero ticket, command center */
-  --pulse-raise: #0f1f18;       /* celule, input-uri, piste de progres */
-  --pulse-raise-2: #16291f;     /* hover pe celule */
+  /* Bază, ~75% din ecran: carbon / zinc neutru mat, fără tentă verzuie */
+  --pulse-base: #09090b;        /* fundalul paginii */
+  --pulse-base-deep: #050507;   /* bara de navigare, Pitch Mode, sheet-uri */
+  --pulse-surface: #111114;     /* cardurile, KPI-urile, containerele */
+  --pulse-raise: #18181c;       /* hover / card activ, piste de progres */
+  --pulse-raise-2: #18181c;     /* alias păstrat pentru compatibilitate */
 
-  /* Text, trei roluri și atât */
-  --pulse-fg: #e8efea;          /* 16.1:1 pe bază */
-  --pulse-fg-2: #9fb0a6;        /* 8.3:1, text secundar */
-  --pulse-fg-3: #7a8e82;        /* 5.4:1, meta, etichete HUD */
+  /* Text */
+  --pulse-fg: #f4f4f6;          /* alb rece, text principal */
+  --pulse-fg-2: #a1a1aa;        /* gri neutru, text secundar (7.8:1 pe bază) */
+  --pulse-fg-3: #a1a1aa;        /* alias: nu coborâm sub contrastul ăsta */
 
-  /* Linii: grila de 1px a bento-ului */
-  --pulse-line: rgb(232 239 234 / 0.1);
-  --pulse-line-strong: rgb(232 239 234 / 0.32);
+  /* Linii de 1px, zinc */
+  --pulse-line: #27272a;
+  --pulse-line-strong: #3f3f46;
 
   /* Perechea complementară, ~20%: înseamnă ceva, nu decorează */
   --pulse-free: #3dff8b;        /* laser: zonă liberă, energie, valid. 14.2:1 pe bază */
@@ -34,12 +35,12 @@
   --pulse-pop: #eaff00;         /* strobe. 16.8:1 pe bază; pe el scriem cu --pulse-base-deep */
 
   /* Text pus PE culorile de mai sus */
-  --pulse-on-color: #050d0a;
+  --pulse-on-color: #050507;
 
   /* Fonturi: variabilele vin din next/font (web/app/fonts.ts) */
-  --pulse-font-display: var(--font-display, "Big Shoulders Display"), Impact, sans-serif;
-  --pulse-font-body: var(--font-body, "Inter"), system-ui, sans-serif;
-  --pulse-font-mono: var(--font-mono, "JetBrains Mono"), ui-monospace, monospace;
+  --pulse-font-display: var(--font-display, "Space Grotesk"), system-ui, sans-serif;
+  --pulse-font-body: var(--font-body, "Plus Jakarta Sans"), system-ui, sans-serif;
+  --pulse-font-mono: var(--font-mono, "Space Mono"), ui-monospace, monospace;
 
   /* Raze: colțuri ascuțite. Nimic peste 4px, cu excepția punctelor de status */
   --pulse-radius-0: 0px;
@@ -73,6 +74,7 @@
 @theme inline {
   --color-base: var(--pulse-base);
   --color-base-deep: var(--pulse-base-deep);
+  --color-surface: var(--pulse-surface);
   --color-raise: var(--pulse-raise);
   --color-raise-2: var(--pulse-raise-2);
   --color-fg: var(--pulse-fg);
@@ -121,13 +123,13 @@ body {
 /* Titluri oversized: Big Shoulders, majuscule, strâns */
 .pulse-display {
   font-family: var(--pulse-font-display);
-  font-weight: 900;
+  font-weight: 700;
   text-transform: uppercase;
-  line-height: 0.84;
-  letter-spacing: -0.005em;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
 }
 
-/* Accentul editorial din titluri: contrast de greutate (900 vs 400), nu italic.
+/* Accentul editorial din titluri: contrast de greutate (700 vs 400), nu italic.
    400, nu mai subțire: trebuie să se citească pe telefon și pe proiector.
    Exemplu: COADA ARE UN VECIN <span class="pulse-accent">GOL</span> */
 .pulse-accent {
@@ -183,7 +185,7 @@ body {
    (merge peste base, deep, raise sau hârtia biletului fără pete).
    Conturul = border 1px + 4 diagonale desenate cu gradiente în colțuri; clip-path taie colțurile.
    Culoarea vine din currentColor: .pulse-chamfer--free / --crowd / --pop / --ink.
-   <span class="pulse-chamfer"><span class="pulse-meta">01</span> FAST-TRACK</span> */
+   <span class="pulse-chamfer pulse-chamfer--pop">Fast-track</span> (fără index numeric) */
 .pulse-chamfer {
   --c: var(--pulse-chamfer);
   --d: calc(50% - 0.75px);
@@ -192,7 +194,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 30px 10px 14px;
+  padding: 9px 16px;
   border: 1px solid currentColor;
   background:
     linear-gradient(to bottom right, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) top left / var(--c) var(--c) no-repeat border-box,
@@ -201,7 +203,34 @@ body {
     linear-gradient(to bottom right, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) bottom right / var(--c) var(--c) no-repeat border-box;
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
   font-family: var(--pulse-font-display);
-  font-weight: 800;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.pulse-chamfer--free / --crowd / --pop / --ink.
+   <span class="pulse-chamfer pulse-chamfer--pop">Fast-track</span> (fără index numeric) */
+.pulse-chamfer {
+  --c: var(--pulse-chamfer);
+  --d: calc(50% - 0.75px);
+  --e: calc(50% + 0.75px);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  border: 1px solid currentColor;
+  background:
+    linear-gradient(to bottom right, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) top left / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(to bottom left, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) top right / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(to bottom left, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) bottom left / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(to bottom right, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) bottom right / var(--c) var(--c) no-repeat border-box;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+  font-family: var(--pulse-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   line-height: 1;
 }
@@ -235,34 +264,28 @@ body {
   opacity: 0.6;
 }
 
-/* Rama pentru cifre-cheie (38 MIN, 12 / 60, 340): 1px + crop-marks în colțuri */
+/* Cifre-cheie (38 MIN, 12 / 60, 340): card curat, fără crop-marks.
+   Fundal --pulse-surface, bordură 1px --pulse-line, colț de 4px. */
 .pulse-frame {
-  position: relative;
   display: inline-flex;
-  align-items: center;
-  padding: 8px 16px;
-  border: 1px solid var(--pulse-line-strong);
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 14px 9px;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-line);
+  border-radius: var(--pulse-radius-2);
   font-family: var(--pulse-font-display);
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
-.pulse-frame::before,
-.pulse-frame::after {
-  content: "";
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border: 1px solid var(--pulse-fg-2);
-}
-.pulse-frame::before { top: 4px; left: 4px; border-right: 0; border-bottom: 0; }
-.pulse-frame::after { bottom: 4px; right: 4px; border-left: 0; border-top: 0; }
 
 /* Biletul perforat: două bucăți hârtie, fiecare cu masca ei, ca cotorul să se poată rupe și muta.
    - __main: zimți pe stânga + jumătăți de crestătură în colțurile din dreapta
    - __stub: jumătăți de crestătură în colțurile din stânga + zimți pe dreapta
    Găurile sunt transparente (mask-composite), deci biletul stă curat peste orice fundal.
-   Umbra decalată se pune pe .pulse-ticket (părinte nemascat), cu filter: drop-shadow.
+   Biletul stă drept (0°) și fără umbră.
    Structura: .pulse-ticket > .pulse-ticket__main + .pulse-ticket__stub (vezi OfferTicket) */
 .pulse-ticket {
   --t: var(--pulse-tooth);
@@ -270,7 +293,6 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   color: var(--pulse-on-color);
-  filter: drop-shadow(var(--pulse-ticket-shadow, 16px 16px 0 var(--pulse-crowd)));
 }
 .pulse-ticket__main,
 .pulse-ticket__stub {
@@ -290,7 +312,7 @@ body {
 }
 .pulse-ticket__stub {
   position: relative;
-  border-left: 2px dashed rgb(5 13 10 / 0.35);
+  border-left: 2px dashed rgb(5 5 7 / 0.3);
   transition: transform var(--pulse-slow) var(--pulse-ease);
   -webkit-mask:
     radial-gradient(circle var(--n) at 0 0, #0000 calc(var(--n) - 0.5px), #000 var(--n)),
@@ -308,7 +330,7 @@ body {
 }
 /* Pe mobil (≤ 400px): zimți și crestături mai mici, umbră de 8px */
 @media (max-width: 400px) {
-  .pulse-ticket { --t: 5px; --n: 9px; --pulse-ticket-shadow: 8px 8px 0 var(--pulse-crowd); }
+  .pulse-ticket { --t: 5px; --n: 9px; }
 }
 
 /* Intrarea „Flash Drop”: biletul vine din dreapta */

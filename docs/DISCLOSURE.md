@@ -19,9 +19,9 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 
 | Bibliotecă | Licență | Folosită în |
 |---|---|---|
-| Big Shoulders Display (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | titluri și cifre, `web/app/fonts.ts` |
-| Inter (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | textul interfeței, `web/app/fonts.ts` |
-| JetBrains Mono (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | telemetrie și coduri, `web/app/fonts.ts` |
+| Space Grotesk (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | titluri și cifre, `web/app/fonts.ts` |
+| Plus Jakarta Sans (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | textul interfeței, `web/app/fonts.ts` |
+| Space Mono (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | coduri de voucher și ceasuri, `web/app/fonts.ts` |
 
 ## Ghiduri de design consultate (fără cod copiat)
 
