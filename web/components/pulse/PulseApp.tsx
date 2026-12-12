@@ -4,11 +4,13 @@
 // Oferta vine din canalul local al command center-ului (pulse-bus, același browser) sau, în demo,
 // din datele mock. Când apare web/lib (OPS), sursa ofertelor se schimbă doar în useOfferSource.
 
+import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ZONES, zone } from "@/components/command-center/festival-map";
 import { lastOffer, subscribe, type OfferBroadcast } from "@/components/command-center/pulse-bus";
 import type { AppOffer, AppZone, DemoAppOffer } from "@/data/mockPulseData";
 import { QrMark, seedOf } from "./codes";
+import { DragSheet, type Detent } from "./DragSheet";
 import { CloseIcon, OfflineIcon, PulseIcon, VaultIcon, ZoneIcon } from "./icons";
 import { OfferTicket } from "./OfferTicket";
 import { PulseLogo, PulseWordmark } from "./PulseLogo";
@@ -42,6 +44,9 @@ const clockOf = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000));
   return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 };
+const TAB_H = 64;
+const SPRING = { type: "spring" as const, stiffness: 380, damping: 30 };
+const levelVar = (l: MapLevel) => `var(--pulse-${l === "mid" ? "fg-2" : l})`;
 const levelOf = (o: number): MapLevel => (o < 0.35 ? "free" : o > 0.75 ? "crowd" : "mid");
 const mapIdOf = (wire: string) => ZONES.find((z) => z.simId === wire || z.id === wire)?.id ?? wire;
 const codeOf = (id: string) => `PLS-${id.slice(0, 4).toUpperCase()}-${pad(seedOf(id) % 100)}`;
@@ -88,6 +93,7 @@ export function PulseApp({ credits, nextReward, zones, here: startHere, demo, au
   const [leaving, setLeaving] = useState(false);
   const [vaultNew, setVaultNew] = useState(false);
   const [sheet, setSheet] = useState<string | null>(null);
+  const [detent, setDetent] = useState<Detent>("half");
   const [barOpen, setBarOpen] = useState(false);
 
   const phaseRef = useRef(phase);
@@ -149,6 +155,7 @@ export function PulseApp({ credits, nextReward, zones, here: startHere, demo, au
     setLeaving(false);
     setVaultNew(false);
     setSheet(null);
+    setDetent("half");
     setBarOpen(false);
     setTab("pulse");
     setHere(startHere);
@@ -202,6 +209,14 @@ export function PulseApp({ credits, nextReward, zones, here: startHere, demo, au
   const levels = Object.fromEntries(zones.map((z) => [z.map_id, levelOf(z.occupancy)]));
   const zoomed = phase === "zoomed" && voucher;
 
+  const sheetZone = sheet ? zones.find((z) => z.map_id === sheet) : undefined;
+  const openZone = (id: string) => {
+    setSheet(id);
+    setDetent("half");
+    vibrate(10);
+  };
+  const showLive = !!voucher && !vExpired && tab !== "vault" && !(tab === "pulse" && (phase === "zoomed" || phase === "claiming"));
+
   const openTab = (t: Tab) => {
     setTab(t);
     if (t === "vault") setVaultNew(false);
@@ -237,6 +252,28 @@ export function PulseApp({ credits, nextReward, zones, here: startHere, demo, au
               {nextReward.at_credits - credits} până la {nextReward.label}
             </span>
           </div>
+          <AnimatePresence initial={false}>
+            {showLive && voucher && (
+              <motion.button
+                key="live"
+                type="button"
+                className="pa-live"
+                onClick={() => openTab("vault")}
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={SPRING}
+                aria-label={`Voucher activ: ${voucher.title}, la ${nameOf(voucher.to)}, expiră în ${vclock}. Deschide Vault.`}
+              >
+                <span className="pa-live__in">
+                  <span className="pa-live__dot" />
+                  <b>{voucher.title}</b>
+                  <span className="pa-live__where">{nameOf(voucher.to)}</span>
+                  <span className="pa-live__clock">{vclock}</span>
+                </span>
+              </motion.button>
+            )}
+          </AnimatePresence>
 
           {tab === "pulse" && (
             <section className="pa-panel" aria-label="Pulse">
@@ -300,6 +337,12 @@ export function PulseApp({ credits, nextReward, zones, here: startHere, demo, au
                     </>
                   ) : (
                     <div className="pa-tkstage">
+                      <motion.div
+                        style={{ width: "100%" }}
+                        initial={{ y: 80, scale: 0.9, rotate: -3, opacity: 0 }}
+                        animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }}
+                        transition={{ type: "spring", stiffness: 300, damping: 22 }}
+                      >
                       <OfferTicket
                         title={offer.title}
                         fromName={nameOf(offer.from)}
@@ -309,16 +352,22 @@ export function PulseApp({ credits, nextReward, zones, here: startHere, demo, au
                         code={offer.code}
                         torn={torn}
                       />
-                      <span className="pa-pass pa-pass--free pa-saved" data-on={torn}>
+                      </motion.div>
+                      <motion.span
+                        className="pa-pass pa-pass--free"
+                        initial={false}
+                        animate={torn ? { scale: [0.6, 1.12, 1], opacity: 1 } : { scale: 0.6, opacity: 0 }}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      >
                         Salvat în Vault
-                      </span>
+                      </motion.span>
                     </div>
                   )}
                 </div>
               )}
 
               {zoomed && !leaving && (
-                <div className="pa-go">
+                <motion.div className="pa-go" initial={{ y: 200 }} animate={{ y: 0 }} transition={{ ...SPRING, delay: 0.7 }}>
                   <div className="pa-go__row">
                     <h3>Mergi la {nameOf(voucher.to)}</h3>
                     <span className="pa-fr pa-fr--clock pa-fr--pop">{vclock}</span>
@@ -335,36 +384,55 @@ export function PulseApp({ credits, nextReward, zones, here: startHere, demo, au
                       <CloseIcon width={20} height={20} />
                     </button>
                   </div>
-                </div>
+                </motion.div>
               )}
             </section>
           )}
 
           {tab === "zone" && (
             <section className="pa-panel" aria-label="Zone">
-              <div className="pa-scroll">
-                <h2 className="pulse-display">Zone</h2>
-                <PulseMap variant="zones" here={here} levels={levels} onZone={setSheet} />
-                <div className="pa-zlist">
-                  {zones.map((z) => {
-                    const lvl = levelOf(z.occupancy);
-                    return (
-                      <button type="button" key={z.map_id} onClick={() => setSheet(z.map_id)}>
-                        <b>
-                          <span className={`pa-dot pa-dot--${lvl}`} />
-                          {z.name}
-                        </b>
-                        <span className="pa-m" style={{ color: `var(--pulse-${lvl === "mid" ? "fg-2" : lvl})` }}>
-                          {z.queue_minutes} min
-                        </span>
-                        <span className="pa-bar">
-                          <i style={{ width: `${Math.round(z.occupancy * 100)}%`, background: `var(--pulse-${lvl === "mid" ? "fg-2" : lvl})` }} />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <PulseMap variant="zones" here={here} levels={levels} onZone={openZone} selected={sheet} />
+              <DragSheet detent={detent} onDetent={setDetent} bottomInset={TAB_H} label={sheetZone ? sheetZone.name : "Zone"}>
+                {sheetZone ? (
+                  <ZoneDetail
+                    zone={sheetZone}
+                    isHere={sheetZone.map_id === here}
+                    offer={offer && sheetZone.map_id === offer.to && phase !== "idle" ? offer : null}
+                    onOffer={() => {
+                      setSheet(null);
+                      setTab("pulse");
+                      if (phase === "pending") reopen();
+                    }}
+                    onBack={() => {
+                      setSheet(null);
+                      setDetent("half");
+                    }}
+                  />
+                ) : (
+                  <>
+                    <h2 className="pulse-display pa-dsheet__title">Zone</h2>
+                    <div className="pa-zlist">
+                      {zones.map((z) => {
+                        const lvl = levelOf(z.occupancy);
+                        return (
+                          <button type="button" key={z.map_id} onClick={() => openZone(z.map_id)}>
+                            <b>
+                              <span className={`pa-dot pa-dot--${lvl}`} />
+                              {z.name}
+                            </b>
+                            <span className="pa-m" style={{ color: levelVar(lvl) }}>
+                              {z.queue_minutes} min
+                            </span>
+                            <span className="pa-bar">
+                              <i style={{ width: `${Math.round(z.occupancy * 100)}%`, background: levelVar(lvl) }} />
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </DragSheet>
             </section>
           )}
 
@@ -373,19 +441,48 @@ export function PulseApp({ credits, nextReward, zones, here: startHere, demo, au
               <div className="pa-scroll">
                 <h2 className="pulse-display">Vault</h2>
                 {voucher ? (
-                  <div className="pa-vch">
-                    <span className="pa-pass pa-pass--ink">{vExpired ? "Expirat" : "Valid"}</span>
-                    <p className="pa-vch__t">{voucher.title}</p>
-                    <span className="pa-fr">
-                      Expiră în&nbsp;<span style={{ fontFamily: "var(--pulse-font-mono)" }}>{vclock}</span>
-                    </span>
-                    <QrMark seed={seedOf(voucher.code)} label={`Voucher ${voucher.code}`} />
-                    <p className="pa-code">{voucher.code}</p>
-                    <p style={{ fontSize: 15 }}>Arată-l la {nameOf(voucher.to)}</p>
+                  <motion.article
+                    className="pa-wpass"
+                    initial={{ y: 40, opacity: 0, scale: 0.96 }}
+                    animate={{ y: 0, opacity: 1, scale: 1 }}
+                    transition={SPRING}
+                  >
+                    <header className="pa-wpass__head">
+                      <span className="pa-wpass__brand">Nibiru Pulse</span>
+                      <span className="pa-pass pa-pass--ink">{vExpired ? "Expirat" : "Valid"}</span>
+                    </header>
+                    <p className="pa-wpass__t">{voucher.title}</p>
+                    <dl className="pa-wpass__rows">
+                      <div>
+                        <dt>Unde</dt>
+                        <dd>{nameOf(voucher.to)}</dd>
+                      </div>
+                      <div>
+                        <dt>Expiră în</dt>
+                        <dd className="pa-wpass__mono">{vclock}</dd>
+                      </div>
+                      <div>
+                        <dt>Cod</dt>
+                        <dd className="pa-wpass__mono">{voucher.code}</dd>
+                      </div>
+                    </dl>
+                    <button
+                      type="button"
+                      className="pa-wpass__qr"
+                      onClick={() => setBarOpen(true)}
+                      disabled={vExpired}
+                      aria-label="Mărește QR pentru barman"
+                    >
+                      <QrMark seed={seedOf(voucher.code)} label={`Voucher ${voucher.code}`} />
+                    </button>
+                    <p className="pa-offline">
+                      <OfflineIcon />
+                      Valid și fără semnal
+                    </p>
                     <button type="button" className="pa-btn pa-btn--ink pa-btn--wide" onClick={() => setBarOpen(true)} disabled={vExpired}>
                       Mărește QR pentru barman
                     </button>
-                  </div>
+                  </motion.article>
                 ) : (
                   <p className="pa-empty">Încă nu ai vouchere. Când apare o ofertă lângă tine, o revendici din ecranul Pulse și ajunge aici.</p>
                 )}
@@ -402,29 +499,14 @@ export function PulseApp({ credits, nextReward, zones, here: startHere, demo, au
               ] as const
             ).map(([id, label, Icon]) => (
               <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => openTab(id)}>
-                {id === "vault" && vaultNew && <span className="pa-tabbar__badge" />}
+                {id === "vault" && vaultNew && (
+                  <motion.span className="pa-tabbar__badge" initial={{ scale: 0 }} animate={{ scale: [0, 1.5, 1] }} transition={{ duration: 0.4 }} />
+                )}
                 <Icon />
                 {label}
               </button>
             ))}
           </nav>
-
-          {sheet && (
-            <>
-              <div className="pa-scrim" onClick={() => setSheet(null)} />
-              <ZoneSheet
-                zone={zones.find((z) => z.map_id === sheet)}
-                isHere={sheet === here}
-                offer={offer && sheet === offer.to && phase !== "idle" ? offer : null}
-                onOffer={() => {
-                  setSheet(null);
-                  setTab("pulse");
-                  if (phase === "pending") reopen();
-                }}
-                onClose={() => setSheet(null)}
-              />
-            </>
-          )}
 
           {barOpen && voucher && (
             <div className="pa-barscr" role="dialog" aria-label="Voucher pentru barman">
@@ -445,31 +527,33 @@ export function PulseApp({ credits, nextReward, zones, here: startHere, demo, au
   );
 }
 
-function ZoneSheet({
+function ZoneDetail({
   zone: z,
   isHere,
   offer,
   onOffer,
-  onClose,
+  onBack,
 }: {
-  zone?: AppZone;
+  zone: AppZone;
   isHere: boolean;
   offer: AppOffer | null;
   onOffer: () => void;
-  onClose: () => void;
+  onBack: () => void;
 }) {
-  if (!z) return null;
   const lvl = levelOf(z.occupancy);
   return (
-    <div className="pa-sheet" role="dialog" aria-label={z.name}>
+    <div className="pa-zdetail">
       <h3>{z.name}</h3>
       <div className="pa-sheet__row">
-        <span className="pa-fr" style={{ color: `var(--pulse-${lvl === "mid" ? "fg-2" : lvl})` }}>
+        <span className="pa-fr" style={{ color: levelVar(lvl) }}>
           {z.queue_minutes}
           <small>min</small>
         </span>
         {isHere ? "Ești aici" : "coadă acum"}
       </div>
+      <span className="pa-bar">
+        <i style={{ width: `${Math.round(z.occupancy * 100)}%`, background: levelVar(lvl) }} />
+      </span>
       {offer ? (
         <>
           <span className="pa-pass pa-pass--pop" style={{ alignSelf: "flex-start" }}>
@@ -482,8 +566,8 @@ function ZoneSheet({
       ) : (
         <p style={{ fontSize: 17, color: "var(--pulse-fg-2)" }}>Nicio ofertă acum în zona asta.</p>
       )}
-      <button type="button" className="pa-btn pa-btn--line" onClick={onClose}>
-        Închide
+      <button type="button" className="pa-btn pa-btn--line" onClick={onBack}>
+        Toate zonele
       </button>
     </div>
   );

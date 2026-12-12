@@ -21,6 +21,8 @@ type Props = {
   /** culorile zonelor în tab-ul Zone */
   levels?: Record<string, MapLevel>;
   onZone?: (id: string) => void;
+  /** zona deschisă în sheet: harta se centrează pe ea */
+  selected?: string | null;
 };
 
 const LEVEL_COLOR: Record<MapLevel, string> = {
@@ -35,7 +37,7 @@ const BRAND_COVER = "1690,553 1776,570 1752,612 1668,594";
 const pts = (p: Pt[]) => p.map((q) => q.join(",")).join(" ");
 const SPRING = { type: "spring" as const, stiffness: 60, damping: 18 };
 
-export function PulseMap({ variant, here, focus = null, levels, onZone }: Props) {
+export function PulseMap({ variant, here, focus = null, levels, onZone, selected = null }: Props) {
   const viewport = useRef<HTMLDivElement>(null);
   const dotsLayer = useRef<SVGGElement>(null);
   const x = useMotionValue(0);
@@ -54,8 +56,10 @@ export function PulseMap({ variant, here, focus = null, levels, onZone }: Props)
     if (!w || !h) return;
     let to: { s: number; x: number; y: number };
     if (variant === "zones") {
-      const k = w / MAP_W;
-      to = { s: k, x: 0, y: 0 };
+      // harta pe tot ecranul, cu zona aleasă în partea de sus, deasupra sheet-ului
+      const c = selected ? zone(selected).center : ([1320, 680] as Pt);
+      const k = selected ? Math.max(0.7, (h / MAP_H) * 1.4) : Math.max(0.45, (h / MAP_H) * 0.95);
+      to = { s: k, x: w / 2 - c[0] * k, y: h * 0.3 - c[1] * k };
     } else if (focus) {
       // încape drumul, zona țintă și eticheta, deasupra cardului de jos
       const t = zone(focus.to);
@@ -73,7 +77,7 @@ export function PulseMap({ variant, here, focus = null, levels, onZone }: Props)
       const k = Math.max(0.6, (h / MAP_H) * 1.3);
       to = { s: k, x: w / 2 - (c[0] + 40) * k, y: h * 0.44 - (c[1] - 90) * k };
     }
-    if (first.current || variant === "zones") {
+    if (first.current) {
       s.set(to.s);
       x.set(to.x);
       y.set(to.y);
@@ -83,7 +87,7 @@ export function PulseMap({ variant, here, focus = null, levels, onZone }: Props)
       animate(x, to.x, SPRING);
       animate(y, to.y, SPRING);
     }
-  }, [variant, focus, here, s, x, y]);
+  }, [variant, focus, here, selected, s, x, y]);
 
   useEffect(() => {
     place();
@@ -156,7 +160,7 @@ export function PulseMap({ variant, here, focus = null, levels, onZone }: Props)
   return (
     <div
       ref={viewport}
-      className={variant === "zones" ? "pa-zmap" : "pa-map"}
+      className="pa-map"
       data-focus={focus ? "true" : "false"}
       aria-hidden={variant === "pulse" ? true : undefined}
     >
@@ -178,7 +182,11 @@ export function PulseMap({ variant, here, focus = null, levels, onZone }: Props)
                   role="button"
                   tabIndex={0}
                   aria-label={z.name}
-                  style={{ fill: LEVEL_COLOR[lvl], stroke: LEVEL_COLOR[lvl] }}
+                  style={{
+                    fill: LEVEL_COLOR[lvl],
+                    stroke: selected === id ? "var(--pulse-fg)" : LEVEL_COLOR[lvl],
+                    strokeWidth: selected === id ? 6 : 4,
+                  }}
                   onClick={() => onZone?.(id)}
                   onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onZone?.(id)}
                 />
