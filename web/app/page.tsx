@@ -72,7 +72,7 @@ const SCREENS = [
     title: "Billboard-ul",
     body: "Ecranul mare din festival cu clipurile aprobate și flash-urile live.",
     cta: "Deschide billboard-ul",
-    size: "",
+    size: "lp-screen--wide",
   },
 ];
 
@@ -97,7 +97,7 @@ export default function Home() {
             La 3 minute de coadă e un bar <span className="pulse-accent">liber</span>
           </h1>
           <p className="lp-lead">
-            La un festival, oamenii stau 40 de minute la barul de lângă scenă, iar la trei minute distanță un alt bar e pe jumătate gol.
+            La un festival, oamenii stau un sfert de oră la coada barului de lângă scenă, iar la trei minute distanță un alt bar e pe jumătate gol.
             Mulți renunță și nu mai cumpără nimic. Pulse vede coada înainte să se formeze și îi trimite pe oameni la barul liber, cu un motiv
             să meargă: o răcoritoare, fast-track sau o reducere valabilă doar acolo.
           </p>

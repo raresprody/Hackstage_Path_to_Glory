@@ -12,6 +12,8 @@ export type IsoMapHandle = { reset: () => void; zoomBy: (f: number) => void };
 
 type Props = {
   occ: Record<string, number>;
+  /** minutele de coadă din backend; pe zonele fără date se estimează din ocupare */
+  waits?: Record<string, number>;
   drop: Drop | null;
   selected: string | null;
   onSelect: (id: string) => void;
@@ -24,7 +26,7 @@ const MAX_ZOOM = 3;
 export const statusOf = (o: number) => (o < 35 ? "free" : o > 75 ? "crowd" : "mid");
 const FILL = { free: "var(--pulse-free)", mid: "var(--pulse-fg-2)", crowd: "var(--pulse-crowd)" } as const;
 
-export function IsoMap({ occ, drop, selected, onSelect, ref }: Props) {
+export function IsoMap({ occ, waits = {}, drop, selected, onSelect, ref }: Props) {
   const viewport = useRef<HTMLDivElement>(null);
   const dotsLayer = useRef<SVGGElement>(null);
   const x = useMotionValue(0);
@@ -315,7 +317,7 @@ export function IsoMap({ occ, drop, selected, onSelect, ref }: Props) {
               <span className="pulse-num whitespace-nowrap font-mono" style={{ fontSize: 18, color: "var(--pulse-fg-2)" }}>
                 <span style={{ color: FILL[st] }}>{Math.round(o)}%</span>
                 {" · "}
-                {queueMinutes(o)} min
+                {waits[z.id] ?? queueMinutes(o)} min
                 {z.offers ? ` · ${txPerMin(o, z.capacity)} tx/min` : ""}
               </span>
             </button>

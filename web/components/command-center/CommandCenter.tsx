@@ -3,13 +3,13 @@
 import { AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { createQuest } from "@/lib";
+import { createQuest, usePulseControls } from "@/lib";
 import { AiPanel } from "./AiPanel";
 import { IsoMap, type IsoMapHandle } from "./IsoMap";
 import { SectorDrawer, type ChallengeDraft } from "./SectorDrawer";
 import { walkMinutes, zone } from "./festival-map";
 import { publish, type ChallengeBroadcast } from "./pulse-bus";
-import { useFestival } from "./useFestival";
+import { admin, useFestival } from "./useFestival";
 
 const CHALLENGE_SECONDS = 180; // 30 de minute de festival, la viteza 10x
 
@@ -20,6 +20,19 @@ export function CommandCenter() {
   const sim = useFestival();
   const [selected, setSelected] = useState<string | null>(null);
   const [showAi, setShowAi] = useState(false);
+  const controls = usePulseControls();
+  const [jumping, setJumping] = useState(false);
+  // înainte de pitch: seara reia de la headliner, cu tot ce s-a întâmplat de la 18:00 derulat repede
+  const toHeadliner = async () => {
+    setJumping(true);
+    try {
+      await (sim.onBackend ? admin(() => controls.jump("headliner")) : controls.jump("headliner"));
+    } catch {
+      /* token greșit sau backend oprit: rămâne seara curentă */
+    } finally {
+      setJumping(false);
+    }
+  };
   const [localChallenge, setChallenge] = useState<ChallengeBroadcast | null>(null);
   const challenge = sim.onBackend ? sim.challenge : localChallenge;
   const [now, setNow] = useState(0);
@@ -109,6 +122,10 @@ export function CommandCenter() {
           </button>
         </div>
 
+        <button type="button" className="cc-btn" disabled={jumping} onClick={toHeadliner}>
+          {jumping ? "Se derulează" : "Sari la headliner"}
+        </button>
+
         <button type="button" className="cc-btn" aria-pressed={showAi} onClick={() => setShowAi((v) => !v)}>
           Ce a învățat AI-ul
         </button>
@@ -120,7 +137,7 @@ export function CommandCenter() {
 
       <main className="cc-main">
         <div className="cc-mapwrap">
-          <IsoMap ref={map} occ={sim.occ} drop={d} selected={selected} onSelect={setSelected} />
+          <IsoMap ref={map} occ={sim.occ} waits={sim.waits} drop={d} selected={selected} onSelect={setSelected} />
 
           <div className="cc-float cc-zoom">
             <button type="button" onClick={() => map.current?.zoomBy(1.4)} className="cc-btn cc-btn--icon" aria-label="Mărește">
@@ -161,6 +178,7 @@ export function CommandCenter() {
                 key={selected}
                 id={selected}
                 occ={sim.occ[selected]}
+                wait={sim.waits[selected]}
                 drop={d}
                 challenge={challenge}
                 onClose={() => setSelected(null)}
@@ -185,7 +203,7 @@ export function CommandCenter() {
                 </span>
                 <p className="cc-deal cc-deal--pop">{d.title}</p>
                 <p className="cc-row">
-                  La <b>{zone(d.target).name}</b>, {walkMinutes(d.source, d.target)} min de mers
+                  La <b>{zone(d.target).name}</b>, {d.walk ?? walkMinutes(d.source, d.target)} min de mers
                 </p>
                 <p className="cc-row">
                   <b className="cc-mono text-free">

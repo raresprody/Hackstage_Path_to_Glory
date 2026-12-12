@@ -521,7 +521,7 @@ export function PulseApp(props: Props) {
             </span>
           </header>
           {offline && (
-            <p className="pa-offline" role="status">
+            <p className="pa-nosignal" role="status">
               Fără semnal. Voucherele merg la bar și așa; ofertele noi le iei scanând ecranul de lângă coadă.
               {pending > 0 && ` ${pending} ${pending === 1 ? "lucru așteaptă" : "lucruri așteaptă"} semnal.`}
             </p>

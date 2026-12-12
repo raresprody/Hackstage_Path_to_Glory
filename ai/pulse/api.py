@@ -7,6 +7,8 @@ Variabile:
   SIM_SPEED           minute de festival pe minut real (implicit 10, D8)
   SIM_SEED            seed-ul simulării (implicit 7)
   SIM_START           minutul de pornire: număr, "start", "headliner" sau "underground_peak"
+  SIM_LOOP_END        opțional: minutul (de la 18:00) la care seara se reia de la SIM_START,
+                      ca demo-ul să rămână în fereastra cu cozi (ex. 380 = 00:20)
   PULSE_CORS_ORIGINS  listă separată prin virgulă (implicit *)
 """
 
@@ -65,6 +67,9 @@ def make_engine() -> Engine:
     return engine
 
 
+LOOP_END = min(NIGHT_MINUTES - 1, int(os.environ.get("SIM_LOOP_END") or NIGHT_MINUTES - 1))
+
+
 def restart(engine: Engine) -> None:
     """Pornește seara de la SIM_START (la pornirea serverului și după ce se termină noaptea)."""
     engine.reset()
@@ -113,8 +118,8 @@ async def runner() -> None:
             if engine.running and engine.speed > 0 and now >= next_tick:
                 engine.tick()
                 next_tick = now + 60 / engine.speed
-                if engine.sim.minute >= NIGHT_MINUTES - 1:
-                    log.info("Noaptea s-a terminat, repornesc simularea de la SIM_START.")
+                if engine.sim.minute >= LOOP_END:
+                    log.info("Seara a ajuns la SIM_LOOP_END, repornesc simularea de la SIM_START.")
                     restart(engine)
             engine.rotate()
             messages = engine.drain()

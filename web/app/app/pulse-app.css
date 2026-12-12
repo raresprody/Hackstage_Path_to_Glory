@@ -126,7 +126,7 @@
 .pa-logo__sep { width: 1px; height: 18px; background: var(--pulse-line-strong); }
 .pa-logo svg { height: 18px; width: auto; display: block; }
 
-.pa-offline { padding: 10px 16px; background: var(--pulse-raise); border-bottom: 1px solid var(--pulse-line); font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--pulse-fg); }
+.pa-nosignal { padding: 10px 16px; background: var(--pulse-raise); border-bottom: 1px solid var(--pulse-line); font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--pulse-fg); }
 .pa-prog {
   position: relative;
   z-index: 6;
