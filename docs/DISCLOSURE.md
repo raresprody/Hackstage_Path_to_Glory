@@ -7,6 +7,7 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 | Instrument | Pentru ce | Cine |
 |---|---|---|
 | Claude Code | generare și refactorizare de cod | toată echipa |
+| Gemini (generare de imagini) | planșa de concept pentru identitatea vizuală (logo, bilet, badge-uri), folosită doar ca referință; nu e inclusă în produs | FE |
 
 ## Părți generate sau asistate de AI
 
