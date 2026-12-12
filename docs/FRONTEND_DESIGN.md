@@ -4,7 +4,8 @@ Limbajul vizual comun pentru `/app`, `/display/[zona]`, `/scanner` și `/command
 
 - Token-uri: [`web/app/pulse-tokens.css`](../web/app/pulse-tokens.css). Fonturi: [`web/app/fonts.ts`](../web/app/fonts.ts).
 - Date simulate pentru UI: `web/data/mockPulseData.ts` (vezi §8).
-- Referințe aprobate de echipă: draftul interactiv „Pulse: draft Night vision v2” și planșa de identitate (logo, bilet, badge-uri, rame pentru cifre). Ambele sunt în folderul proiectului, `design/`.
+- Referințe aprobate de echipă: draftul interactiv „Nibiru Pulse: draft v3” și planșa de identitate (logo, bilet, badge-uri, rame pentru cifre). Ambele sunt în folderul proiectului, `design/`.
+- Branch-ul frontend-ului de producție: `feat/pulse-frontend-v1`.
 
 ## Ideea într-o frază
 
@@ -21,7 +22,8 @@ Energia de noapte a unui festival Nibiru / Beach, Please!, cu disciplina semnali
 | Complementar 2 | `--pulse-crowd` | `#FF2D95` | ~10% | coadă, `shown_at`, ticker, umbra biletului, „Refuzat” | 5.4:1 |
 | Pop | `--pulse-pop` | `#EAFF00` | ≤5% | **doar** oferta, countdown-ul de 15 min, CTA-ul „Revendică” | 16.8:1 |
 | Text | `--pulse-fg` / `-fg-2` / `-fg-3` | `#E8EFEA` / `#9FB0A6` / `#7A8E82` | | primar / secundar / meta | 16.1 / 8.3 / 5.4 |
-| Hârtie | `--pulse-fg` | `#E8EFEA` | | biletul și QR-ul din Vault (fond deschis, contrast maxim pentru scanner) | — |
+| Hârtie | `--pulse-fg` | `#E8EFEA` | | biletul și cardul din Vault | — |
+| Hârtie pură | `--pulse-paper` | `#FFFFFF` | | **doar** ecranul „La bar” (QR la 85% din lățime, contrast maxim pentru camera barmanului) | — |
 | Linie | `--pulse-line` / `-line-strong` | fg la 10% / 32% | | grila de 1px, rame, hover | — |
 
 Verdele și magenta sunt complementare (144° și 330° pe roata HSL) și vin din culorile organizatorilor, Beach, Please! și Nibiru. Galbenul a câștigat în fața albului ca pop, pentru că albul e deja culoarea textului și a hârtiei.
@@ -54,9 +56,10 @@ Toate se încarcă prin `next/font/google`, deci sunt găzduite de noi la build 
 | Countdown | 32px, pop | 48–72px | `font-display pulse-num text-pop` |
 | Corp | 16px | 16–18px | implicit |
 | Etichetă UI | 13–14px, 500 | 14px | `text-sm` |
-| Meta / cod | 12px mono | 12px mono | `pulse-meta` |
+| Cod / index | 12px mono | 12px mono | `pulse-meta`, doar pentru coduri și indexul badge-urilor |
 
 **Reguli**
+- **Fără text mic lângă un titlu mare.** Nu punem eyebrow deasupra titlului, caption dedesubt sau etichete de 11–13px lipite de cifre mari. Tiparul ăsta e semnătura „AI slop”. Informația secundară merge în frază, la mărimea corpului (16–18px), într-un `PassBadge` sau într-un `FramedNumber`. Mono 12px apare doar în coduri (`PLS-8F2K-41`) și în indexul badge-urilor.
 - **Accentul editorial:** cuvântul-cheie din titlu trece pe greutatea **400** și pe culoarea lui de sens: `COADA ARE UN VECIN <span class="pulse-accent">GOL</span>`. Nu mai subțire de 400, ca să se citească pe telefon și pe proiector. Un singur accent pe titlu.
 - Majusculele apar doar în display (titluri, badge-uri, cifre). Butoanele, etichetele și paragrafele sunt în sentence case.
 - Toate cifrele sunt `tabular-nums`, în același format peste tot: `38 min`, `12 / 60`, `4.180 lei`, `10:30`.
@@ -74,23 +77,29 @@ Toate se încarcă prin `next/font/google`, deci sunt găzduite de noi la build 
 
 | Element | Cum arată | Componentă | Unde |
 |---|---|---|---|
-| **Logo** | simbolul cinetic: unde concentrice fragmentate și decalate, jumătate verde laser, jumătate magenta, cu un „N” în centru și o linie de puls care trece prin el; wordmark greu, tăiat geometric, `NIBIRU` deasupra lui `PULSE` | `PulseLogo` (SVG inline, variantele `full`, `mark`, `wordmark`) | navbar, splash, display, scanner |
+| **Logo** | simbolul cinetic desenat de mână ca SVG vectorial, din **maximum 6 forme**: două arce de vortex verzi în stânga, două magenta în dreapta, decalate, și monograma „N” în centru. Trebuie să se citească la 28×28px. Wordmark pe **un singur rând**: `NIBIRU` la 400 + `PULSE` la 900, aceeași mărime. Niciodată un cuvânt mic deasupra celuilalt | `PulseLogo` (variantele `full`, `mark`) | navbar, header-ul din `/app`, splash, display, scanner, iconițele PWA |
 | **Biletul de ofertă** | hârtie deschisă, zimți perforați pe ambele laterale, crestături pe linia dintre ofertă și cotor. În stânga: oferta (`−40% LIMONADĂ` sau `FAST-TRACK`), zona și minutele de mers. În dreapta, pe cotor: countdown, cod de bare, cod `PLS-8F2K-41` | `OfferTicket` (clasa `pulse-ticket`) | `/app` tab Pulse, hero, display |
-| **Badge de acreditare** | chenar 1px cu colțuri chamfer, index mic (`01`, `02`, `03`), crosshairs de înregistrare în colțuri, text display majuscule | `PassBadge` (clasa `pulse-chamfer`) | tipul recompensei (`FAST-TRACK`, `STAGE PASS`), starea voucherului (`VAULT VALID`) |
+| **Badge de acreditare** | contur 1px cu colțuri chamfer și interior **transparent** (merge peste orice fundal, inclusiv peste hârtia biletului), index (`01`, `02`), crosshair în colț, text display majuscule. Culoarea vine din `currentColor`: `--free`, `--crowd`, `--pop`, `--ink` | `PassBadge` (clasa `pulse-chamfer`) | tipul recompensei (`FAST-TRACK`, `STAGE PASS`), starea voucherului (`VAULT VALID`) |
 | **Rama pentru cifre** | bordură 1px, crop-marks în două colțuri, cifre tabulare grele | `FramedNumber` (clasa `pulse-frame`) | `38 min`, `12 / 60`, `340`, countdown-uri |
 | **Ticker-ul** | bandă magenta rotită −1.5°, cu date live (cozi, oferte) | `LiveTicker` | o dată pe pagina de prezentare, pe display |
 
-**Interacțiunea biletului:** la „Revendică voucherul”, cotorul se rupe pe perforație (`data-state="claimed"`, cotorul se deplasează și se rotește 5° în 420ms), stocul scade cu 1 pe toate ecranele, iar voucherul apare în Vault ca QR. Pe ecranele unde nu e nevoie de cod de bare real, codul de bare e decorativ și se marchează cu `aria-hidden`.
+**Biletul, tehnic:** două bucăți de hârtie (`__main` și `__stub`), fiecare cu masca ei. Zimții și crestăturile sunt găuri transparente (`mask-composite`), nu cercuri pictate în culoarea fundalului, deci biletul stă curat peste `base`, `deep` sau `raise`. Umbra magenta decalată se pune pe părinte (`filter: drop-shadow`). Sub 400px, zimții, crestăturile și umbra se micșorează singure. Biletul trebuie să încapă la 375px.
+
+**Interacțiunea biletului:** la „Revendică voucherul”, cotorul se rupe pe perforație (`data-state="claimed"`, se deplasează și se rotește 5° în 420ms), telefonul vibrează (`navigator.vibrate([40])`), stocul scade cu 1 pe toate ecranele, iar sub bilet apare „Deschide QR în Vault”, cu un punct pe tab-ul Vault. Codul de bare e decorativ (`aria-hidden`).
 
 **Ce NU folosim (scos după review):**
+- text mic sub sau deasupra unui titlu mare (eyebrow, caption, subtitlu de 12px);
+- texte de documentație în interfață („Sub 600px, pagina devine aplicația…”), meta-etichete de demo (`draft`, `toate cifrele sunt simulate`);
 - etichete fake-tech cu `//` și sectoare inventate (`SECTOR 00`, `NIBIRU // PULSE TELEMETRY`, `OFFLINE-READY // ED25519` repetat prin colțuri);
-- meta-etichete de demo în interfață (`draft`, `toate cifrele sunt simulate` în footer);
+- logo generat procedural (bucle de arce), care se transformă în zgomot la 28px;
+- liquid glass, aurore, folie holografică, borduri „aura” rotative, confetti, carduri `rounded-3xl` și butoane pill;
+- mărci terțe reale (bănci, băuturi energizante) și handle-uri sociale care par reale. Numele din mock sunt clar fictive;
 - iconița generică de cardiogramă în locul logo-ului;
 - texte placeholder din concepte generate (`SETTAL NUMBERS`, `TICKET NUMBER`).
 
 Funcția offline se comunică uman și doar unde contează: o iconiță discretă + „Valid și fără semnal” pe voucher și la scanner.
 
-Conținutul generat de AI se etichetează scurt, cum cere regulamentul: titlul jurnalului e „Decizii automate”, iar fiecare explicație scrisă de LLM primește o etichetă mică „text generat”. Fără fraze lungi de tip disclaimer.
+Conținutul generat de AI se etichetează cum cer regulamentul și D12, dar fără etichete mici: **titlul panoului din command center e „Explicații generate de AI”**, la mărimea unui titlu de panou. Intrările de sub el nu mai primesc fiecare etichetă. În `/app` nu există text generat (șabloane fixe, D12).
 
 ## 5. Mobile-first: `/app`
 
@@ -101,10 +110,22 @@ Produsul principal e aplicația de telefon a festivalierului. Pe telefon nu exis
 - **Țintele de atingere** au minimum 44×44px (`--pulse-touch`).
 - **Tab Pulse:** sus, locația + timpul de așteptare (`Mainstage Orbit · 38 min`) și creditele într-un `FramedNumber`. În centru, `OfferTicket` cu revendicare. Jos, lista compactă cu cele 4 zone și timpii live.
 - **Tab Zone:** harta schematică a festivalului cu trasee punctate și minute de mers (`2 min`, `3 min`, `4 min`) și ofertele active marcate pe zone.
-- **Tab Vault:** voucherele revendicate. QR mare pe fond `--pulse-fg` (hârtie), cod mono dedesubt, `PassBadge` „VAULT VALID” și indicatorul „Valid și fără semnal”.
+- **Header:** logo (mark 28px + wordmark), creditele într-un `FramedNumber` și progresul spre recompensă: o bară de 4px + `160 până la merch` în ramă. Bara e galbenă doar când lipsesc sub 50 de credite.
+- **Onboarding** la prima deschidere: 3 ecrane pline, `1 / 3` în ramă, titlu mare, un singur rând de 18px, buton galben de 48px „Continuă”. Se ține minte în `localStorage` (cheia `pulse.onboarded`).
+- **Tab Zone:** tap pe o zonă de pe hartă deschide un bottom sheet (`pulse-sheet`, colțuri 0) cu timpul de așteptare încadrat, minutele de mers și oferta activă din zona aceea. Quest-urile se deschid tot ca sheet: recompensa în ramă (`+50`), butoanele „Copiază hashtag” și „Trimite la verificare” (48px).
+- **Tab Vault:** voucherul revendicat cu `PassBadge` „VAULT VALID”, countdown-ul live până la `expires_at`, QR pe hârtie, codul mono și „Valid și fără semnal”. Butonul **„Mărește QR pentru barman”** deschide ecranul **„La bar”**: alb pur (`--pulse-paper`), QR la 85% din lățime, codul și „Valid și fără semnal”, nimic altceva. Se închide cu un buton de 48px.
+- **Flash Drop:** la o ofertă nouă, biletul intră din dreapta în 360ms (`pulse-drop-in`), iar ticker-ul magenta traversează o dată ecranul.
 - **PWA:** `web/public/manifest.webmanifest` (nume, culori `#08140F`, iconițe din `PulseLogo`) e de frontend. Service worker-ul și cache-ul offline sunt la OPS (T24, `web/public/sw.js`).
 
-Pe desktop, pagina de prezentare păstrează switcher-ul de perspective: `01 Festivalier`, `02 Ecran la coadă`, `03 Scanner staff` (cu cele 3 cazuri de validare), `04 Command center` (harta live + „Simulează final de concert la Mainstage”).
+Pe desktop, pagina de prezentare păstrează switcher-ul de perspective: `01 Festivalier`, `02 Ecran la coadă`, `03 Scanner staff`, `04 Command center`.
+
+## 5b. Prezentarea: Stage view și Pitch Mode (prioritatea demo-ului de la 20:00)
+
+- **Stage view** (`/stage`): toate perspectivele pe un singur ecran, `100dvh`, grilă de 1px. `/app` în stânga, display-ul și scanner-ul pe centru, command center-ul în dreapta. Toate citesc aceeași stare, deci o revendicare se vede peste tot.
+- **Pitch Mode:** bară jos, 56px (`--pulse-pitchbar-h`), pe `--pulse-base-deep`. Conține titlul pasului, `03 / 10` în ramă, ← →, auto-play și cronometrul într-un `FramedNumber`, care trece pe magenta după `03:00`. Cei 10 pași sunt în `mockPulseData.pitch`. Fiecare pas mută spotlight-ul (`pulse-spotlight`: outline galben de 1px + colțuri crop de 8px, fără glow) pe perspectiva lui și execută acțiunea reală (revendicare, scanare, mod avion, final de concert). Tastatură: ←/→, `P` auto-play, `F` fullscreen, `Esc` închide. Notițele vorbitorului apar doar dacă le deschizi.
+- **Scanner:** comutator mecanic **MOD AVION** + contor în ramă (`3 în așteptare`). În modul avion, scanările valide cresc contorul; la oprire se golește la `0` și apare „Sincronizat” în verde. Validare = flash verde plin pe panou, 280ms (`pulse-flash-ok`) + `navigator.vibrate([30, 50, 80])`. Respingere (`FOLOSIT`, `ALTĂ ZONĂ`) = glitch brutalist pe titlu (`pulse-glitch`, `steps(2)`, ±3px magenta și verde, 240ms, fără blur) + `navigator.vibrate([120, 40, 120])`.
+- **Command center:** KPI-urile au eticheta în Inter 16px la stânga și cifra într-un `FramedNumber` de 44px la dreapta, aliniate pe linia de bază, cu aceeași regulă în toate celulele. „Reset demo” cere confirmare cu al doilea click în 2,5 secunde („Confirmă reset”).
+- Vibrația se apelează doar dacă există `navigator.vibrate`, iar totul respectă `prefers-reduced-motion`.
 
 ## 6. Mișcare și interacțiuni
 
@@ -146,9 +167,14 @@ Toate sunt în `web/components/pulse/`. Primitivele shadcn din `web/components/u
 | `TabBar` | bottom tab bar pentru `/app` |
 | `LiveTicker` | banda diagonală |
 | `Timeline` | axa T−20 → T−0 → offline |
-| `StatFigure`, `DecisionLog`, `SimulateButton` | command center |
-| `ScanResult` | banda Valid / Altă zonă / Folosit |
+| `StatFigure`, `DecisionLog`, `SimulateButton`, `ResetDemoButton` | command center |
+| `ScanResult`, `AirplaneToggle`, `SyncQueue` | scanner: rezultatul (flash / glitch), modul avion, coada offline |
 | `RoleSwitcher` | comutatorul de perspective pe desktop |
+| `RewardProgress` | bara de 4px + „160 până la merch” |
+| `Onboarding` | cele 3 ecrane de la prima deschidere |
+| `BottomSheet`, `ZoneSheet`, `QuestSheet` | sheet-urile din `/app` |
+| `BarScreen` | ecranul „La bar”, cu QR pe alb pur |
+| `StageView`, `PitchBar`, `Spotlight` | prezentarea de la demo |
 
 ## 10. Cum extinzi sistemul fără să-l strici
 
@@ -156,7 +182,7 @@ Toate sunt în `web/components/pulse/`. Primitivele shadcn din `web/components/u
 2. Folosește clasele generate (`bg-base`, `text-free`, `border-line`, `font-display`) sau `var(--pulse-*)`. Un HEX scris direct într-o componentă e bug.
 3. O componentă nouă pornește dintr-una existentă. Dacă nu se poate, adaug-o în tabelul de mai sus în același commit.
 4. Datele noi pentru UI intră în `mockPulseData.ts`, cu aceeași formă pe care o va avea API-ul.
-5. Înainte de PR: maximum două apariții de galben pe ecran, nicio rază peste 4px, cifre tabulare, fără glow sau etichete `//`, se vede bine pe un telefon la 390px, iar butoanele au cel puțin 44px.
+5. Înainte de PR: maximum două apariții de galben pe ecran, nicio rază peste 4px, cifre tabulare, niciun text mic lângă un titlu mare, niciun text de documentație în UI, fără glow sau etichete `//`, se vede bine pe un telefon la 390px, iar butoanele au cel puțin 44px.
 
 ## 11. De unde vin regulile
 
@@ -164,5 +190,7 @@ Toate sunt în `web/components/pulse/`. Primitivele shadcn din `web/components/u
 - [nexu-io/open-design](https://github.com/nexu-io/open-design), `craft/`: plafonul de 2 apariții ale accentului pe ecran, contrastul minim, tracking-ul, cele 7 „păcate” anti-AI-slop.
 - [MindStudio, „avoid vibecoded landing pages”](https://www.mindstudio.ai/blog/avoid-vibecoded-landing-pages): fără hero centrat cu blob, fără grilă de 3 carduri identice, produsul real în loc de mockup.
 - Structura: benzile orizontale și asimetria din „Website layout ideas” de la Hostinger, bento-ul cu celula 2×2 din template-ul Lovable „Event DJ Site”, ticker-ul din „Poster Wedding Site”. Energia vine de la nibiru.net, beach-please.ro și hackstage.ai. Identitatea (logo, bilet, badge-uri, rame) vine din planșa echipei.
+
+- Câteva idei de UX (Pitch Mode, Stage view, modul avion la scanner, onboarding, progresul spre recompensă, sheet-urile de quest) vin din prototipul unui coleg. Acel prototip e scris înainte de eveniment, deci **nu s-a importat nimic din el**: ideile sunt rescrise de la zero în acest sistem.
 
 Nu am copiat cod din niciuna dintre aceste surse. Am preluat doar principii.
