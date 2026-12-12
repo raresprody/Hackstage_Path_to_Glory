@@ -1,0 +1,9 @@
+{
+  "name": "Nibiru Pulse",
+  "short_name": "Pulse",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#06060A",
+  "theme_color": "#8B5CF6",
+  "icons": []
+}

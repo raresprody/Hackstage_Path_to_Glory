@@ -1,0 +1,6 @@
+node_modules
+.next
+out
+mock-dist
+*.tsbuildinfo
+backend/__pycache__

@@ -1,0 +1,34 @@
+{
+  "name": "nibiru-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NIBIRU PULSE - HACKSTAGE hackathon MVP: festival crowd-yield engine, viral quests and offline-first vouchers",
+  "scripts": {
+    "dev": "next dev",
+    "dev:lan": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "mock": "node scripts/build-mock.mjs"
+  },
+  "dependencies": {
+    "framer-motion": "11.11.17",
+    "html5-qrcode": "2.3.8",
+    "lucide-react": "0.460.0",
+    "next": "14.2.18",
+    "qrcode.react": "4.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "20.17.6",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "autoprefixer": "10.4.20",
+    "esbuild": "0.24.0",
+    "postcss": "8.4.49",
+    "tailwindcss": "3.4.15",
+    "typescript": "5.6.3"
+  }
+}
