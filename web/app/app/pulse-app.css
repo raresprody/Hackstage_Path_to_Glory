@@ -353,3 +353,37 @@
   .pa-shell *::before,
   .pa-shell *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
+
+/* ---------- challenge-uri: aceeași intrare ca oferta, accent verde ---------- */
+.pa-heart[data-fast="true"][data-kind="challenge"] svg { color: var(--pulse-free); }
+.pa-heart[data-fast="true"][data-kind="challenge"] .pa-heart__ring { border-color: var(--pulse-free); }
+.pa-offer[data-kind="challenge"] .pa-burst i { border-color: var(--pulse-free); }
+.pa-offer[data-kind="challenge"] .pa-burst i:nth-child(2) { border-color: var(--pulse-crowd); }
+.pa-bigword { font-size: 64px; color: var(--pulse-free); opacity: 0; transform: scale(1.25); animation: pa-pwin 0.6s 0.25s var(--pulse-ease) forwards; }
+.pa-oc__deal--ch { font-size: 38px; }
+.pa-oc__prompt { font-size: 17px; line-height: 1.4; max-width: 34ch; }
+.pa-tag { font-family: var(--pulse-font-mono); color: var(--pulse-free); white-space: nowrap; }
+.pa-oc__row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
+.pa-fr--free { color: var(--pulse-free); border-color: var(--pulse-free); background: transparent; }
+.pa-pass--sm { --c: 6px; padding: 5px 9px; font-size: 11px; }
+.pa-live[data-kind="challenge"] .pa-live__clock { color: var(--pulse-free); }
+.pa-muted { font-size: 17px; color: var(--pulse-fg-2); }
+
+/* ---------- Vault: teanc de pass-uri, unul deschis ---------- */
+.pa-wstack { display: flex; flex-direction: column; gap: 10px; }
+.pa-wpass[data-kind="quest"] .pa-wpass__head { background: var(--pulse-free); }
+.pa-wpass[data-off="true"] { opacity: 0.55; }
+.pa-wpass--closed { width: 100%; text-align: left; gap: 10px; padding-bottom: 16px; }
+.pa-wpass--closed .pa-wpass__t { font-size: 24px; margin-inline: 20px; }
+.pa-wpass button:disabled, .pa-wpass__qr:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- formularul pentru clip ---------- */
+.pa-field { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; }
+.pa-field input { min-height: 52px; padding: 0 14px; background: var(--pulse-base); color: var(--pulse-fg); border: var(--pulse-bw-2) solid var(--pulse-line-strong); border-radius: var(--pulse-radius-2); font: inherit; font-weight: 500; font-size: 17px; }
+.pa-field input:focus { outline: none; border-color: var(--pulse-free); }
+.pa-error { font-size: 15px; color: var(--pulse-crowd); }
+.pa-sheet .pa-btn:disabled { opacity: 0.6; }
+
+/* ---------- mesaj scurt sus ---------- */
+.pa-toast { position: absolute; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 30; padding: 12px 14px; background: var(--pulse-base-deep); border: var(--pulse-bw-2) solid var(--pulse-free); border-radius: var(--pulse-radius-2); font-size: 15px; font-weight: 600; }
+.pa-wpass > .pa-btn--wide { width: auto; align-self: stretch; }

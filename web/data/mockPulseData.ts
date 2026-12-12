@@ -322,3 +322,49 @@ export const DEMO_APP_OFFER: DemoAppOffer = {
   expires_in_s: offer.expires_at - NOW, // 10:30
   code: offer.code,
 };
+
+/* ---------- /app: challenge-uri (quest-uri, T31) ----------
+   Vin la fel ca ofertele: de la un punct de activare din festival, într-o zonă goală.
+   Premiile sunt doar non-alcoolice. */
+
+export interface AppChallenge {
+  quest_id: string;
+  title: string;
+  prompt: string;
+  hashtag: string;
+  /** punctul de activare care trimite challenge-ul (numele zonei de pe hartă) */
+  host: string;
+  zone: string; // id pe hartă
+  reward_label: string;
+  reward_type: string;
+  slots_left: number;
+  expires_at_ms: number;
+}
+
+export type DemoAppChallenge = Omit<AppChallenge, "expires_at_ms"> & { expires_in_s: number };
+
+export const DEMO_APP_CHALLENGE: DemoAppChallenge = {
+  quest_id: "q7k2m9xa",
+  title: "Central Stage, la prima mână",
+  prompt: "Filmează 10 secunde din fața scenei, cu sunetul serii, și pune hashtag-ul.",
+  hashtag: "NibiruPulse",
+  host: "Nibiru Central Stage",
+  zone: "central",
+  reward_label: "Răcoritoare din partea casei",
+  reward_type: "softdrink",
+  slots_left: 38,
+  expires_in_s: 1800,
+};
+
+/** Un pass din Vault: voucher dintr-o ofertă sau premiu dintr-un challenge. */
+export interface VaultEntry {
+  id: string;
+  kind: "offer" | "quest";
+  title: string;
+  to: string; // id pe hartă
+  code: string;
+  expires_at_ms: number | null;
+  status: "ready" | "redeemed" | "revoked";
+  /** ce se codifică în QR (voucherul semnat, când vine din web/lib) */
+  qr: string;
+}
