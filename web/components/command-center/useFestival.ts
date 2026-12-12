@@ -74,13 +74,6 @@ export function useFestival() {
     return o;
   }, [state, local.occ]);
 
-  // cozile reale din backend, pe zonele care există acolo; restul hărții își estimează coada din ocupare
-  const waits = useMemo<Record<string, number>>(() => {
-    const w: Record<string, number> = {};
-    for (const z of state?.zones ?? []) w[mapIdOf(z.id)] = Math.round(z.queue_minutes);
-    return w;
-  }, [state]);
-
   const drop = useMemo<Drop | null>(() => {
     if (!state) return local.drop;
     const o: Offer | undefined = [...state.offers].sort((a, b) => b.stock_total - a.stock_total)[0];
@@ -97,7 +90,6 @@ export function useFestival() {
       limit: o.stock_total,
       claimed: o.claimed,
       endsAt: seen + windowMs,
-      walk: o.walk_minutes,
       auto: o.auto,
     };
   }, [state, local.drop]);
@@ -115,11 +107,7 @@ export function useFestival() {
   }, [state, view.decisions, notes, local.log]);
 
   const challenge = useMemo<ChallengeBroadcast | null>(() => {
-    // doar challenge-urile flash (se termină în cel mult o oră); quest-urile zilnice stau în tab-ul Quests
-    const now = state?.now ?? 0;
-    const q: Quest | undefined = (state?.quests ?? [])
-      .filter((x) => x.active && x.ends_at - now <= 3600)
-      .sort((a, b) => a.ends_at - b.ends_at)[0];
+    const q: Quest | undefined = state?.quests?.find((x) => x.active);
     if (!q) return null;
     const id = mapIdOf(q.zone);
     return {
@@ -194,7 +182,6 @@ export function useFestival() {
   }, [challenge, needLive, fail]);
 
   return {
-    waits,
     onBackend,
     source: view.source,
     simTime: state?.sim_time ?? null,

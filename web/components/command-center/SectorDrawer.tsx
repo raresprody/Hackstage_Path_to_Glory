@@ -12,8 +12,6 @@ export type ChallengeDraft = Pick<ChallengeBroadcast, "title" | "prompt" | "rewa
 type Props = {
   id: string;
   occ: number;
-  /** minutele de coadă din backend, dacă zona există acolo */
-  wait?: number;
   drop: Drop | null;
   challenge: ChallengeBroadcast | null;
   onClose: () => void;
@@ -34,7 +32,7 @@ const CH_REWARDS: { type: ChallengeDraft["reward_type"]; label: string }[] = [
   { type: "credits", label: "50 de credite" },
 ];
 
-export function SectorDrawer({ id, occ, wait, drop, challenge, onClose, onOcc, onLaunch, onStop, onChallenge, onStopChallenge, onLed }: Props) {
+export function SectorDrawer({ id, occ, drop, challenge, onClose, onOcc, onLaunch, onStop, onChallenge, onStopChallenge, onLed }: Props) {
   const z = zone(id);
   const [reward, setReward] = useState<RewardType>("softdrink");
   const [limit, setLimit] = useState(50);
@@ -78,7 +76,7 @@ export function SectorDrawer({ id, occ, wait, drop, challenge, onClose, onOcc, o
       <div className="cc-stats">
         {[
           ["Ocupare", `${Math.round(occ)}%`],
-          ["Coadă", `${wait ?? queueMinutes(occ)} min`],
+          ["Coadă", `${queueMinutes(occ)} min`],
           [z.offers ? "Tranzacții" : "Locuri libere", z.offers ? `${txPerMin(occ, z.capacity)}/min` : String(free)],
         ].map(([label, value]) => (
           <div key={label}>

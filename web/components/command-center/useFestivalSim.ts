@@ -27,8 +27,6 @@ export type Drop = {
   claimed: number;
   endsAt: number;
   auto: boolean;
-  /** minutele de mers din backend, aceleași ca pe telefon și pe display */
-  walk?: number;
 };
 
 export type LogEntry = { id: number; at: string; who: "Autopilot" | "Operator" | "Sistem"; text: string; ai?: boolean };

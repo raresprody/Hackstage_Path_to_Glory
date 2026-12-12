@@ -11,7 +11,7 @@ Două bucăți:
 | Frontend (Vercel, proiectul `nibiru-pulse`) | https://nibiru-pulse.vercel.app |
 | Backend (Railway, proiectul `nibiru-pulse`, serviciul `pulse-api`) | https://pulse-api-production-1832f880.up.railway.app |
 
-- Pe Railway sunt setate `PULSE_SIGNING_KEY`, `PULSE_ADMIN_TOKEN`, `SIM_SPEED=5`, `SIM_START=headliner` și `SIM_LOOP_END=380`: seara se repetă între 22:45 și 00:20, unde sunt cozi și oferte, iar o ofertă rămâne deschisă 3 minute reale. `ANTHROPIC_API_KEY` nu e setată, deci jurnalul arată deciziile exacte, fără explicații LLM. Înainte de pitch, butonul „Sari la headliner” din command center reia seara de la 22:45.
+- Pe Railway sunt setate `PULSE_SIGNING_KEY`, `PULSE_ADMIN_TOKEN`, `SIM_SPEED=10` și `SIM_START=headliner`. `ANTHROPIC_API_KEY` nu e setată încă, deci jurnalul merge doar cu explicațiile din cache.
 - Token-ul de admin e la Prody, pe laptop. Îl cereți pe chat privat, nu prin jurnal.
 - Pe Vercel e setată `NEXT_PUBLIC_PULSE_API` (production și preview).
 - **Frontend-ul se publică singur din GitHub:** orice push pe `main` ajunge în producție, iar orice alt branch primește un preview. Proiectul Vercel are Root Directory = `web`.
@@ -58,7 +58,6 @@ Se pun din panoul Railway (Variables) sau cu `npx @railway/cli variables --set N
 | `ANTHROPIC_API_KEY` | nu | explicațiile Claude noi din jurnal (T19). Fără ea merg doar cele din cache |
 | `SIM_SPEED` | nu | implicit `10` (D8) |
 | `SIM_START` | nu | `headliner` pornește direct la momentul cu coadă |
-| `SIM_LOOP_END` | nu | minutul de la 18:00 la care seara se reia de la `SIM_START` (ex. `380` = 00:20); implicit, sfârșitul nopții |
 
 Railway setează `PORT`; Dockerfile-ul îl folosește.
 

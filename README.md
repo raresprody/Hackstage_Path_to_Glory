@@ -19,7 +19,7 @@ Proiect făcut la HACKSTAGE, 12–13 decembrie 2026. Toate datele sunt simulate 
 | `/command-center` | organizatorii | https://nibiru-pulse.vercel.app/command-center |
 | API | backend-ul, mereu pornit | https://pulse-api-production-1832f880.up.railway.app/health |
 
-Simularea rulează continuu pe server, la 5 minute de festival pe minut real, și reia în buclă fereastra cu cozi, de la headliner (22:45) până la 00:20. Toate ecranele văd aceeași seară, live, prin WebSocket.
+Simularea rulează continuu pe server, la 10 minute de festival pe minut real, și reia seara de la headliner. Toate ecranele văd aceeași seară, live, prin WebSocket.
 
 ## Testează în 60 de secunde
 
@@ -56,7 +56,7 @@ Ca să încerci fără semnal: deschide `/app` o dată cu internet, pune telefon
 
 ## Unde e AI-ul
 
-Prognoza și alegerea recompensei se văd în command center, în panoul **Ce a învățat AI-ul**.
+Toate cele trei componente se văd în command center, în panoul **Ce a învățat AI-ul**.
 
 ![Ce a învățat AI-ul](docs/screenshots/ai-panel.jpg)
 
@@ -64,7 +64,7 @@ Prognoza și alegerea recompensei se văd în command center, în panoul **Ce a 
 |---|---|---|
 | **Prognoza cozilor** (`ai/pulse/forecast.py`) | LightGBM pentru coadă și ocupare, la +15 și +30 min, pe fiecare zonă. Intrări: starea zonei acum, cum s-a schimbat în ultimele 1, 5 și 10 minute, programul scenelor | Pe 10 seri de test (alte seed-uri decât la antrenare), coada la +15 min: eroare medie **0,76 min**, față de **1,28 min** cu regula bazată doar pe program. Prinde dinainte 85% din cozile de peste 10 minute (programul: 76%) |
 | **Alegerea recompensei** (`ai/pulse/bandit.py`) | Thompson sampling: învață ce recompensă acceptă oamenii și o alege pe cea care aduce cel mai mult după cost, cu limită de marjă. Nu vede parametrii ascunși ai simulatorului | Câștig net pe seară: **69.699 lei** cu ce a învățat, față de 65.407 lei cu o regulă fixă și 64.538 lei la întâmplare |
-| **Explicațiile deciziilor** (`ai/pulse/explain.py`, opțional) | Claude (`claude-opus-5-5`) poate rescrie fiecare decizie din jurnal pe înțelesul unui organizator, cu eticheta „Generat de AI” | Se pornește cu `ANTHROPIC_API_KEY` pe server. În demo-ul live e oprit: jurnalul arată deciziile exacte ale motorului |
+| **Explicațiile deciziilor** (`ai/pulse/explain.py`) | Claude (`claude-opus-5-5`) rescrie fiecare decizie din jurnal pe înțelesul unui organizator. Decizia exactă rămâne alături | Apar doar în command center, cu eticheta „Generat de AI”. Fără cheie API, backend-ul merge cu explicațiile salvate |
 
 Fanul nu vede nimic din toate acestea: în `/app` apar doar oferte, credite și vouchere.
 
@@ -118,7 +118,7 @@ Teste: `cd ai && uv run pytest` (40) și `cd web && pnpm test` (7, inclusiv vect
 
 - Tot codul e scris în timpul evenimentului, în acest repo.
 - Fără date personale: participanții, clipurile și creatorii sunt simulați, cu nume clar fictive (`fan_demo_NN`).
-- Conținutul generat de AI e etichetat în interfață: harta 2.5D („Hartă generată cu AI”), panoul „Ce a învățat AI-ul” și, când sunt pornite, explicațiile din jurnal („Generat de AI”).
+- Conținutul generat de AI e etichetat în interfață: explicațiile din jurnal („Generat de AI”), harta 2.5D („Hartă generată cu AI”) și panoul „Ce a învățat AI-ul”.
 - Bibliotecile și instrumentele AI folosite sunt în [`docs/DISCLOSURE.md`](docs/DISCLOSURE.md).
 - Recompensele din quest-uri sunt fără alcool. Ofertele cu alcool ar apărea doar după verificarea vârstei.
 - Fără mărci sau handle-uri reale de terți în interfață.
