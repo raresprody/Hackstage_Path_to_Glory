@@ -59,8 +59,11 @@
   /* Mobile-first */
   --pulse-tabbar-h: 64px;       /* bottom tab bar în /app */
   --pulse-touch: 44px;          /* țintă minimă de atingere */
+  --pulse-bw: 1.5px;            /* bordura butoanelor și a cardurilor din /app */
+  --pulse-bw-2: 2px;            /* bordura accentuată: CTA, card selectat */
   --pulse-safe-b: env(safe-area-inset-bottom, 0px);
   --pulse-pitchbar-h: 56px;     /* bara Pitch Mode, jos, în --pulse-base-deep */
+  --pulse-free-ink: #0b8a46;    /* verdele „liber” pus pe hârtia albă a biletului (contrast 4.6:1) */
   --pulse-paper: #ffffff;       /* doar ecranul „La bar” (QR maxim pentru camera barmanului) */
 
   /* Mișcare: o singură curbă */
@@ -87,6 +90,7 @@
   --color-pop: var(--pulse-pop);
   --color-on-color: var(--pulse-on-color);
   --color-paper: var(--pulse-paper);
+  --color-free-ink: var(--pulse-free-ink);
 
   --font-display: var(--pulse-font-display);
   --font-sans: var(--pulse-font-body);
@@ -120,7 +124,7 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 1 0 0 0 0 .7 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Titluri oversized: Big Shoulders, majuscule, strâns */
+/* Titluri oversized: Space Grotesk, strâns */
 .pulse-display {
   font-family: var(--pulse-font-display);
   font-weight: 700;
@@ -184,70 +188,7 @@ body {
 /* Badge de acreditare: colțuri tăiate la 45°, contur 1px, interior TRANSPARENT
    (merge peste base, deep, raise sau hârtia biletului fără pete).
    Conturul = border 1px + 4 diagonale desenate cu gradiente în colțuri; clip-path taie colțurile.
-   Culoarea vine din currentColor: .pulse-chamfer--free / --crowd / --pop / --ink.
-   <span class="pulse-chamfer pulse-chamfer--pop">Fast-track</span> (fără index numeric) */
-.pulse-chamfer {
-  --c: var(--pulse-chamfer);
-  --d: calc(50% - 0.75px);
-  --e: calc(50% + 0.75px);
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 16px;
-  border: 1px solid currentColor;
-  background:
-    linear-gradient(to bottom right, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) top left / var(--c) var(--c) no-repeat border-box,
-    linear-gradient(to bottom left, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) top right / var(--c) var(--c) no-repeat border-box,
-    linear-gradient(to bottom left, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) bottom left / var(--c) var(--c) no-repeat border-box,
-    linear-gradient(to bottom right, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) bottom right / var(--c) var(--c) no-repeat border-box;
-  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
-  font-family: var(--pulse-font-display);
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  line-height: 1;
-}
-.pulse-chamfer--free / --crowd / --pop / --ink.
-   <span class="pulse-chamfer pulse-chamfer--pop">Fast-track</span> (fără index numeric) */
-.pulse-chamfer {
-  --c: var(--pulse-chamfer);
-  --d: calc(50% - 0.75px);
-  --e: calc(50% + 0.75px);
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 16px;
-  border: 1px solid currentColor;
-  background:
-    linear-gradient(to bottom right, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) top left / var(--c) var(--c) no-repeat border-box,
-    linear-gradient(to bottom left, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) top right / var(--c) var(--c) no-repeat border-box,
-    linear-gradient(to bottom left, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) bottom left / var(--c) var(--c) no-repeat border-box,
-    linear-gradient(to bottom right, #0000 var(--d), currentColor var(--d) var(--e), #0000 var(--e)) bottom right / var(--c) var(--c) no-repeat border-box;
-  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
-  font-family: var(--pulse-font-display);
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  line-height: 1;
-}
-/* crosshair-ul din colțul dreapta-sus al badge-ului */
-.pulse-chamfer::after {
-  content: "";
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  width: 9px;
-  height: 9px;
-  opacity: 0.55;
-  background:
-    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
-    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
-}
-.pulse-chamfer--free { color: var(--pulse-free); }
+   Culoarea vine din currentColor: .pulse-chamfer--free { color: var(--pulse-free); }
 .pulse-chamfer--crowd { color: var(--pulse-crowd); }
 .pulse-chamfer--pop { color: var(--pulse-pop); }
 .pulse-chamfer--ink { color: var(--pulse-on-color); } /* pe hârtia biletului */
