@@ -64,7 +64,9 @@ class DecisionEntry(BaseModel):
     from_zone: ZoneId | None = Field(default=None, alias="from")
     to: ZoneId | None = None
     offer_id: str | None = None
-    text: str = Field(description="explicație din șablon; T19 o va rescrie cu LLM, etichetată")
+    text: str = Field(description="decizia din șablon, cu cifrele exacte")
+    ai_text: str | None = Field(default=None, description="explicația scrisă de Claude (T19); se afișează cu eticheta „Generat de AI”")
+    ai_model: str | None = None
 
     model_config = {"populate_by_name": True}
 
@@ -235,7 +237,7 @@ class WsMessage(BaseModel):
     type: Literal[
         "state", "offer.created", "offer.rotated", "offer.expired", "validation", "decision", "sim.reset",
         "quest.created", "quest.expired", "clip.created", "clip.approved", "clip.flagged", "clips.views",
-        "wallet.reward",
+        "wallet.reward", "decision.explained",
     ]
     ts: int
     data: dict
