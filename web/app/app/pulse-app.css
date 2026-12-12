@@ -491,3 +491,17 @@
 .pa-fz__claimed { font-size: 11px; font-weight: 700; color: var(--pulse-fg-2); }
 .pa-fz__claimed[data-st="no"] { color: var(--pulse-crowd); }
 .pa-fz__need { margin: 8px 0 0; font-size: 13px; color: var(--pulse-fg-2); }
+
+/* ---------- drumul până la locul unui quest ---------- */
+.pa-fz__where { display: block; margin: 0 0 12px; font-size: 14px; color: var(--pulse-fg-2); }
+.pa-fz__route { width: 100%; min-height: var(--pulse-touch); padding: 0 12px; text-align: left; color: var(--pulse-fg); background: var(--pulse-base-deep); border: var(--pulse-bw) solid var(--pulse-line-strong); cursor: pointer; }
+.pa-fz__route:hover { border-color: var(--pulse-free); }
+.pa-route { position: absolute; inset: 0; z-index: 30; background: var(--pulse-base); }
+.pa-route__map { position: absolute; inset: 0; }
+.pa-route__card { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 10px; padding: 16px 16px calc(var(--pulse-safe-b) + 16px); background: var(--pulse-base-deep); border-top: var(--pulse-bw) solid var(--pulse-line-strong); }
+.pa-route__card .pa-fz__fmt { align-self: flex-start; }
+.pa-route__eta { margin: 0; font-size: 18px; font-weight: 700; color: var(--pulse-free); }
+.pa-route__here { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--pulse-fg-2); }
+.pa-route__here select { flex: 1; min-height: var(--pulse-touch); padding: 0 10px; color: var(--pulse-fg); background: var(--pulse-base); border: var(--pulse-bw) solid var(--pulse-line-strong); font: inherit; }
+.pa-qmap__in { cursor: grab; touch-action: none; }
+.pa-qmap .pa-map__route { stroke-width: 12; stroke-dasharray: 4 22; }

@@ -16,15 +16,17 @@ export type Area = {
   /** zona D1 unde se validează premiile */
   wire: "mainstage" | "underground" | "south_bar" | "sponsor_arena";
   icon: "stage" | "bass" | "food" | "chill" | "gate";
+  /** unde se filmează, pe harta festivalului (festival-map.ts) */
+  spot: string;
 };
 
 /** zonele festivalului, în ordinea din /app */
 export const AREAS: Area[] = [
-  { id: "entrance", name: "Intrare", nick: "First Impressions", vibe: "Hype", wire: "mainstage", icon: "gate" },
-  { id: "main-stage", name: "Main Stage", nick: "The Chaos Core", vibe: "High Energy · Crowd", wire: "mainstage", icon: "stage" },
-  { id: "stage-b", name: "Stage B", nick: "The Hidden Bass", vibe: "Techno · Trap", wire: "underground", icon: "bass" },
-  { id: "food-court", name: "Food Court", nick: "Fuel & Gossip", vibe: "Food · Social", wire: "south_bar", icon: "food" },
-  { id: "chill-zone", name: "Chill Zone", nick: "Side Quests & Easter Eggs", vibe: "Chill · Easter eggs", wire: "sponsor_arena", icon: "chill" },
+  { id: "entrance", name: "Intrare", nick: "First Impressions", vibe: "Hype", wire: "mainstage", icon: "gate", spot: "beraria" },
+  { id: "main-stage", name: "Main Stage", nick: "The Chaos Core", vibe: "High Energy · Crowd", wire: "mainstage", icon: "stage", spot: "arena" },
+  { id: "stage-b", name: "Stage B", nick: "The Hidden Bass", vibe: "Techno · Trap", wire: "underground", icon: "bass", spot: "central" },
+  { id: "food-court", name: "Food Court", nick: "Fuel & Gossip", vibe: "Food · Social", wire: "south_bar", icon: "food", spot: "hype" },
+  { id: "chill-zone", name: "Chill Zone", nick: "Side Quests & Easter Eggs", vibe: "Chill · Easter eggs", wire: "sponsor_arena", icon: "chill", spot: "parteneri" },
 ];
 
 export const areaOf = (id: string | null | undefined) => AREAS.find((a) => a.id === id);

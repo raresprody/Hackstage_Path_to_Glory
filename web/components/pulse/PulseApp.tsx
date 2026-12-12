@@ -12,11 +12,12 @@ import type { AppChallenge, AppOffer, AppZone, DemoAppChallenge, DemoAppOffer, V
 import { QrMark, seedOf } from "./codes";
 import { DragSheet, type Detent } from "./DragSheet";
 import { FestivalZones, type FlashChallenge } from "./FestivalZones";
-import { AREAS, ZONE_BONUS_AT, milestoneId, unlockedSteps, type ClipState, type QuestProgress, type ZoneQuest } from "./zoneCatalog";
+import { AREAS, ZONE_BONUS_AT, areaOf, milestoneId, unlockedSteps, type ClipState, type QuestProgress, type ZoneQuest } from "./zoneCatalog";
 import { CloseIcon, OfflineIcon, PulseIcon, QuestIcon, VaultIcon, ZoneIcon } from "./icons";
 import { OfferTicket } from "./OfferTicket";
 import { PulseLogo, PulseWordmark } from "./PulseLogo";
 import { PulseMap, type MapLevel } from "./PulseMap";
+import { QuestRouteMap } from "./QuestRouteMap";
 
 /** local = ofertă demo, voucherul rămâne doar pe telefon; error = backend-ul n-a răspuns, nu dăm voucher */
 export type ClaimResult = "ok" | "soldout" | "local" | "error";
@@ -143,6 +144,18 @@ export function PulseApp(props: Props) {
   const [localChallenges, setLocalChallenges] = useState<AppChallenge[]>([]);
   const [sent, setSent] = useState<Record<string, true>>({});
   const [here, setHere] = useState(startHere);
+  // quest-ul pentru care arătăm drumul pe hartă
+  const [routeFor, setRouteFor] = useState<ZoneQuest | null>(null);
+  // unde e omul: ultima zonă aleasă sau venită dintr-o ofertă, ținută pe telefon
+  useEffect(() => {
+    const saved = localStorage.getItem("pulse.here");
+    if (!saved || !ZONES.some((z) => z.id === saved)) return;
+    const t = setTimeout(() => setHere(saved), 0);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    localStorage.setItem("pulse.here", here);
+  }, [here]);
   const [torn, setTorn] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [vaultNew, setVaultNew] = useState(false);
@@ -721,6 +734,7 @@ export function PulseApp(props: Props) {
                 onSubmit={(q) => setClipFor(q)}
                 onFlash={showChallenge}
                 onClaim={(q, i) => void claimStep(q, i)}
+                onRoute={setRouteFor}
               />
             </section>
           )}
@@ -842,6 +856,39 @@ export function PulseApp(props: Props) {
               <ClipSheet challenge={clipFor} zoneName={nameOf(clipFor.zone)} onSubmit={submitClip} onClose={() => setClipFor(null)} />
             </>
           )}
+
+          {routeFor && (() => {
+            const spot = areaOf(routeFor.area)?.spot ?? here;
+            const min = walkMinutes(here, spot);
+            const there = spot === here;
+            return (
+              <div className="pa-route" role="dialog" aria-label={`Drumul până la ${nameOf(spot)}`}>
+                <div className="pa-route__map">
+                  <QuestRouteMap from={here} to={spot} label={there ? "EȘTI AICI" : `${nameOf(spot).toUpperCase()} · ${min} MIN`} />
+                </div>
+                <div className="pa-route__card">
+                  <span className="pa-fz__fmt">{areaOf(routeFor.area)?.name}</span>
+                  <b className="pa-fz__title">{routeFor.title}</b>
+                  <p className="pa-route__eta">
+                    {there ? "Ești deja aici, poți filma acum." : `~${min} min pe jos · ~${min * 80} m până la ${nameOf(spot)}`}
+                  </p>
+                  <label className="pa-route__here">
+                    Sunt la
+                    <select value={here} onChange={(e) => setHere(e.target.value)}>
+                      {ZONES.map((z) => (
+                        <option key={z.id} value={z.id}>
+                          {nameOf(z.id)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="button" className="pa-btn pa-btn--line pa-btn--wide" onClick={() => setRouteFor(null)}>
+                    Închide
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
 
           {barEntry && (
             <div className="pa-barscr" role="dialog" aria-label="Voucher pentru barman">
