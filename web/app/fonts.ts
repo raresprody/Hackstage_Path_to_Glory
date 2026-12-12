@@ -2,9 +2,9 @@
 // Se aplică pe <html> în web/app/layout.tsx:
 //   <html lang="ro" className={`${display.variable} ${body.variable} ${mono.variable}`}>
 // Token-urile din pulse-tokens.css citesc --font-display, --font-body și --font-mono.
-import { Big_Shoulders_Display, Inter, JetBrains_Mono } from "next/font/google";
+import { Big_Shoulders, Inter, JetBrains_Mono } from "next/font/google";
 
-export const display = Big_Shoulders_Display({
+export const display = Big_Shoulders({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "700", "800", "900"],
   variable: "--font-display",
