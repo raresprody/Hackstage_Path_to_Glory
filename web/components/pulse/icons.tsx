@@ -37,6 +37,14 @@ export const ChallengeIcon = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+/** asistentul de pe hartă: bulă de chat cu linia de puls */
+export const AssistIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M3 4h18v13H9l-4 4v-4H3z" />
+    <path d="M6 11h2.5l1.5-3 2 6 1.5-3H18" />
+  </svg>
+);
+
 export const CloseIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}>
     <path d="M6 6l12 12M18 6L6 18" />

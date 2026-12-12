@@ -413,3 +413,8 @@
 .pa-map[data-pan="true"]:active { cursor: grabbing; }
 .pa-map__zone:focus { outline: none; }
 .pa-page[data-clean="true"] .pa-side { display: none; }
+
+/* asistentul de pe hartă: discret, sub rândul cu zona */
+.pa-assist { position: absolute; right: 16px; top: 64px; z-index: 4; width: 44px; height: 44px; display: grid; place-items: center; color: var(--pulse-free); background: var(--pulse-base-deep); border: var(--pulse-bw) solid var(--pulse-line-strong); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); cursor: pointer; }
+.pa-assist svg { width: 22px; height: 22px; }
+.pa-top .pa-fr[data-up="true"] { color: var(--pulse-free); transition: color .3s; }

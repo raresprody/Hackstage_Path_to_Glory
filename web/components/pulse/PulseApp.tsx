@@ -11,7 +11,7 @@ import { lastOffer, subscribe, type ChallengeBroadcast, type OfferBroadcast } fr
 import type { AppChallenge, AppOffer, AppZone, DemoAppChallenge, DemoAppOffer, VaultEntry } from "@/data/mockPulseData";
 import { QrMark, seedOf } from "./codes";
 import { DragSheet, type Detent } from "./DragSheet";
-import { ChallengeIcon, CloseIcon, OfflineIcon, PulseIcon, VaultIcon, ZoneIcon } from "./icons";
+import { AssistIcon, ChallengeIcon, CloseIcon, OfflineIcon, PulseIcon, VaultIcon, ZoneIcon } from "./icons";
 import { OfferTicket } from "./OfferTicket";
 import { PulseLogo, PulseWordmark } from "./PulseLogo";
 import { PulseMap, type MapLevel } from "./PulseMap";
@@ -59,6 +59,31 @@ const clockOf = (ms: number) => {
   return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 };
 const TAB_H = 64;
+/** creditele primite când accepți un challenge */
+const ACCEPT_CREDITS = 50;
+const filming = () => typeof location !== "undefined" && new URLSearchParams(location.search).has("film");
+
+/** cifra urcă în ~700 ms până la valoarea nouă */
+function Rolling({ value }: { value: number }) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / 700);
+      const v = Math.round(a + (value - a) * (1 - Math.pow(1 - k, 3)));
+      setShown(v);
+      from.current = v;
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{shown}</>;
+}
+
 const SPRING = { type: "spring" as const, stiffness: 380, damping: 30 };
 const levelVar = (l: MapLevel) => `var(--pulse-${l === "mid" ? "fg-2" : l})`;
 const levelOf = (o: number): MapLevel => (o < 0.35 ? "free" : o > 0.75 ? "crowd" : "mid");
@@ -131,6 +156,7 @@ export function PulseApp(props: Props) {
   const [localChallenges, setLocalChallenges] = useState<AppChallenge[]>([]);
   const [sent, setSent] = useState<Record<string, true>>({});
   const [accepted, setAccepted] = useState<Record<string, true>>({});
+  const [bonus, setBonus] = useState(0);
   const [here, setHere] = useState(startHere);
   const [torn, setTorn] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -215,6 +241,7 @@ export function PulseApp(props: Props) {
     vibrate(30);
     setActive(item);
     setAccepted((a) => ({ ...a, [item.ch.quest_id]: true }));
+    setBonus((b) => b + ACCEPT_CREDITS);
     setLeaving(true);
     setPhase("zoomed");
     later(() => setLeaving(false), 350);
@@ -237,6 +264,7 @@ export function PulseApp(props: Props) {
     setLocalChallenges([]);
     setSent({});
     setAccepted({});
+    setBonus(0);
     setTorn(false);
     setLeaving(false);
     setVaultNew(false);
@@ -321,13 +349,13 @@ export function PulseApp(props: Props) {
 
   // oferta și challenge-urile din date: fiecare apare o singură dată
   useEffect(() => {
-    if (!liveOffer || seen.current.has(liveOffer.offer_id)) return;
+    if (!liveOffer || seen.current.has(liveOffer.offer_id) || filming()) return;
     const t = setTimeout(() => incoming({ kind: "offer", offer: liveOffer }), 0);
     return () => clearTimeout(t);
   }, [liveOffer, incoming]);
   useEffect(() => {
     if (phase !== "idle") return;
-    const fresh = [...localChallenges, ...challenges].find((c) => !seen.current.has(c.quest_id) && c.expires_at_ms > Date.now());
+    const fresh = [...localChallenges, ...(filming() ? [] : challenges)].find((c) => !seen.current.has(c.quest_id) && c.expires_at_ms > Date.now());
     if (!fresh) return;
     const t = setTimeout(() => incoming({ kind: "challenge", ch: fresh }), 1500);
     return () => clearTimeout(t);
@@ -335,7 +363,7 @@ export function PulseApp(props: Props) {
 
   // demo: dacă nu vine nimic în 4,5 secunde, pornește oferta din mock
   useEffect(() => {
-    if (!autoDemo) return;
+    if (!autoDemo || filming()) return;
     const t = setTimeout(() => phaseRef.current === "idle" && incoming({ kind: "offer", offer: demoOffer() }), 4500);
     return () => clearTimeout(t);
   }, [autoDemo, demoOffer, incoming]);
@@ -365,7 +393,8 @@ export function PulseApp(props: Props) {
   const aclock = active ? clockOf(expiresOf(active) - now) : "";
   const activeLive = !!active && (!now || expiresOf(active) > now);
   const hereZone = zones.find((z) => z.map_id === here);
-  const progress = Math.min(100, Math.round((credits / nextReward.at_credits) * 100));
+  const total = credits + bonus;
+  const progress = Math.min(100, Math.round((total / nextReward.at_credits) * 100));
   const levels = Object.fromEntries(zones.map((z) => [z.map_id, levelOf(z.occupancy)]));
   const zoomed = phase === "zoomed" && active ? active : null;
   const challengeAt = (id: string) => allChallenges.find((c) => c.zone === id);
@@ -469,8 +498,8 @@ export function PulseApp(props: Props) {
         <div className="pa-shell">
           <header className="pa-top">
             <PulseLogo />
-            <span className="pa-fr" aria-label={`${credits} credite`}>
-              {credits}
+            <span className="pa-fr" aria-label={`${total} credite`} data-up={bonus > 0}>
+              <Rolling value={total} />
             </span>
           </header>
           <div className="pa-prog">
@@ -478,7 +507,7 @@ export function PulseApp(props: Props) {
               <i style={{ width: `${progress}%` }} />
             </div>
             <span className="pa-fr">
-              {nextReward.at_credits - credits} până la {nextReward.label}
+              <Rolling value={Math.max(0, nextReward.at_credits - total)} /> până la {nextReward.label}
             </span>
           </div>
           <AnimatePresence initial={false}>
@@ -542,6 +571,9 @@ export function PulseApp(props: Props) {
                       <PulseIcon />
                     </span>
                   </div>
+                  <button type="button" className="pa-assist" aria-label="Întreabă despre festival">
+                    <AssistIcon />
+                  </button>
                   {phase === "idle" && <p className="pa-waiting">Te anunțăm când se eliberează ceva lângă tine.</p>}
                   {phase === "pending" && item && (
                     <button type="button" className={`pa-pass pa-pass--${item.kind === "offer" ? "pop" : "free"} pa-pending`} onClick={reopen}>
