@@ -12,14 +12,14 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 | ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
 | T01 | Schelet: Next.js + Tailwind + shadcn în `web/`, FastAPI în `ai/`, deploy de test pe Vercel | OPS | | TODO | | primul, ceilalți încep pe T02 în paralel |
-| T02 | `docs/CONTRACTS.md`: evenimente simulator, `/state` (zone cu `capacity`, `queue_minutes`), ofertă (`shown_at`, `redeem_at`, `reward_type`, stoc), payload QR semnat, voucher, validare, mesaje WebSocket | toți (scrie OPS) | Prody | DOING | 13:10 | împreună, max 45 min; pornește de la `docs/DECISIONS.md`; sursa = modelele Pydantic din `ai/pulse/models.py` (D6), aliniate cu `web/data/mockPulseData.ts`; branch `t04-backend-oferte` |
-| T03 | Simulator simplu: câteva mii de participanți, 4 zone cu capacitate, programul scenelor, cozi, abandon la coadă, model de răspuns la ofertă, venit pe zonă | AI | Prody | DOING | 13:10 | branch `t04-backend-oferte` |
-| T04 | Motor de oferte pe reguli (zonă cu coadă → zonă liberă, stoc ≤ capacitatea liberă) + semnare Ed25519 + endpoint-uri `/state`, `/offers`, `/validations` + WebSocket | AI | Prody | DOING | 13:10 | include `docs/test-vectors.json` (D3); branch `t04-backend-oferte` |
+| T02 | `docs/CONTRACTS.md`: evenimente simulator, `/state` (zone cu `capacity`, `queue_minutes`), ofertă (`shown_at`, `redeem_at`, `reward_type`, stoc), payload QR semnat, voucher, validare, mesaje WebSocket | toți (scrie OPS) | Prody | DONE | 13:10 | împreună, max 45 min; pornește de la `docs/DECISIONS.md`; sursa = modelele Pydantic din `ai/pulse/models.py` (D6), aliniate cu `web/data/mockPulseData.ts`; branch `t04-backend-oferte` |
+| T03 | Simulator simplu: câteva mii de participanți, 4 zone cu capacitate, programul scenelor, cozi, abandon la coadă, model de răspuns la ofertă, venit pe zonă | AI | Prody | DONE | 13:10 | branch `t04-backend-oferte` |
+| T04 | Motor de oferte pe reguli (zonă cu coadă → zonă liberă, stoc ≤ capacitatea liberă) + semnare Ed25519 + endpoint-uri `/state`, `/offers`, `/validations` + WebSocket | AI | Prody | DONE | 13:10 | include `docs/test-vectors.json` (D3); branch `t04-backend-oferte` |
 | T05 | `web/lib`: client API și WS, mock-uri exact pe contract, verificare Ed25519 în browser, Vault în IndexedDB | OPS | | TODO | | FE pornește pe mock-urile de aici; testul pe `docs/test-vectors.json` trebuie să treacă (D3) |
 | T06 | `/display/[zona]`: ecranul de lângă coadă — timpul de așteptare aici, zona liberă recomandată și drumul până acolo, QR mare cu oferta, se schimbă live | FE | | TODO | | |
 | T07 | `/app`: tab Acasă (ofertă activă, zonele cu timpul de așteptare), scanare QR de pe display, Vault cu zona unde se folosește voucherul | FE | | TODO | | |
 | T08 | `/scanner`: zona scanner-ului aleasă la pornire, cameră, validare offline, refuz pentru vouchere din altă zonă, stoc, comutator „Offline mode”, coadă de sincronizare | FE | | TODO | | logica de validare vine din `web/lib` (T05) |
-| T09 | `/command-center` v1: harta pe zone cu densitatea live | FE | Prody | DOING | 11:51 | hartă 2.5D pe imaginea generată, branch `t09-harta-25d` |
+| T09 | `/command-center` v1: harta pe zone cu densitatea live | FE | Prody | DONE | 11:51 | hartă 2.5D pe imaginea generată, branch `t09-harta-25d` |
 | T10 | Backend mereu pornit: Railway sau Cloudflare Tunnel permanent, URL fix, variabile în Vercel | OPS | | TODO | | trebuie să meargă fără nimeni lângă laptop |
 
 ## Faza 2 — dovada că merge (14:00–18:30)
