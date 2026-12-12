@@ -67,9 +67,13 @@ Ca să nu intrăm unii peste alții, fiecare director are un proprietar principa
 - Backend-ul rulează pe Railway sau printr-un Cloudflare Tunnel permanent. Trebuie să meargă și când nu e nimeni lângă laptop.
 - Vouchere: semnătură Ed25519. Cheia privată stă doar pe server, scanner-ul are doar cheia publică. Așa un scanner furat nu poate crea vouchere false.
 
+## Limbajul vizual (toate ecranele)
+
+Sistemul de design e în `docs/FRONTEND_DESIGN.md`, iar token-urile în `web/app/pulse-tokens.css`. Citește-le înainte să atingi `web/app` sau `web/components`. Pe scurt: fundal negru-verde `#08140F`, verde laser `#3DFF8B` = liber, magenta `#FF2D95` = coadă, galben `#EAFF00` doar pentru ofertă, countdown și „Revendică” (maximum 2 pe ecran). Fonturi: Big Shoulders Display + Inter + JetBrains Mono. Colțuri de 0–4px, grilă bento de 1px, fără carduri `rounded-2xl/3xl` identice, fără gradiente, glow sau emoji. Niciun HEX scris direct în componente, doar token-uri.
+
 ## Reguli de UX pentru `/app`
 
-Interfață aerisită (`p-6`, `gap-5`, `rounded-3xl`), fără detalii tehnice vizibile. Nu apar cuvinte ca „AI”, „bandit”, „hash” sau „surge”: omul vede doar oferte, credite și vouchere. Hash-urile, log-urile și jurnalul de decizii ale AI-ului apar doar în `/command-center` și `/scanner`.
+Interfață aerisită (`p-6` în celule, spațiu mare între secțiuni), fără detalii tehnice vizibile. Nu apar cuvinte ca „AI”, „bandit”, „hash” sau „surge”: omul vede doar oferte, credite și vouchere. Hash-urile, log-urile și jurnalul de decizii ale AI-ului apar doar în `/command-center` și `/scanner`.
 
 ## Reguli din regulamentul HACKSTAGE de care ții cont
 
