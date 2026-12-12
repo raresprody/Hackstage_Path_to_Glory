@@ -19,6 +19,7 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 | `web/public/nibiru-25d.webp` | generat (Gemini) | imagine de bază pentru hartă |
 | `ai/pulse/` (simulator, motor de oferte, semnare, API), `ai/tests/`, `ai/scripts/` | asistat (Claude Code) | scris în timpul evenimentului, revizuit de echipă |
 | `docs/CONTRACTS.md`, `docs/test-vectors.json`, `docs/openapi.json` | asistat (Claude Code) / generat din cod | |
+| `ai/pulse/bandit.py`, `ai/scripts/compare_rewards.py`, `docs/results/t18-bandit.json` | asistat (Claude Code) / generat din simulare | bandit Thompson sampling (T18), rezultate pe date fictive |
 
 ## Biblioteci și componente open source
 

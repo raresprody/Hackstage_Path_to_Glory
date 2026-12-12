@@ -1,0 +1,125 @@
+{
+ "nights": 10,
+ "policies": {
+  "regula fixă": {
+   "net_ron": 63240,
+   "saved_ron": 84473,
+   "cost_ron": 21232,
+   "claims": 2737,
+   "abandoned": 1234,
+   "last_mix": {
+    "softdrink": 13,
+    "credits": 1,
+    "merch": 6
+   }
+  },
+  "la întâmplare": {
+   "net_ron": 64313,
+   "saved_ron": 83203,
+   "cost_ron": 18890,
+   "claims": 2687,
+   "abandoned": 1271,
+   "last_mix": {
+    "merch": 3,
+    "discount": 5,
+    "softdrink": 2,
+    "credits": 6,
+    "fasttrack": 5
+   }
+  },
+  "thompson, de la zero": {
+   "net_ron": 67995,
+   "saved_ron": 84554,
+   "cost_ron": 16559,
+   "claims": 2742,
+   "abandoned": 1200,
+   "last_mix": {
+    "fasttrack": 2,
+    "credits": 8,
+    "softdrink": 10
+   }
+  },
+  "thompson, învățat": {
+   "net_ron": 68762,
+   "saved_ron": 85501,
+   "cost_ron": 16739,
+   "claims": 2768,
+   "abandoned": 1206,
+   "last_mix": {
+    "softdrink": 23
+   }
+  },
+  "oracol (softdrink)": {
+   "net_ron": 69361,
+   "saved_ron": 86036,
+   "cost_ron": 16676,
+   "claims": 2779,
+   "abandoned": 1195,
+   "last_mix": {
+    "softdrink": 23
+   }
+  }
+ },
+ "learned": [
+  {
+   "reward_type": "fasttrack",
+   "accept_rate": 0.2932,
+   "low": 0.2505,
+   "high": 0.3358,
+   "shown": 302,
+   "accepted": 89,
+   "offers": 1,
+   "cost_ron": 2.0,
+   "value_ron": 9.38,
+   "within_margin": true
+  },
+  {
+   "reward_type": "softdrink",
+   "accept_rate": 0.5826,
+   "low": 0.5788,
+   "high": 0.5864,
+   "shown": 45345,
+   "accepted": 26421,
+   "offers": 208,
+   "cost_ron": 6.0,
+   "value_ron": 16.31,
+   "within_margin": true
+  },
+  {
+   "reward_type": "credits",
+   "accept_rate": 0.3126,
+   "low": 0.278,
+   "high": 0.3473,
+   "shown": 478,
+   "accepted": 150,
+   "offers": 1,
+   "cost_ron": 9.0,
+   "value_ron": 7.82,
+   "within_margin": true
+  },
+  {
+   "reward_type": "merch",
+   "accept_rate": 0.5312,
+   "low": 0.4294,
+   "high": 0.6331,
+   "shown": 59,
+   "accepted": 33,
+   "offers": 1,
+   "cost_ron": 12.0,
+   "value_ron": 11.69,
+   "within_margin": true
+  },
+  {
+   "reward_type": "discount",
+   "accept_rate": 0.5777,
+   "low": 0.5581,
+   "high": 0.5973,
+   "shown": 1714,
+   "accepted": 992,
+   "offers": 8,
+   "cost_ron": 7.0,
+   "value_ron": 15.6,
+   "within_margin": true
+  }
+ ]
+}
