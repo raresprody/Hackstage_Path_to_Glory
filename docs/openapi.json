@@ -1493,7 +1493,30 @@
      "text": {
       "type": "string",
       "title": "Text",
-      "description": "explicație din șablon; T19 o va rescrie cu LLM, etichetată"
+      "description": "decizia din șablon, cu cifrele exacte"
+     },
+     "ai_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Text",
+      "description": "explicația scrisă de Claude (T19); se afișează cu eticheta „Generat de AI”"
+     },
+     "ai_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Model"
      }
     },
     "type": "object",
@@ -1536,6 +1559,21 @@
      "ephemeral_key": {
       "type": "boolean",
       "title": "Ephemeral Key"
+     },
+     "explanations": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "boolean"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Explanations",
+      "description": "T19: activ, din cache, apeluri, respinse"
      }
     },
     "type": "object",
@@ -1583,7 +1621,8 @@
        "quest_visits",
        "ugc_clips",
        "ugc_views",
-       "ugc_cpm"
+       "ugc_cpm",
+       "forecast_error"
       ],
       "title": "Id"
      },
@@ -2085,6 +2124,14 @@
       "type": "array",
       "title": "Quests",
       "description": "quest-urile active (T31)"
+     },
+     "forecast": {
+      "items": {
+       "$ref": "#/components/schemas/ZoneForecast"
+      },
+      "type": "array",
+      "title": "Forecast",
+      "description": "prognoza pe zone (T12)"
      }
     },
     "type": "object",
@@ -2407,6 +2454,47 @@
      "abandoned"
     ],
     "title": "Zone"
+   },
+   "ZoneForecast": {
+    "properties": {
+     "zone": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Zone"
+     },
+     "queue_15": {
+      "type": "number",
+      "title": "Queue 15",
+      "description": "coada estimată peste 15 minute de festival, în minute"
+     },
+     "queue_30": {
+      "type": "number",
+      "title": "Queue 30"
+     },
+     "occupancy_15": {
+      "type": "number",
+      "title": "Occupancy 15"
+     },
+     "occupancy_30": {
+      "type": "number",
+      "title": "Occupancy 30"
+     }
+    },
+    "type": "object",
+    "required": [
+     "zone",
+     "queue_15",
+     "queue_30",
+     "occupancy_15",
+     "occupancy_30"
+    ],
+    "title": "ZoneForecast",
+    "description": "Prognoza pentru o zonă (T12), din modelul LightGBM."
    }
   }
  }

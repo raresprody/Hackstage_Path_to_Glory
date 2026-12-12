@@ -15,19 +15,19 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 | T02 | `docs/CONTRACTS.md`: evenimente simulator, `/state` (zone cu `capacity`, `queue_minutes`), ofertă (`shown_at`, `redeem_at`, `reward_type`, stoc), payload QR semnat, voucher, validare, mesaje WebSocket | toți (scrie OPS) | Prody | DONE | 13:10 | împreună, max 45 min; pornește de la `docs/DECISIONS.md`; sursa = modelele Pydantic din `ai/pulse/models.py` (D6), aliniate cu `web/data/mockPulseData.ts`; branch `t04-backend-oferte` |
 | T03 | Simulator simplu: câteva mii de participanți, 4 zone cu capacitate, programul scenelor, cozi, abandon la coadă, model de răspuns la ofertă, venit pe zonă | AI | Prody | DONE | 13:10 | branch `t04-backend-oferte` |
 | T04 | Motor de oferte pe reguli (zonă cu coadă → zonă liberă, stoc ≤ capacitatea liberă) + semnare Ed25519 + endpoint-uri `/state`, `/offers`, `/validations` + WebSocket | AI | Prody | DONE | 13:10 | include `docs/test-vectors.json` (D3); branch `t04-backend-oferte` |
-| T05 | `web/lib`: client API și WS, mock-uri exact pe contract, verificare Ed25519 în browser, Vault în IndexedDB | OPS | | TODO | | FE pornește pe mock-urile de aici; testul pe `docs/test-vectors.json` trebuie să treacă (D3) |
+| T05 | `web/lib`: client API și WS, mock-uri exact pe contract, verificare Ed25519 în browser, Vault în IndexedDB | OPS | Prody | DONE | 14:25 | FE pornește pe mock-urile de aici; testul pe `docs/test-vectors.json` trebuie să treacă (D3); pe main; ghid în web/lib/README.md |
 | T06 | `/display/[zona]`: ecranul de lângă coadă — timpul de așteptare aici, zona liberă recomandată și drumul până acolo, QR mare cu oferta, se schimbă live | FE | | TODO | | |
 | T07 | `/app`: tab Acasă (ofertă activă, zonele cu timpul de așteptare), scanare QR de pe display, Vault cu zona unde se folosește voucherul | FE | | TODO | | |
 | T08 | `/scanner`: zona scanner-ului aleasă la pornire, cameră, validare offline, refuz pentru vouchere din altă zonă, stoc, comutator „Offline mode”, coadă de sincronizare | FE | | TODO | | logica de validare vine din `web/lib` (T05) |
 | T09 | `/command-center` v1: harta pe zone cu densitatea live | FE | Prody | DONE | 11:51 | hartă 2.5D pe imaginea generată, branch `t09-harta-25d` |
-| T10 | Backend mereu pornit: Railway sau Cloudflare Tunnel permanent, URL fix, variabile în Vercel | OPS | | TODO | | trebuie să meargă fără nimeni lângă laptop |
+| T10 | Backend mereu pornit: Railway sau Cloudflare Tunnel permanent, URL fix, variabile în Vercel | OPS | Prody | DONE | 14:34 | trebuie să meargă fără nimeni lângă laptop; URL-uri și pași în docs/DEPLOY.md |
 
 ## Faza 2 — dovada că merge (14:00–18:30)
 
 | ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
 | T11 | Rulare comparativă: aceeași seară fără Pulse și cu Pulse. Principal: vânzări salvate din cozi abandonate; apoi coada la barul principal, vizitatori verificați la sponsor, zero depășiri de capacitate. Plus varianta pesimistă | AI | | TODO | | cifrele pentru pitch |
-| T12 | Prognoză a densității și a cozii la 15–30 min (LightGBM sau regresie pe ferestre, programul ca intrare), cu eroarea afișată lângă regula bazată doar pe program | AI | | TODO | | |
+| T12 | Prognoză a densității și a cozii la 15–30 min (LightGBM sau regresie pe ferestre, programul ca intrare), cu eroarea afișată lângă regula bazată doar pe program | AI | Prody | DONE | 14:03 | branch `t12-prognoza` |
 | T13 | Command center: graficul înainte/după primul pe pagină, plus prognoza pe zone | FE | | TODO | | depinde de T11, T12 |
 | T14 | Test cap-coadă pe telefon cu date mobile, plus lista de bug-uri pentru FE și AI | OPS | | TODO | | se repetă după fiecare merge mare |
 
@@ -44,7 +44,7 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 | ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
 | T18 | Bandit Thompson sampling pe tipuri de recompensă (fast-track, răcoritoare, credite, merch, reducere), cu limită de marjă | AI | Prody | DONE | 13:27 | branch `t18-bandit` |
-| T19 | Jurnal de decizii explicat de LLM (Claude API), cu explicațiile pentru demo salvate ca rezervă offline | AI | | TODO | | etichetat ca generat de AI |
+| T19 | Jurnal de decizii explicat de LLM (Claude API), cu explicațiile pentru demo salvate ca rezervă offline | AI | Prody | DONE | 14:16 | etichetat ca generat de AI; pe main; cache-ul demo: ai/scripts/explain_demo.py |
 | T20 | Command center: jurnalul de decizii și curba de învățare a bandit-ului | FE | | TODO | | depinde de T18, T19 |
 | T21 | `/app`: tab Quest-uri legate de zonele goale (Underground Stage, Sponsor Arena), cu link TikTok și verificare pe metadate | FE | | TODO | | recompense non-alcoolice |
 | T22 | Antifraudă la quest-uri (link duplicat, conturi multiple) | AI | Prody | DONE | 13:45 | în backend, branch `t31-quests` |

@@ -21,9 +21,9 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .zones import INDEX, NIGHT_MINUTES, ZONES, attraction, walk_minutes
+from .zones import BASE_ATTRACTION, INDEX, NIGHT_MINUTES, SETS, ZONES, walk_minutes
 
-N_PEOPLE = 4000
+N_PEOPLE = 4400  # bilete vândute; câți vin efectiv variază de la o seară la alta
 
 # răspunsul „adevărat” la fiecare recompensă (log-odds în plus); bandit-ul nu le vede
 # În zona liberă nu e coadă, deci fast-track-ul valorează puțin; o răcoritoare gratuită trage cel mai tare.
@@ -66,7 +66,10 @@ class StepResult:
 
 
 class FestivalSim:
-    def __init__(self, seed: int = 7, n_people: int = N_PEOPLE, response: ResponseModel | None = None):
+    def __init__(
+        self, seed: int = 7, n_people: int = N_PEOPLE, response: ResponseModel | None = None, vary: bool = True
+    ):
+        self.vary = vary
         self.seed = seed
         self.n = n_people
         self.response = response or ResponseModel()
@@ -78,10 +81,18 @@ class FestivalSim:
         rng = self.rng = np.random.default_rng(self.seed)
         n, z = self.n, len(ZONES)
         self.minute = 0
-        self.arrive_at = rng.integers(0, 180, n)  # sosesc între 18:00 și 21:00
+        # Variația dintre seri, pe care programul nu o știe: câți vin, cât de devreme, cât de cald e,
+        # cât de mult trage fiecare set. Prognoza (T12) o poate vedea doar din starea de acum.
+        v = self.vary
+        self.attendance = rng.uniform(0.75, 1.0) if v else 0.9
+        self.arrival_shift = int(rng.integers(-20, 41)) if v else 0
+        self.thirst = rng.uniform(0.8, 1.25) if v else 1.0
+        self.set_mult = rng.uniform(0.6, 1.4, len(SETS)) if v else np.ones(len(SETS))
+        self.arrive_at = rng.integers(0, 180, n) + self.arrival_shift  # sosesc în jur de 18:00-21:00
+        self.arrive_at[rng.random(n) > self.attendance] = NIGHT_MINUTES + 1  # n-au mai venit
         self.leave_at = np.where(rng.random(n) < 0.35, rng.integers(390, 480, n), NIGHT_MINUTES + 1)
         self.zone = rng.choice(z, n, p=[0.45, 0.25, 0.1, 0.2])
-        self.next_drink = self.arrive_at + rng.exponential(35, n).astype(int)
+        self.next_drink = self.arrive_at + rng.exponential(35 / self.thirst, n).astype(int)
         self.queue_zone = np.full(n, -1)  # -1 = nu stă la coadă
         self.queue_since = np.zeros(n, dtype=int)  # minutul de la care poate fi servit (include drumul)
         self.via_offer = np.zeros(n, dtype=bool)  # a venit la coada asta datorită unei oferte
@@ -98,6 +109,14 @@ class FestivalSim:
         self.served_last = np.zeros(z)
         self.max_occupancy = np.zeros(z)
         self.quest_boost = np.zeros((z, z))  # [de unde, spre ce zonă]: atracția unui quest activ
+
+    def attraction(self, zone: str, minute: int) -> float:
+        """Atracția reală din seara asta (programul × cât de mult trage fiecare set azi)."""
+        a = BASE_ATTRACTION[zone]
+        for k, (z, start, end, boost, _) in enumerate(SETS):
+            if z == zone and start <= minute < end:
+                a += boost * self.set_mult[k]
+        return a
 
     # ---------- citire ----------
 
@@ -136,7 +155,7 @@ class FestivalSim:
 
         # 1. mișcare: cine nu stă la coadă își poate schimba zona
         occ = np.bincount(self.zone[here], minlength=len(ZONES)) / caps
-        util = np.array([attraction(zd.id, m) for zd in ZONES]) - 1.6 * np.clip(occ - 0.7, 0, None) ** 2 * 4
+        util = np.array([self.attraction(zd.id, m) for zd in ZONES]) - 1.6 * np.clip(occ - 0.7, 0, None) ** 2 * 4
         movers = np.flatnonzero(here & (self.queue_zone < 0) & (rng.random(self.n) < 0.07))
         from_zone = self.zone[movers]
         new_zone = np.empty(movers.size, dtype=int)
@@ -235,7 +254,7 @@ class FestivalSim:
             self.saved_ron += float(from_offer.sum() * prices[zi])
             self.queue_zone[served] = -1
             self.via_offer[served] = False
-            self.next_drink[served] = m + rng.exponential(55, k).astype(int) + 15
+            self.next_drink[served] = m + rng.exponential(55 / self.thirst, k).astype(int) + 15
 
         self.sponsor_visits += res.sponsor_arrivals
         self.max_occupancy = np.maximum(self.max_occupancy, self.occupancy())

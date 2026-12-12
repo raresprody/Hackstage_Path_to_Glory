@@ -24,6 +24,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from .engine import Engine, OfferError
+from .explain import Explainer
 from .models import (
     Clip,
     ClipEvent,
@@ -121,9 +122,17 @@ async def lifespan(_: FastAPI):
         log.warning("Cheie de semnare efemeră: setează PULSE_SIGNING_KEY pe server.")
     if not ADMIN_TOKEN:
         log.warning("PULSE_ADMIN_TOKEN lipsește: comenzile de admin sunt deschise.")
-    task = asyncio.create_task(runner())
+    engine.explainer = Explainer(
+        on_ready=lambda e: engine.emit(
+            "decision.explained", {"id": e.id, "ai_text": e.ai_text, "ai_model": e.ai_model, "label": "Generat de AI"}
+        )
+    )
+    engine.explainer.start()
+    tasks = [asyncio.create_task(runner()), asyncio.create_task(engine.explainer.run())]
     yield
-    task.cancel()
+    for t in tasks:
+        t.cancel()
+    engine.explainer.save()
 
 
 app = FastAPI(title="Nibiru Pulse API", version="0.1.0", lifespan=lifespan)
@@ -155,11 +164,19 @@ class Health(BaseModel):
     sim_time: str
     clients: int
     ephemeral_key: bool
+    explanations: dict[str, int | bool] = Field(default_factory=dict, description="T19: activ, din cache, apeluri, respinse")
 
 
 @app.get("/health")
 def health() -> Health:
-    return Health(ok=True, sim_time=engine.state().sim_time, clients=len(hub.clients), ephemeral_key=engine.signer.ephemeral)
+    ex = engine.explainer
+    return Health(
+        ok=True,
+        sim_time=engine.state().sim_time,
+        clients=len(hub.clients),
+        ephemeral_key=engine.signer.ephemeral,
+        explanations=({"enabled": ex.enabled, "cached": len(ex.cache)} | ex.stats) if ex else {},
+    )
 
 
 class PublicKey(BaseModel):

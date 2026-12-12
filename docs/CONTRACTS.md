@@ -109,7 +109,21 @@ Valorile posibile pentru `outcome`:
 - `accept_rate` e cât din cei care au văzut oferta au acceptat-o, iar `low` și `high` dau intervalul de 90%.
 - `value_ron` e `accept_rate × (34 − cost_ron)`: cât aduce în medie un om care vede oferta.
 - `within_margin: false` înseamnă că recompensa costă peste 40% din coșul mediu. La Sponsor Arena, unde coșul e de 28 RON, merch-ul iese din calcul.
-- Ce a învățat bandit-ul rămâne și după `/sim/reset`, așa că învață de la o seară la alta. Se pierde doar la repornirea serverului.
+- `/sim/reset` pornește și bandit-ul de la zero, ca seara de demo să se repete identic, cu aceleași decizii și aceleași explicații din cache. Cu `PULSE_KEEP_LEARNING=1` pe server, bandit-ul păstrează ce a învățat de la o seară la alta.
+
+## Prognoza (T12)
+
+`State.forecast` are câte un element pe zonă, calculat la fiecare minut de festival:
+
+```json
+{ "zone": "mainstage", "queue_15": 17.4, "queue_30": 21.0, "occupancy_15": 0.97, "occupancy_30": 1.02 }
+```
+
+- **Modelul:** LightGBM, antrenat pe 40 de seri simulate și testat pe alte 10, pe care nu le-a văzut. Seările diferă între ele prin câți oameni vin, cât de devreme ajung, cât de cald e și cât de mult atrage fiecare set.
+- **KPI-ul `forecast_error`:** eroarea medie a prognozei cozii la 15 minute. Eticheta lui spune și eroarea regulii bazate doar pe program, ca termen de comparație.
+- **Avertizare:** când prognoza vede o coadă de peste 10 minute care încă nu există, jurnalul de decizii primește o intrare care începe cu „Prognoză:”.
+- **Ofertele rămân reactive.** Am testat oferte declanșate de prognoză și au salvat mai puțin. Detaliile sunt în `docs/results/t12-forecast.json`.
+- **Reantrenare:** `cd ai && PYTHONPATH=. uv run python scripts/train_forecast.py`. Modelele se scriu în `ai/models/` și intră în imaginea Docker.
 
 ## Quest-uri și clipuri (T31, T22)
 
@@ -167,6 +181,7 @@ Un telefon primește cel mult un premiu pe quest. La scanare, un premiu revocat 
 | `ugc_clips` | clipuri aprobate |
 | `ugc_views` | vizualizări, simulate |
 | `ugc_cpm` | costul premiilor la 1.000 de vizualizări, în RON |
+| `forecast_error` | eroarea prognozei cozii la 15 min, în minute (T12) |
 
 ## Payload semnat și voucher (D2–D4)
 
@@ -200,15 +215,29 @@ Fiecare mesaj are forma `{ "type": "...", "ts": <unix>, "data": {...} }`.
 | `clip.flagged` | `Clip` + `was_on_screens` | anti-fraudă sau respins; dispare de pe billboard |
 | `clips.views` | `{clips: [{clip_id, views, likes, views_prev}]}` | o dată pe minut de festival, primele 12 după creștere |
 | `wallet.reward` | `{device_id, item: WalletItem}` | premiu nou pentru un telefon |
+| `decision.explained` | `{id, ai_text, ai_model, label}` | explicația Claude pentru decizia cu același `id` (T19) |
 | `sim.reset` | `{sim_time}` | simularea a pornit din nou |
 
-`DecisionEntry` are forma `{id, ts, sim_time, source: engine|operator|system, from, to, offer_id, text}`. Textul vine acum din șabloane. La T19 va fi rescris de LLM și etichetat „Generat de AI”.
+`DecisionEntry` are forma `{id, ts, sim_time, source: engine|operator|system, from, to, offer_id, text, ai_text, ai_model}`.
+
+## Explicațiile Claude în jurnal (T19)
+
+- **`text`:** decizia scrisă din șablon, cu cifrele exacte. E mereu prezent.
+- **`ai_text`:** explicația scrisă de Claude (`claude-opus-5-5`) pentru organizatori, în 1–2 propoziții. Se afișează doar în command center, cu eticheta „Generat de AI”. Nu apare niciodată în `/app` (D12).
+- **Când apare:**
+  - imediat, dacă explicația e deja în cache (`ai/cache/explanations.json`);
+  - altfel, câteva secunde mai târziu, prin mesajul WS `decision.explained` `{id, ai_text, ai_model, label}`. Frontend-ul completează intrarea cu același `id`.
+- **Ce se explică:** doar intrările `engine` și `operator`. Cele `system`, inclusiv anti-frauda cu handle-uri, nu se trimit la Claude. Handle-urile sunt oricum înlocuite înainte de apel.
+- **Verificare:** o explicație care conține o cifră absentă din decizie e aruncată, la fel și răspunsurile refuzate sau trunchiate.
+- **Fără cheie** (`ANTHROPIC_API_KEY` doar pe server), jurnalul folosește doar cache-ul. `PULSE_EXPLAIN=0` oprește apelurile.
+- **Seara de demo:** `cd ai && PYTHONPATH=. uv run python scripts/explain_demo.py` pregătește explicațiile pentru serile cu seed-ul 7 (de la 18:00 și de la headliner) și le pune și în `scenario.json`. `/sim/reset` reia seara identic, deci cache-ul se potrivește.
+- **`/health`:** câmpul `explanations` arată dacă apelurile sunt active și câte explicații vin din cache, câte apeluri s-au făcut și câte au fost respinse.
 
 ## Scenariul offline (D9)
 
 `web/public/demo/scenario.json` e o seară completă cu seed-ul 7, exportată cu `cd ai && PYTHONPATH=. uv run python scripts/export_scenario.py`. Conține:
 
-- **`frames`:** un cadru pe minut de festival, cu `zones` pe coloanele din `zone_fields`, `kpis` și ofertele active.
+- **`frames`:** un cadru pe minut de festival, cu `zones` pe coloanele din `zone_fields`, `kpis`, ofertele și quest-urile active și `forecast` (zonă → `[queue_15, occupancy_15]`).
 - **`offers`:** ofertele semnate cu o cheie de demo, cu `from_minute` și `to_minute`. Expiră la 30 de zile după export.
 - **`quests`:** quest-urile serii, cu `from_minute` și `to_minute`.
 - **`clips`:** cele mai văzute 60 de clipuri aprobate, cu `from_minute`.
@@ -225,5 +254,8 @@ Fiecare mesaj are forma `{ "type": "...", "ts": <unix>, "data": {...} }`.
 | `SIM_SEED` | `7` | |
 | `SIM_START` | `0` | sau `headliner` |
 | `PULSE_CORS_ORIGINS` | `*` | domeniul Vercel în producție |
+| `ANTHROPIC_API_KEY` | nesetată = doar cache | T19, doar pe server |
+| `PULSE_EXPLAIN` | `1` | `0` oprește apelurile la Claude |
+| `PULSE_KEEP_LEARNING` | nesetată | `1` = bandit-ul nu se resetează la `/sim/reset` |
 
 Cheie nouă: `cd ai && uv run python -c "from pulse.signing import Signer; s=Signer.from_env(); print(s.private_b64u)"`. Comanda trebuie rulată fără `PULSE_SIGNING_KEY` setată, ca să genereze una nouă. Valoarea afișată se pune direct în variabilele Railway și nu ajunge niciodată în repo sau în jurnal.

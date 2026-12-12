@@ -14,6 +14,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from pulse.engine import Engine
+from pulse.explain import Explainer
 from pulse.signing import Signer
 from pulse.sim import FestivalSim
 from pulse.zones import NIGHT_MINUTES, ZONES, walk_table
@@ -30,6 +31,7 @@ engine = Engine(FestivalSim(seed=args.seed), signer, clock=lambda: float(exporte
 engine.reset()
 
 frames, offers, quests = [], {}, {}
+explainer = Explainer()  # doar cache-ul: explicațiile Claude pregătite de scripts/explain_demo.py
 while engine.sim.minute < NIGHT_MINUTES - 1:
     engine.tick()
     for type_, data in engine.drain():
@@ -55,6 +57,7 @@ while engine.sim.minute < NIGHT_MINUTES - 1:
             "kpis": {k.id: k.value for k in st.kpis},
             "offers": [o.offer_id for o in st.offers],
             "quests": [q.quest_id for q in st.quests],
+            "forecast": {f.zone: [f.queue_15, f.occupancy_15] for f in st.forecast},
         })
 
 scenario = {
@@ -74,7 +77,10 @@ scenario = {
         for c in sorted(engine.quests.clip_list(), key=lambda c: c.views, reverse=True)
         if c.status == "approved"
     ][:60],
-    "decisions": [d.model_dump(by_alias=True) for d in reversed(engine.decisions)],
+    "decisions": [
+        d.model_dump(by_alias=True) | ({"ai_text": explainer.cached(d.text), "ai_model": "claude-opus-5-5"} if explainer.cached(d.text) else {})
+        for d in reversed(engine.decisions)
+    ],
 }
 out = Path(__file__).resolve().parents[2] / "web" / "public" / "demo" / "scenario.json"
 out.parent.mkdir(parents=True, exist_ok=True)
