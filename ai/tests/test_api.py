@@ -53,3 +53,18 @@ def test_quest_endpoints():
         assert client.post(f"/clips/{clip['clip_id']}/demo", json={"kind": "bots"}).json()["status"] == "rejected"
         assert client.get("/wallet/ab12cd34").json()[0]["status"] == "revoked"
 
+
+
+def test_ladder_quest_over_http_approve_boost_and_clip_filter():
+    with TestClient(app) as client:
+        client.post("/sim/reset")
+        q = next(x for x in client.get("/quests").json() if x["kind"] == "daily" and x["difficulty"] == "easy")
+        assert len(q["milestones"]) == 4 and q["milestones"][1]["min_likes"] > 0
+        c = client.post(f"/quests/{q['quest_id']}/clips", json={"device_id": "dv7k2m9q", "handle": "ana.test", "url": "https://example.test/v/9"}).json()
+        assert client.post(f"/clips/{c['clip_id']}/approve", json={}).status_code == 200
+        r = client.post(f"/clips/{c['clip_id']}/demo", json={"kind": "boost", "views": 25000})
+        assert r.status_code == 200, r.text
+        [mine] = client.get("/clips", params={"status": "all", "device_id": "dv7k2m9q"}).json()
+        assert mine["status"] == "approved" and mine["unlocked"] == [0, 1, 2]
+        ids = [w["id"] for w in client.get("/wallet/dv7k2m9q").json()]
+        assert sorted(i for i in ids if i.startswith(q["quest_id"])) == [f"{q['quest_id']}-m{k}" for k in range(3)]

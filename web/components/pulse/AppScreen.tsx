@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError, getClips, submitClip, syncWallet, useDeviceId, usePulse, usePulseMessages, useVault, type PulseMessage, type Quest } from "@/lib";
 import { MAP_ZONE, ZONE_NAMES, type AppChallenge, type AppOffer, type AppZone, type DemoAppChallenge, type DemoAppOffer, type VaultEntry } from "@/data/mockPulseData";
-import { demoZoneQuests, type AreaId, type ClipState, type ZoneQuest } from "./zoneCatalog";
+import { demoZoneQuests, type AreaId, type ClipState, type Difficulty, type QuestProgress, type ZoneQuest } from "./zoneCatalog";
 import { PulseApp, type ClaimResult, type ClipResult } from "./PulseApp";
 
 type Props = {
@@ -57,15 +57,17 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
   }, [deviceId, view.source]);
 
   // Clipurile mele, pentru starea quest-urilor din zone și Zone Master Bonus.
-  const [myClips, setMyClips] = useState<Record<string, ClipState>>({});
+  const [myClips, setMyClips] = useState<Record<string, QuestProgress>>({});
   const loadMine = useCallback(async () => {
     if (!deviceId) return;
     try {
       const list = await getClips({ status: "all", device_id: deviceId, limit: 200 });
-      const out: Record<string, ClipState> = {};
+      const out: Record<string, QuestProgress> = {};
       for (const c of list) {
         const st = c.status as ClipState;
-        if (!out[c.quest_id] || RANK[st] > RANK[out[c.quest_id]]) out[c.quest_id] = st;
+        const prev = out[c.quest_id];
+        if (!prev || RANK[st] > RANK[prev.status] || (st === prev.status && c.views > prev.views))
+          out[c.quest_id] = { status: st, views: c.views, likes: c.likes, unlocked: c.unlocked ?? [] };
       }
       setMyClips(out);
     } catch {
@@ -75,7 +77,7 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
   useEffect(() => {
     if (!deviceId || view.source !== "live") return;
     const first = setTimeout(() => void loadMine(), 0);
-    const t = setInterval(() => void loadMine(), 5_000);
+    const t = setInterval(() => void loadMine(), 3_000);
     return () => {
       clearTimeout(first);
       clearInterval(t);
@@ -152,8 +154,16 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
       expires_at_ms: deadline(q.ends_at),
       area: q.area as AreaId,
       format_tag: q.format_tag ?? "",
+      mode: q.mode ?? "festival",
+      difficulty: (q.difficulty ?? null) as Difficulty | null,
+      milestones: q.milestones ?? [],
     }));
   }, [state, view.source, deadline]);
+
+  // „Claim QR”: QR-ul unei trepte ține 5 minute, așa că cerem wallet-ul acum, ca să-l avem proaspăt
+  const onClaimStep = useCallback(async () => {
+    if (deviceId) await syncWallet(deviceId);
+  }, [deviceId]);
 
   const entries = useMemo<VaultEntry[]>(
     () =>
@@ -210,7 +220,8 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
       liveOffer={liveOffer}
       challenges={challenges}
       zoneQuests={zoneQuests}
-      myClips={view.source === "live" ? myClips : undefined}
+      progress={view.source === "live" ? myClips : undefined}
+      onClaimStep={onClaimStep}
       vault={entries}
       onClaim={onClaim}
       onSubmitClip={onSubmitClip}

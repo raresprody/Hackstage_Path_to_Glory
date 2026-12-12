@@ -486,6 +486,11 @@ export interface components {
             flag: string | null;
             /** Created At */
             created_at: number;
+            /**
+             * Unlocked
+             * @description indicii treptelor deblocate din scara quest-ului (doar clipurile din /app, la quest-uri cu scară)
+             */
+            unlocked?: number[] | null;
         };
         /** ClipEvent */
         ClipEvent: {
@@ -493,7 +498,13 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "viral" | "bots" | "deleted";
+            kind: "viral" | "bots" | "deleted" | "boost";
+            /**
+             * Views
+             * @description doar la boost: vizualizări adăugate, cu 5% like-uri
+             * @default 0
+             */
+            views: number;
         };
         /** ClipSubmit */
         ClipSubmit: {
@@ -601,6 +612,28 @@ export interface components {
              * @default 50
              */
             limit: number;
+        };
+        /**
+         * Milestone
+         * @description O treaptă din scara de premii a unui quest. Like-urile minime țin vizualizările cumpărate afară.
+         */
+        Milestone: {
+            /** Views */
+            views: number;
+            /** Min Likes */
+            min_likes: number;
+            /** Reward Label */
+            reward_label: string;
+            /**
+             * Reward Type
+             * @enum {string}
+             */
+            reward_type: "softdrink" | "merch" | "credits" | "ticket";
+            /**
+             * Sponsor
+             * @default false
+             */
+            sponsor: boolean;
         };
         /** Offer */
         Offer: {
@@ -756,14 +789,29 @@ export interface components {
             views: number;
             /**
              * Area
-             * @description zona din /app (main-stage, stage-b, food-court, chill-zone, entrance); doar la quest-urile zilnice
+             * @description zona din /app (entrance, main-stage, stage-b, food-court, chill-zone, home); doar la quest-urile zilnice
              */
             area?: string | null;
             /**
              * Format Tag
-             * @description formatul TikTok (POV, Street Interview...); doar la quest-urile zilnice
+             * @description formatul TikTok (POV, Montage...); doar la quest-urile zilnice
              */
             format_tag?: string | null;
+            /**
+             * Mode
+             * @description festival sau acasă (bilete); doar la quest-urile zilnice
+             */
+            mode?: ("festival" | "home") | null;
+            /**
+             * Difficulty
+             * @description doar la quest-urile zilnice
+             */
+            difficulty?: ("easy" | "medium" | "hard") | null;
+            /**
+             * Milestones
+             * @description scara de premii pe vizualizări: 4 trepte, prima = postat (clip aprobat)
+             */
+            milestones?: components["schemas"]["Milestone"][] | null;
         };
         /** QuestCreate */
         QuestCreate: {

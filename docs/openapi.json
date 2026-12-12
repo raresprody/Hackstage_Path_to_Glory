@@ -1370,6 +1370,21 @@
      "created_at": {
       "type": "integer",
       "title": "Created At"
+     },
+     "unlocked": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unlocked",
+      "description": "indicii treptelor deblocate din scara quest-ului (doar clipurile din /app, la quest-uri cu scară)"
      }
     },
     "type": "object",
@@ -1398,9 +1413,18 @@
       "enum": [
        "viral",
        "bots",
-       "deleted"
+       "deleted",
+       "boost"
       ],
       "title": "Kind"
+     },
+     "views": {
+      "type": "integer",
+      "maximum": 1000000.0,
+      "minimum": 0.0,
+      "title": "Views",
+      "description": "doar la boost: vizualizări adăugate, cu 5% like-uri",
+      "default": 0
      }
     },
     "type": "object",
@@ -1702,6 +1726,46 @@
     ],
     "title": "ManualOffer"
    },
+   "Milestone": {
+    "properties": {
+     "views": {
+      "type": "integer",
+      "title": "Views"
+     },
+     "min_likes": {
+      "type": "integer",
+      "title": "Min Likes"
+     },
+     "reward_label": {
+      "type": "string",
+      "title": "Reward Label"
+     },
+     "reward_type": {
+      "type": "string",
+      "enum": [
+       "softdrink",
+       "merch",
+       "credits",
+       "ticket"
+      ],
+      "title": "Reward Type"
+     },
+     "sponsor": {
+      "type": "boolean",
+      "title": "Sponsor",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "views",
+     "min_likes",
+     "reward_label",
+     "reward_type"
+    ],
+    "title": "Milestone",
+    "description": "O treaptă din scara de premii a unui quest. Like-urile minime țin vizualizările cumpărate afară."
+   },
    "Offer": {
     "properties": {
      "offer_id": {
@@ -1991,7 +2055,7 @@
        }
       ],
       "title": "Area",
-      "description": "zona din /app (main-stage, stage-b, food-court, chill-zone, entrance); doar la quest-urile zilnice"
+      "description": "zona din /app (entrance, main-stage, stage-b, food-court, chill-zone, home); doar la quest-urile zilnice"
      },
      "format_tag": {
       "anyOf": [
@@ -2003,7 +2067,55 @@
        }
       ],
       "title": "Format Tag",
-      "description": "formatul TikTok (POV, Street Interview...); doar la quest-urile zilnice"
+      "description": "formatul TikTok (POV, Montage...); doar la quest-urile zilnice"
+     },
+     "mode": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "festival",
+         "home"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mode",
+      "description": "festival sau acasă (bilete); doar la quest-urile zilnice"
+     },
+     "difficulty": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "easy",
+         "medium",
+         "hard"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Difficulty",
+      "description": "doar la quest-urile zilnice"
+     },
+     "milestones": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Milestone"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Milestones",
+      "description": "scara de premii pe vizualizări: 4 trepte, prima = postat (clip aprobat)"
      }
     },
     "type": "object",

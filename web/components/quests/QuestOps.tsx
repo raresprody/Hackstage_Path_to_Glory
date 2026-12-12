@@ -181,7 +181,7 @@ export function QuestOps() {
               ))}
             </ul>
           </section>
-          <DemoSimulator clips={clips} busy={busy} run={run} />
+          <DemoSimulator clips={clips} busy={busy} run={run} titles={Object.fromEntries(all.map((q) => [q.quest_id, q.title]))} />
           <AdminToken />
         </div>
       </main>
@@ -209,7 +209,7 @@ const REWARDS = [
 ] as const;
 
 function FlashLauncher({ busy, run }: { busy: boolean; run: Run }) {
-  const [area, setArea] = useState<AreaId>("stage-b");
+  const [area, setArea] = useState<Exclude<AreaId, "home">>("stage-b");
   const zone = areaOf(area)!.wire;
   const [slots, setSlots] = useState(50);
   const [reward, setReward] = useState<(typeof REWARDS)[number]["type"] | null>(null);
@@ -219,7 +219,7 @@ function FlashLauncher({ busy, run }: { busy: boolean; run: Run }) {
       <label className="cc-label" htmlFor="flash-area">
         Zona din /app
       </label>
-      <select id="flash-area" className="cc-input" value={area} onChange={(e) => setArea(e.target.value as AreaId)}>
+      <select id="flash-area" className="cc-input" value={area} onChange={(e) => setArea(e.target.value as Exclude<AreaId, "home">)}>
         {AREAS.map((a) => (
           <option key={a.id} value={a.id}>
             {a.name} · {a.nick} ({zoneName(a.wire)})
@@ -256,7 +256,7 @@ function FlashLauncher({ busy, run }: { busy: boolean; run: Run }) {
   );
 }
 
-function DemoSimulator({ clips, busy, run }: { clips: Clip[]; busy: boolean; run: Run }) {
+function DemoSimulator({ clips, busy, run, titles }: { clips: Clip[]; busy: boolean; run: Run; titles: Record<string, string> }) {
   const options = useMemo(
     // ordine stabilă (clipurile noi intră la final), ca alegerea implicită să nu sară între clic-uri
     () => clips.filter((c) => c.public).sort((a, b) => Number(!!b.device_id) - Number(!!a.device_id) || a.created_at - b.created_at),
@@ -269,6 +269,7 @@ function DemoSimulator({ clips, busy, run }: { clips: Clip[]; busy: boolean; run
   return (
     <section className="cc-sec bg-base-deep">
       <h2 className="cc-h2">Demo pentru juriu</h2>
+      <Boosts clips={clips} busy={busy} run={run} titles={titles} />
       <select value={id} onChange={(e) => setPick(e.target.value)} className="cc-input">
         {!options.length && <option value="">niciun clip încă</option>}
         {options.map((c) => (
@@ -295,6 +296,37 @@ function DemoSimulator({ clips, busy, run }: { clips: Clip[]; busy: boolean; run
         Resetează simularea
       </button>
     </section>
+  );
+}
+
+const BOOSTS = [5_000, 25_000, 100_000];
+
+/** Scara de premii: boost de vizualizări (cu 5% like-uri) pe clipurile trimise din /app, ca juriul să vadă treptele. */
+function Boosts({ clips, busy, run, titles }: { clips: Clip[]; busy: boolean; run: Run; titles: Record<string, string> }) {
+  const mine = clips.filter((c) => c.device_id && c.public && c.status !== "rejected").sort((a, b) => b.created_at - a.created_at);
+  if (!mine.length) return <p className="cc-muted">Când cineva trimite un clip din /app, aici apar butoanele de boost pentru scara de premii.</p>;
+  return (
+    <ul className="cc-log" style={{ flex: "none" }}>
+      {mine.map((c) => (
+        <li key={c.clip_id} style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
+          <div className="min-w-0">
+            <p className="truncate text-fg">
+              @{c.creator} · {titles[c.quest_id] ?? "challenge"}
+            </p>
+            <p className="cc-mono text-xs">
+              {c.status} · {compact(c.views)} viz. · {compact(c.likes)} like · {c.unlocked?.length ? `trepte ${c.unlocked.length}/4` : "scara pornește la aprobare"}
+            </p>
+          </div>
+          <div className="flex gap-1">
+            {BOOSTS.map((v) => (
+              <button key={v} type="button" disabled={busy} className="cc-btn" onClick={() => run(`+${compact(v)} vizualizări pe @${c.creator}`, () => demoClip(c.clip_id, "boost", v))}>
+                +{compact(v)}
+              </button>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 

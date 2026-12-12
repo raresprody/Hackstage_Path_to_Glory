@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from .bandit import COST_RON
-from .models import Clip, Quest, WalletItem
+from .models import Clip, Milestone, Quest, WalletItem
 from .zones import INDEX, ZONES
 
 if TYPE_CHECKING:
@@ -70,61 +70,91 @@ PROMPTS = {
 # Zonele din /app sunt mai multe decât cele 4 zone D1; fiecare se validează la scanner-ul unei zone D1.
 # Intrarea n-are zonă D1, așa că premiile ei se folosesc la Mainstage. Premiile sunt doar non-alcoolice.
 AREAS = {
+    "entrance": ("mainstage", "Intrare"),
     "main-stage": ("mainstage", "Main Stage"),
     "stage-b": ("underground", "Stage B"),
     "food-court": ("south_bar", "Food Court"),
     "chill-zone": ("sponsor_arena", "Chill Zone"),
-    "entrance": ("mainstage", "Intrare"),
+    "home": ("mainstage", "Acasă"),  # biletele se validează la intrare
 }
 DAILY_MINUTES = 12 * 60
 DAILY_SLOTS = 500
 DAILY_CLIP_SHARE = 0.03  # quest-urile zilnice aduc mult mai puține clipuri simulate decât un flash
 ZONE_BONUS_AT = 2  # clipuri aprobate pe quest-uri diferite din aceeași zonă → premiul secret
 ZONE_BONUS_LABEL = "Premiu secret de zonă: merch Nibiru"
-# (zona din /app, titlu, format, prompt, tipul premiului, premiul în cuvinte)
+QR_SECONDS = 5 * 60  # QR-ul unei trepte e valid 5 minute; /wallet îl re-semnează cât timp telefonul e online
+QR_REFRESH = 60  # re-semnăm când mai are sub 4 minute
+BOOST_LIKES = 0.05  # boost-ul din command center vine cu 5% like-uri, ca un clip real
+
+# Scările de premii: (vizualizări, like-uri minime, premiu, tip, premiu de sponsor).
+# Like-urile minime cer 3-5% engagement, ca vizualizările cumpărate să nu deblocheze nimic.
+# Regula echipei: premii fără alcool și fără reduceri la bar, deci câteva premii din specificație sunt adaptate.
+LADDERS = {
+    "easy": [
+        (0, 0, "Apă gratuită + 10 credite", "softdrink", False),
+        (5_000, 200, "Voucher mâncare 20 RON", "credits", False),
+        (25_000, 1_000, "Mocktail gratuit", "softdrink", False),
+        (100_000, 4_000, "Tricou oficial Nibiru", "merch", False),
+    ],
+    "medium": [
+        (0, 0, "15 credite", "credits", False),
+        (5_000, 250, "Răcoritoare gratuită + Fast Lane la bar", "softdrink", False),
+        (25_000, 1_200, "Voucher 75 RON + apariție garantată pe Billboard", "credits", False),
+        (100_000, 5_000, "Hanorac merch + 150 RON credit pe brățară", "merch", False),
+    ],
+    "hard": [
+        (0, 0, "Răcoritoare gratuită", "softdrink", False),
+        (10_000, 500, "100 RON credit + Skip-the-Line toată noaptea", "credits", False),
+        (50_000, 2_500, "Upgrade VIP în seara asta + Spotlight full-screen pe Billboard", "merch", False),
+        (150_000, 7_500, "Bilet GRATUIT ediția următoare + Marele premiu backstage", "ticket", True),
+    ],
+    "home": [
+        (0, 0, "Intrare la extragerea zilnică de bilete", "ticket", False),
+        (1_000, 50, "40% reducere la biletul de mâine", "ticket", False),
+        (15_000, 750, "Bilet GRATUIT mâine", "ticket", False),
+        (50_000, 2_500, "2 bilete GRATUITE (tu + un prieten)", "ticket", False),
+    ],
+}
+# (zona din /app, dificultate, titlu, format, prompt)
 DAILY_QUESTS = [
-    ("main-stage", "The 5-Second Crowd Choir", "Social Chaos",
-     "Convinge cel puțin 5 necunoscuți din jurul tău să cânte sau să strige drop-ul următor, împreună, pe cameră.",
-     "credits", "Skip-the-line la bar + puncte x2"),
-    ("main-stage", "8 PM vs. 3 AM", "Plot Twist",
-     "3 secunde la intrarea în Main Stage, fresh („diseară o iau ușor”), lipite de 3 secunde de haos la headliner.",
-     "credits", "Credite la Food Court"),
-    ("main-stage", "Shoulder POV Challenge", "Cinematic",
-     "10 secunde de panoramare cinematică de pe umerii cuiva (sau hype pentru cineva de pe umeri), pe sunetul oficial Nibiru.",
-     "softdrink", "Energizant gratuit"),
-    ("stage-b", "The Bass Face Rating", "Reaction",
-     "Filmează reacția prietenului tău la cel mai greu drop de la Stage B și dă-i notă de „bass face” de la 1 la 10, pe ecran.",
-     "softdrink", "1+1 răcoritoare la barul Stage B"),
-    ("stage-b", "Stranger Twin Handshake", "Co-op",
-     "Găsește la Stage B un necunoscut cu aceeași culoare sau același accesoriu ca tine și inventați pe loc un salut de 5 secunde.",
-     "softdrink", "2 răcoritoare, câte una pentru fiecare"),
-    ("stage-b", "Underrated Gem", "FOMO",
-     "15 secunde cu textul „Toți sunt la Main Stage, noi trăim aici”.",
-     "credits", "Puncte Rising Star x3"),
-    ("food-court", "The 10-Second Mic", "Street Interview",
-     "Întreabă 3 necunoscuți care mănâncă sau stau la coadă: „Ce scuză ai dat ca să fii aici?”",
-     "credits", "20% la food truck, în credite"),
-    ("food-court", "Bartender's Choice Roulette", "Taste Test",
-     "Cere barmanului o băutură surpriză fără alcool (sau alege o gustare la întâmplare) și filmează prima reacție, nefiltrată.",
-     "credits", "Apă + 25 RON credite la 5k vizualizări"),
-    ("food-court", "Billboard Flex", "Meta",
-     "Filmează-te arătând spre billboard-ul Nibiru din Food Court și reacționând la creatorul de pe locul 1.",
-     "credits", "Credite la bar, pe loc"),
-    ("chill-zone", "The Neon Cap Easter Egg", "Scavenger Hunt",
-     "Găsește omul de staff cu șapcă neon de lângă zona partenerilor, șoptește-i parola „PULSE” și filmează-i reacția.",
-     "merch", "Mocktail de la partener sau merch"),
-    ("chill-zone", "Rate My Festival Fit", "Fit Check",
-     "Roagă 3 oameni de pe fotolii să-ți noteze sincer ținuta de la 1 la 10, în 15 secunde.",
-     "softdrink", "Înghețată sau iced coffee"),
-    ("chill-zone", "2-Minute Recharge", "Relatable POV",
-     "Un edit dramatic de „personaj principal care se odihnește între bătălii”, întins în Chill Zone, cu haosul festivalului în spate.",
-     "merch", "Încărcare telefon + 10% la merch"),
-    ("entrance", "The Gate Transition", "Transition",
-     "Bate din palme în fața porților, în haine normale, apoi tranziție direct înăuntru, în ținută de festival.",
-     "softdrink", "Răcoritoare de bun venit"),
-    ("entrance", "Squad Introductions", "Group Trend",
-     "15 secunde de prezentare rapidă a gașcii: fiecare primește un rol de festival („cel care își pierde telefonul”, „DJ-ul”, „mama grupului”).",
-     "softdrink", "Voucher de grup: 4 răcoritoare la preț de 3"),
+    # ---- EASY ----
+    ("entrance", "easy", "How I Entered vs. How I Left", "Before/After",
+     "3 secunde la intrare, fresh, zicând „Diseară plec devreme” → tăietură bruscă la haosul de la 4 dimineața, la răsărit."),
+    ("entrance", "easy", "Sneaker Evolution", "Visual Contrast",
+     "Prim-plan cu adidașii curați la poartă, pe un sunet dramatic → tăietură la praful de după moshpit, la 3 dimineața."),
+    ("main-stage", "easy", "1 Second Per Hour", "Montage",
+     "Filmează o secundă în fiecare oră, de la 19:00 la 4:00, și arată toată transformarea nopții în 10 secunde."),
+    ("chill-zone", "easy", "Battery 100% vs. 3%", "Relatable",
+     "Telefonul la 100% și 0 poze la intrare → 5 secunde de montaj haotic → telefonul la 3% cu 200 de clipuri."),
+    ("food-court", "easy", "Squad Roles in 10s", "Group Trend",
+     "Câte 2 secunde cu fiecare prieten, cu eticheta lui pe ecran: „Dispare 3 ore”, „Mai face un rând”, „Fotograful”."),
+    # ---- MEDIUM ----
+    ("entrance", "medium", "Interview with \u201cFuture Me\u201d", "Time Capsule",
+     "La 20:00 pune-ți 3 întrebări pe cameră („Mai ai voce? Mai ai bani? L-am pierdut pe Alex?”). La 4:00 îți răspunzi singur."),
+    ("main-stage", "medium", "Same Dance, 5 Locations", "Transition",
+     "Același pas de 2 secunde în 5 locuri (poartă, coada la mâncare, Main Stage, Chill Zone, drumul spre casă), tăiat pe beat."),
+    ("stage-b", "medium", "\u201cWhere Are You?\u201d (WhatsApp POV)", "Comedy POV",
+     "10 secunde în care îți cauți prietenul prin mulțime, cu mesajele reale peste: „Sunt lângă boxa din stânga” → „CARE STÂNGA?!”"),
+    ("chill-zone", "medium", "Oscar Movie Trailer", "Cinematic",
+     "5 momente banale (pahar gol, prieten obosit pe iarbă, coada la mâncare, lasere) în slow-motion, pe muzică de trailer epic."),
+    ("food-court", "medium", "What Parents Think vs. Reality", "Plot Twist",
+     "3 secunde în care bei liniștit apă plată la o masă → tăietură direct în mijlocul unui moshpit."),
+    # ---- HARD ----
+    ("stage-b", "hard", "Pass the Beat (5 Strangers)", "Co-op Transition",
+     "Un prieten începe o mișcare, apoi 4 necunoscuți o continuă exact, într-un singur clip fluid de 10 secunde."),
+    ("main-stage", "hard", "One-Take: 20 High-Fives", "Action",
+     "O singură dublă, fără tăieturi: alergi prin mulțime și încerci 20 de high-five-uri sau ciocniri de pahare în 15 secunde."),
+    ("food-court", "hard", "Find Your Doppelg\u00e4nger", "Scavenger Hunt",
+     "Caută prin festival un necunoscut care seamănă cu tine (sau are exact aceeași ținută) și prinde reacția amândurora."),
+    ("stage-b", "hard", "0 to 100 Crowd Hype", "Social Experiment",
+     "Începe să dansezi singur într-un loc liber, cu textul „Hai să vedem câți se alătură în 15 secunde”, și filmează mulțimea care se strânge."),
+    # ---- ACASĂ (bilete) ----
+    ("home", "home", "Stuck at Home POV", "Comedy POV",
+     "Cel mai trist (sau amuzant) motiv pentru care ratezi Nibiru, pe sunetul oficial al festivalului."),
+    ("home", "home", "Living Room Rave (Duet)", "Duet",
+     "Duet cu drop-ul de la Main Stage: dansezi în pijama, în sufragerie, ca și cum ai fi în primul rând."),
+    ("home", "home", "Boss/Parents Excuse Rehearsal", "Skit",
+     "Repetă în oglindă cea mai convingătoare scuză ca să lipsești mâine de la job sau de la cursuri și să vii la Nibiru."),
 ]
 
 # creatori fictivi pentru clipurile simulate, clar marcați ca demo
@@ -161,6 +191,9 @@ class QuestRecord:
     title: str | None = None
     prompt: str | None = None
     reward_label: str | None = None
+    mode: str | None = None
+    difficulty: str | None = None
+    ladder: list | None = None  # (vizualizări, like-uri, premiu, tip, sponsor)
 
     def to_model(self, clips: list["ClipRecord"]) -> Quest:
         title, prompt = (self.title, self.prompt) if self.title and self.prompt else PROMPTS[self.zone]
@@ -188,6 +221,13 @@ class QuestRecord:
             views=int(sum(c.views for c in mine if c.status == "approved")),
             area=self.area,
             format_tag=self.format_tag,
+            mode=self.mode,
+            difficulty=self.difficulty,
+            milestones=[
+                Milestone(views=v, min_likes=lk, reward_label=label, reward_type=rt, sponsor=sp) for v, lk, label, rt, sp in self.ladder
+            ]
+            if self.ladder
+            else None,
         )
 
 
@@ -210,6 +250,8 @@ class ClipRecord:
     flag: str | None = None
     bot: bool = False
     url_hash: str | None = None
+    unlocked: list[int] = field(default_factory=list)  # treptele deblocate din scara quest-ului
+    ladder: bool = False
 
     def to_model(self) -> Clip:
         return Clip(
@@ -226,6 +268,7 @@ class ClipRecord:
             public=self.public,
             flag=self.flag,
             created_at=self.created_at,
+            unlocked=list(self.unlocked) if self.ladder and self.device_id else None,
         )
 
 
@@ -251,11 +294,15 @@ class QuestBook:
         # zona se umple și nu mută oameni în simulare. active() rămâne doar cu flash-urile.
         self.daily: dict[str, QuestRecord] = {}
         self.bonus_id = {area: _id() for area in AREAS}  # offer_id-ul premiului secret, pe zonă
+        self.qr: dict[tuple[str, str], tuple[str, str, int]] = {}  # (device, id treaptă) → (zonă, tip, expiră)
         self._seed_daily()
 
     def _seed_daily(self) -> None:
         now = self.e.now()
-        for area, title, fmt, prompt, reward_type, label in DAILY_QUESTS:
+        for area, difficulty, title, fmt, prompt in DAILY_QUESTS:
+            ladder = LADDERS[difficulty]
+            reward_type = ladder[0][3] if ladder[0][3] != "ticket" else "credits"
+            label = ladder[0][2]
             q = QuestRecord(
                 quest_id=_id(),
                 kind="daily",
@@ -274,6 +321,9 @@ class QuestBook:
                 title=title,
                 prompt=prompt,
                 reward_label=label,
+                mode="home" if area == "home" else "festival",
+                difficulty=None if difficulty == "home" else difficulty,
+                ladder=ladder,
             )
             self.daily[q.quest_id] = q
 
@@ -404,6 +454,7 @@ class QuestBook:
                 self._simulated_clip(q)
         self._grow_views()
         self._moderate()
+        self._ladders()
 
     def _simulated_clip(self, q: QuestRecord) -> None:
         handle = f"{self.rng.choice(FIRST)}.{self.rng.choice(SECOND)}{self.rng.integers(10, 99)}"
@@ -499,6 +550,7 @@ class QuestBook:
             created_at=self.e.now(),
             virality=float(self.rng.lognormal(0.3, 0.6)),
             url_hash=h,
+            ladder=bool(q.ladder),
         )
         self.url_hashes[h] = c.clip_id
         self.clips[c.clip_id] = c
@@ -514,8 +566,11 @@ class QuestBook:
         q = self.get(c.quest_id)
         c.status = "approved"
         self.e.emit("clip.approved", c.to_model().model_dump())
-        if c.device_id and q.area:
+        if c.device_id and q.area and q.area != "home":
             self._zone_bonus(c.device_id, q.area)
+        if q.ladder:  # premiile vin din scară: treapta „postat” acum, restul pe măsură ce cresc vizualizările
+            self._ladders()
+            return c
         if q.slots_used >= q.slots:
             return c
         if c.device_id and c.device_id in q.rewarded:
@@ -537,6 +592,31 @@ class QuestBook:
             self.wallet.setdefault(c.device_id, {})[q.quest_id] = item
             self.e.emit("wallet.reward", {"device_id": c.device_id, "item": item.model_dump()})
         return c
+
+    # ---------- scara de premii pe vizualizări ----------
+
+    def _ladders(self) -> None:
+        """Deblochează treptele: vizualizări ȘI like-uri peste prag. Fiecare treaptă dă un singur voucher."""
+        for c in self.clips.values():
+            if not (c.ladder and c.device_id and c.status == "approved" and c.public):
+                continue
+            q = self.get(c.quest_id)
+            for k, (views, likes, label, rtype, _sp) in enumerate(q.ladder):
+                if k in c.unlocked or c.views < views or c.likes < likes:
+                    continue
+                c.unlocked.append(k)
+                mid = f"{q.quest_id}-m{k}"
+                if mid in self.wallet.get(c.device_id, {}):
+                    continue  # alt clip al aceluiași telefon a deblocat-o deja
+                item = WalletItem(source="quest", id=mid, title=label, redeem_at=q.zone,
+                                  voucher=self._milestone_voucher(c.device_id, mid, q.zone, rtype), status="ready")
+                self.wallet.setdefault(c.device_id, {})[mid] = item
+                self.e.emit("wallet.reward", {"device_id": c.device_id, "item": item.model_dump()})
+
+    def _milestone_voucher(self, device_id: str, mid: str, zone: str, rtype: str) -> str:
+        expires = self.e.now() + QR_SECONDS
+        self.qr[(device_id, mid)] = (zone, rtype, expires)
+        return f"V1.{device_id}.{self.e.signer.sign_offer(mid, zone, zone, rtype, expires, expires, 1)}"
 
     def area_done(self, device_id: str, area: str) -> int:
         """Câte quest-uri zilnice diferite din zonă are telefonul, cu clip aprobat."""
@@ -575,6 +655,10 @@ class QuestBook:
             if item and item.status == "ready":
                 item.status = "revoked"
                 self.revoked.add(key)
+            for mid, it in self.wallet.get(c.device_id, {}).items():  # treptele din scara quest-ului
+                if mid.startswith(f"{c.quest_id}-m") and it.status == "ready":
+                    it.status = "revoked"
+                    self.revoked.add((mid, c.device_id))
             # premiul secret de zonă cade dacă nu mai are destule clipuri curate în spate
             q = self.get(c.quest_id)
             if q and q.area:
@@ -587,7 +671,7 @@ class QuestBook:
         if c.device_id or was_approved:
             self.e.log("system", f"Anti-fraudă: clipul lui @{c.creator} scos de pe ecrane ({reason}).", to=c.zone)
 
-    def demo_event(self, clip_id: str, kind: str) -> ClipRecord:
+    def demo_event(self, clip_id: str, kind: str, views: int = 0) -> ClipRecord:
         """Butoanele de demo din command center: viral, boți, șters după premiu."""
         c = self.clips[clip_id]
         if kind == "viral":
@@ -599,8 +683,19 @@ class QuestBook:
             c.likes += 35
         elif kind == "deleted":
             c.public = False
+        elif kind == "boost":  # vizualizări organice cu like-uri pe măsură: anti-frauda nu are de ce să-l prindă
+            c.views += views
+            c.likes += views * BOOST_LIKES
+            c.views_prev = c.views
         self._moderate()
+        self._ladders()
         return c
 
     def wallet_for(self, device_id: str) -> list[WalletItem]:
+        """QR-urile treptelor țin 5 minute: cât timp telefonul cere wallet-ul, primește unul proaspăt."""
+        now = self.e.now()
+        for mid, item in self.wallet.get(device_id, {}).items():
+            meta = self.qr.get((device_id, mid))
+            if meta and item.status == "ready" and meta[2] - now < QR_SECONDS - QR_REFRESH:
+                item.voucher = self._milestone_voucher(device_id, mid, meta[0], meta[1])
         return list(self.wallet.get(device_id, {}).values())

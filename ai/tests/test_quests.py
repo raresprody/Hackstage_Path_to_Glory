@@ -96,11 +96,13 @@ def test_quests_bring_people_and_reduce_abandons_on_average():
 
 def test_daily_zone_quests_are_seeded_and_survive_reset(engine):
     daily = [q for q in engine.state().quests if q.kind == "daily"]
-    assert len(daily) == 14 and {q.area for q in daily} == {"main-stage", "stage-b", "food-court", "chill-zone", "entrance"}
+    assert len(daily) == 17 and {q.area for q in daily} == {"main-stage", "stage-b", "food-court", "chill-zone", "entrance", "home"}
+    assert {q.difficulty for q in daily if q.mode == "festival"} == {"easy", "medium", "hard"}
+    assert len([q for q in daily if q.mode == "home"]) == 3 and all(len(q.milestones) == 4 for q in daily)
     assert all(q.format_tag and q.reward_type in ("softdrink", "merch", "credits") for q in daily)
     assert all(q.kind == "flash" for q in engine.quests.active())  # nu intră în limita flash-urilor
     engine.reset()
-    assert len([q for q in engine.state().quests if q.kind == "daily"]) == 14
+    assert len([q for q in engine.state().quests if q.kind == "daily"]) == 17
 
 
 def test_zone_master_bonus_after_two_quests_in_the_same_area(engine):
@@ -122,3 +124,55 @@ def test_flash_on_an_app_area_keeps_the_area_and_its_d1_zone(engine):
     q = engine.quests.create("mainstage", 30, None, 25, auto=False, area="stage-b")
     m = q.to_model([])
     assert m.kind == "flash" and m.area == "stage-b" and m.zone == "underground" and m.format_tag is None
+
+
+def _ladder_quest(engine, difficulty):
+    return next(q for q in engine.quests.daily.values() if (q.difficulty or "home") == difficulty)
+
+
+def _ladder_items(engine, dev, q):
+    return [w for w in engine.wallet(dev) if w.id.startswith(f"{q.quest_id}-m")]
+
+
+def test_milestones_need_views_and_likes_and_never_duplicate(engine):
+    q = _ladder_quest(engine, "easy")
+    dev = "dv7k2m9q"
+    c = engine.quests.submit(q.quest_id, dev, "ana.test", "https://example.test/v/1")
+    engine.quests.approve(c.clip_id)
+    assert [w.title for w in _ladder_items(engine, dev, q)] == ["Apă gratuită + 10 credite"]  # treapta „postat”
+    rec = engine.quests.clips[c.clip_id]
+    rec.views, rec.likes = 6000, 100  # destule vizualizări, prea puține like-uri
+    engine.quests._ladders()
+    assert len(_ladder_items(engine, dev, q)) == 1
+    rec.likes = 300
+    engine.quests._ladders()
+    engine.quests._ladders()
+    items = _ladder_items(engine, dev, q)
+    assert len(items) == 2 and c.to_model().unlocked == [0, 1]
+    assert engine.validate(items[1].voucher, "s1", q.zone, int(T0)).outcome == "valid"
+
+
+def test_boost_unlocks_steps_without_tripping_antifraud(engine):
+    q = _ladder_quest(engine, "hard")
+    dev = "dv7k2m9q"
+    c = engine.quests.submit(q.quest_id, dev, "ana.test", "https://example.test/v/1")
+    engine.quests.approve(c.clip_id)
+    for v in (5000, 25000, 100000):
+        engine.quests.demo_event(c.clip_id, "boost", v)
+        assert c.status == "approved" and c.flag is None
+    assert c.to_model().unlocked == [0, 1, 2]  # 130k: treapta de 150k încă blocată
+    engine.tick()
+    assert c.status == "approved"
+    engine.quests.demo_event(c.clip_id, "deleted")  # boții prind doar clipurile mici; ștergerea revocă tot
+    assert c.status == "rejected"
+    assert all(w.status == "revoked" for w in _ladder_items(engine, dev, q))
+
+
+def test_home_ladder_and_milestone_qr_lasts_five_minutes(engine):
+    q = _ladder_quest(engine, "home")
+    assert q.mode == "home" and q.zone == "mainstage"
+    dev = "dv7k2m9q"
+    c = engine.quests.submit(q.quest_id, dev, "ana.test", "https://example.test/v/1")
+    engine.quests.approve(c.clip_id)
+    [item] = _ladder_items(engine, dev, q)
+    assert engine.validate(item.voucher, "s1", "mainstage", int(T0) + 400).outcome == "expired"

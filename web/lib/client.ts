@@ -70,4 +70,6 @@ export const createQuest = (b: QuestCreate) => call<Quest>("/quests", admin(b));
 export const stopQuest = (id: string) => call<unknown>(`/quests/${id}`, admin(undefined, "DELETE"));
 export const approveClip = (id: string) => call<Clip>(`/clips/${id}/approve`, admin({}));
 export const rejectClip = (id: string) => call<Clip>(`/clips/${id}/reject`, admin({}));
-export const demoClip = (id: string, kind: "viral" | "bots" | "deleted") => call<unknown>(`/clips/${id}/demo`, admin({ kind }));
+/** boost: adaugă `views` vizualizări cu 5% like-uri (scara de premii din /app) */
+export const demoClip = (id: string, kind: "viral" | "bots" | "deleted" | "boost", views?: number) =>
+  call<unknown>(`/clips/${id}/demo`, admin(views ? { kind, views } : { kind }));

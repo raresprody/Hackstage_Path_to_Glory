@@ -17,7 +17,7 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 | `web/app/pulse-tokens.css`, `web/app/fonts.ts`, `docs/FRONTEND_DESIGN.md` | asistat (Claude Code) | sistemul de design, direcție aleasă de echipă dintre 3 drafturi |
 | `web/components/command-center/*`, `web/app/command-center/page.tsx` | asistat (Claude Code) | harta 2.5D, simularea locală, drawer-ul de control |
 | `web/components/quests/*`, `web/app/billboard`, `web/app/command-center/quests` | asistat (Claude Code) | challenge-urile TikTok pe backend-ul `ai/`, prin `web/lib`: billboard, moderare, anti-fraudă și butoanele de demo; vizualizările sunt simulate și etichetate pe ecran |
-| `web/components/pulse/FestivalZones.tsx`, `web/components/pulse/zoneCatalog.ts`, quest-urile zilnice și Zone Master Bonus din `ai/pulse/quests.py` | asistat (Claude Code) | tab-ul Quests din `/app` (Festival Zones Explorer): 14 quest-uri TikTok pe 5 zone, premii fără alcool |
+| `web/components/pulse/FestivalZones.tsx`, `web/components/pulse/zoneCatalog.ts`, quest-urile zilnice, scările de premii și Zone Master Bonus din `ai/pulse/quests.py` | asistat (Claude Code) | tab-ul Quests din `/app`: 17 quest-uri TikTok pe niveluri (Easy/Medium/Hard) și Acasă, cu scări de premii pe vizualizări, premii fără alcool |
 | `web/public/nibiru-25d.webp` | generat (Gemini) | imagine de bază pentru hartă |
 | `ai/pulse/` (simulator, motor de oferte, semnare, API), `ai/tests/`, `ai/scripts/` | asistat (Claude Code) | scris în timpul evenimentului, revizuit de echipă |
 | `docs/CONTRACTS.md`, `docs/test-vectors.json`, `docs/openapi.json` | asistat (Claude Code) / generat din cod | |

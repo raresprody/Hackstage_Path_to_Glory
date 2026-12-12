@@ -419,7 +419,7 @@ async def reject_clip(clip_id: str) -> Clip:
 async def clip_demo(clip_id: str, body: ClipEvent) -> Clip:
     """Butoanele de demo: viral, boți, șters după premiu."""
     async with lock:
-        result = _clip_action(clip_id, lambda cid: engine.quests.demo_event(cid, body.kind))
+        result = _clip_action(clip_id, lambda cid: engine.quests.demo_event(cid, body.kind, body.views))
     await flush()
     return result
 
