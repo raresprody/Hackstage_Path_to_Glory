@@ -503,8 +503,8 @@ class Engine:
         qt = self.quests.totals()
         return [
             Kpi(id="saved_sales", label="Vânzări salvate din cozi", value=round(sim.saved_ron), unit="RON"),
-            Kpi(id="queue_mainstage", label="Coada la Mainstage", value=round(float(sim.queue_minutes()[INDEX["mainstage"]]), 1), unit="min"),
-            Kpi(id="sponsor_visits", label="Vizite la Sponsor Arena", value=sim.sponsor_visits, unit="oameni"),
+            Kpi(id="queue_mainstage", label="Coada la Nibiru Arena", value=round(float(sim.queue_minutes()[INDEX["mainstage"]]), 1), unit="min"),
+            Kpi(id="sponsor_visits", label="Vizite în Pavilionul partenerilor", value=sim.sponsor_visits, unit="oameni"),
             Kpi(id="abandoned", label="Au renunțat la coadă", value=int(sim.abandoned.sum()), unit="oameni"),
             Kpi(id="claims", label="Oferte revendicate", value=sim.claims_total + sum(len(o.devices) for o in self.offers.values()), unit="vouchere"),
             Kpi(id="quest_visits", label="Oameni aduși de quest-uri în zonele goale", value=qt["visits"], unit="oameni"),

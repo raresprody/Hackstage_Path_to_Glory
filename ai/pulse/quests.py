@@ -61,7 +61,7 @@ REWARD_LABEL = {
 }
 PROMPTS = {
     "underground": ("Underground, la prima mână", "Filmează 10 secunde din fața scenei B, cu sunetul serii."),
-    "sponsor_arena": ("Arena e a ta", "Arată-ne cea mai bună mișcare din Sponsor Arena."),
+    "sponsor_arena": ("Arena e a ta", "Arată-ne cea mai bună mișcare din Pavilionul partenerilor."),
     "south_bar": ("Barul fără coadă", "Filmează-ți comanda de la South Bar, de la cerere la primul gât."),
     "mainstage": ("Din mijlocul mulțimii", "10 secunde din fața scenei principale."),
 }

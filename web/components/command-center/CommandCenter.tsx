@@ -4,6 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createQuest } from "@/lib";
+import { AiPanel } from "./AiPanel";
 import { IsoMap, type IsoMapHandle } from "./IsoMap";
 import { SectorDrawer, type ChallengeDraft } from "./SectorDrawer";
 import { walkMinutes, zone } from "./festival-map";
@@ -18,6 +19,7 @@ const clockOf = (s: number) => `${pad(Math.floor(Math.max(0, s) / 60))}:${pad(Ma
 export function CommandCenter() {
   const sim = useFestival();
   const [selected, setSelected] = useState<string | null>(null);
+  const [showAi, setShowAi] = useState(false);
   const [localChallenge, setChallenge] = useState<ChallengeBroadcast | null>(null);
   const challenge = sim.onBackend ? sim.challenge : localChallenge;
   const [now, setNow] = useState(0);
@@ -107,6 +109,10 @@ export function CommandCenter() {
           </button>
         </div>
 
+        <button type="button" className="cc-btn" aria-pressed={showAi} onClick={() => setShowAi((v) => !v)}>
+          Ce a învățat AI-ul
+        </button>
+
         <Link href="/command-center/quests" className="cc-btn">
           Challenge-uri video
         </Link>
@@ -146,6 +152,8 @@ export function CommandCenter() {
           <div className="cc-float cc-mapnote">
             <span className="pulse-chamfer pulse-chamfer--fg">Hartă generată cu AI</span>
           </div>
+
+          {showAi && <AiPanel onClose={() => setShowAi(false)} />}
 
           <AnimatePresence>
             {selected && (
