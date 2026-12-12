@@ -21,6 +21,7 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 | `docs/CONTRACTS.md`, `docs/test-vectors.json`, `docs/openapi.json` | asistat (Claude Code) / generat din cod | |
 | `ai/pulse/bandit.py`, `ai/scripts/compare_rewards.py`, `docs/results/t18-bandit.json` | asistat (Claude Code) / generat din simulare | bandit Thompson sampling (T18), rezultate pe date fictive |
 | `ai/pulse/quests.py`, `ai/scripts/compare_quests.py`, `docs/results/t31-quests.json` | asistat (Claude Code) / generat din simulare | quest-uri și anti-fraudă (T31, T22); creatori, clipuri și vizualizări fictive |
+| `ai/pulse/explain.py`, `ai/scripts/explain_demo.py`, `ai/cache/explanations.json` | asistat (Claude Code) / text generat de Claude | explicațiile din jurnal sunt conținut generat de AI și sunt etichetate în interfață |
 | `ai/pulse/forecast.py`, `ai/scripts/train_forecast.py`, `ai/scripts/compare_forecast.py`, `docs/results/t12-forecast.json`, `docs/results/summary.json` | asistat (Claude Code) / generat din simulare | prognoza LightGBM (T12) |
 | `ai/models/forecast_*.txt`, `ai/models/forecast_meta.json` | modele antrenate de noi | antrenate doar pe seri simulate (seed 100-139), fără date reale |
 
@@ -40,6 +41,7 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 | Pydantic | MIT | `ai/`, contractul (D6) |
 | NumPy | BSD-3-Clause | `ai/`, simulatorul |
 | LightGBM | MIT | `ai/`, prognoza cozilor (T12) |
+| anthropic (SDK Python) | MIT | `ai/`, explicațiile din jurnalul de decizii (T19) |
 | cryptography | Apache-2.0 / BSD | `ai/`, semnătura Ed25519 |
 | pytest, httpx | MIT, BSD-3-Clause | `ai/tests/`, doar la dezvoltare |
 | uv | MIT / Apache-2.0 | managerul de pachete Python și imaginea Docker |
@@ -69,3 +71,4 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 
 | Model | Unde | Ce face |
 |---|---|---|
+| Claude Opus 5.5 (`claude-opus-5-5`, Anthropic API) | backend, `ai/pulse/explain.py` | rescrie deciziile motorului ca explicații scurte pentru organizatori; doar în command center, etichetat „Generat de AI”; primește doar date simulate, fără date personale |

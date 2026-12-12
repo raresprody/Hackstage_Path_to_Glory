@@ -13,6 +13,7 @@ Titlurile sunt șabloane fixe (D12); textul din jurnal e tot din șablon până 
 
 from __future__ import annotations
 
+import os
 import secrets
 import string
 import time
@@ -134,6 +135,7 @@ class Engine:
         self.redeemed_total = 0
         self.quests = QuestBook(self)
         self.quests_on = True
+        self.explainer = None  # T19, pornit de API
         self.history = History()
         self.forecaster = Forecaster.load()
         # Testat pe 10 seri: ofertele declanșate de prognoză salvează mai puțin decât cele reactive
@@ -166,6 +168,8 @@ class Engine:
             offer_id=offer_id,
             text=text,
         )
+        if self.explainer is not None:
+            self.explainer.submit(entry)  # din cache pe loc, altfel în fundal
         self.decisions.appendleft(entry)
         self.emit("decision", entry.model_dump(by_alias=True))
         return entry
@@ -417,6 +421,10 @@ class Engine:
     # ---------- comenzi de simulare ----------
 
     def reset(self) -> None:
+        # Seara se reia identic (aceleași decizii, deci aceleași explicații din cache pentru demo).
+        # Cu PULSE_KEEP_LEARNING=1, bandit-ul păstrează ce a învățat de la o seară la alta.
+        if os.environ.get("PULSE_KEEP_LEARNING") != "1":
+            self.bandit = RewardBandit(policy=self.bandit.policy)
         self.sim.reset()
         self.offers.clear()
         self.decisions.clear()
