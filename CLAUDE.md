@@ -1,7 +1,7 @@
 # Nibiru Pulse — reguli pentru fiecare sesiune Claude Code
 
 Echipă de 3, hackathon HACKSTAGE, 12 dec 10:00 – 13 dec 10:00. Selecția pentru demo live: azi la 20:00, pe ce e pe `main`. Predare: 13 dec, 10:00 fix.
-Citește tot fișierul și `docs/BRIEF.md` înainte de orice modificare. Brief-ul are ideea, arhitectura și prioritățile pe ore.
+Citește tot fișierul, `docs/BRIEF.md` și `docs/DECISIONS.md` înainte de orice modificare. Brief-ul are ideea, arhitectura și prioritățile pe ore. Deciziile tehnice (ID-urile zonelor, formatul semnat, transportul, fallback-ul, dependențele) sunt în `DECISIONS.md` și nu se schimbă fără acordul celorlalți doi.
 
 ## Rolurile
 
