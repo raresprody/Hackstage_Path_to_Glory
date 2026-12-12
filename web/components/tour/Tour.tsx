@@ -51,7 +51,7 @@ const STEPS: Step[] = [
     seconds: 25,
     title: "Fanul revendică din coadă",
     say: "Omul scanează QR-ul și oferta e pe telefon. Voucherul e semnat de server și rămâne valid și fără semnal.",
-    tap: ["Apasă „Revendică voucherul”.", "Deschide Vault și arată voucherul."],
+    tap: ["Apasă „Revendică voucherul”.", "Deschide Vault și arată voucherul.", "Dacă scrie că oferta s-a terminat: „Ofertă nouă pe telefon”."],
   },
   {
     id: "scanner",
@@ -195,8 +195,10 @@ export function Tour() {
   const prepareScanner = useCallback(async () => {
     const v = (await listVault()).find((x) => x.status === "ready" && x.redeem_at);
     const before = localStorage.getItem("pulse:scanner-zone");
-    if (v?.redeem_at && v.redeem_at !== before) {
-      localStorage.setItem("pulse:scanner-zone", v.redeem_at);
+    // fără voucher: tot alegem o zonă, ca scanner-ul să nu rămână pe ecranul de alegere
+    const zone = v?.redeem_at ?? before ?? "south_bar";
+    if (zone !== before) {
+      localStorage.setItem("pulse:scanner-zone", zone);
       setVersions((x) => ({ ...x, [SCANNER.src]: (x[SCANNER.src] ?? 0) + 1 }));
     }
   }, []);
