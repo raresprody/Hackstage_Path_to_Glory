@@ -1,4 +1,4 @@
-// Geometria hărții 2.5D, în pixeli ai imaginii web/public/nibiru-25d.jpg (2000 × 1125).
+// Geometria hărții 2.5D, în pixeli ai imaginii web/public/nibiru-25d.webp (afișată la 2000 × 1125; fișierul e 2720 × 1530, aceeași compoziție).
 // Dacă se schimbă imaginea, se recalibrează doar fișierul ăsta.
 //
 // Zonele sunt generale și acoperă toată harta. Doar cele cu `simId` corespund ID-urilor

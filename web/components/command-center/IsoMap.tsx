@@ -1,6 +1,6 @@
 "use client";
 
-// Harta 2.5D: imaginea nibiru-25d.jpg plus un strat SVG cu aceleași coordonate (pixeli ai imaginii).
+// Harta 2.5D: imaginea nibiru-25d.webp plus un strat SVG cu aceleași coordonate (pixeli ai imaginii).
 // Imaginea și stratul stau în același container transformat, deci pan și zoom le mișcă împreună.
 
 import { animate, motion, useMotionValue } from "framer-motion";
@@ -19,7 +19,7 @@ type Props = {
 };
 
 const DRAWER_W = 380;
-const MAX_ZOOM = 4;
+const MAX_ZOOM = 3;
 
 export const statusOf = (o: number) => (o < 35 ? "free" : o > 75 ? "crowd" : "mid");
 const FILL = { free: "var(--pulse-free)", mid: "var(--pulse-fg-2)", crowd: "var(--pulse-crowd)" } as const;
@@ -226,7 +226,7 @@ export function IsoMap({ occ, drop, selected, onSelect, ref }: Props) {
         style={{ x, y, scale: s, width: MAP_W, height: MAP_H, transformOrigin: "0 0" }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- imaginea e baza unui strat transformat, next/image nu aduce nimic aici */}
-        <img src="/nibiru-25d.jpg" alt="" width={MAP_W} height={MAP_H} draggable={false} className="pointer-events-none block" />
+        <img src="/nibiru-25d.webp" alt="" width={MAP_W} height={MAP_H} draggable={false} className="pointer-events-none block" />
 
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} width={MAP_W} height={MAP_H} className="absolute inset-0">
           {WALKWAYS.map((w) => (

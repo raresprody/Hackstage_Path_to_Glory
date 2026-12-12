@@ -30,7 +30,7 @@ export function CommandCenter() {
           <p className="pulse-meta">Simulare locală · viteză 10x · datele sunt fictive</p>
         </div>
 
-        <div className="pulse-grid-1px min-w-0 flex-1 grid-cols-2 lg:grid-cols-4">
+        <div className="pulse-grid-1px order-last w-full grid-cols-2 sm:grid-cols-4 xl:order-none xl:w-auto xl:min-w-0 xl:flex-1">
           {kpis.map((k) => (
             <div key={k.label} className="px-4 py-2">
               <p className="pulse-meta">{k.label}</p>
