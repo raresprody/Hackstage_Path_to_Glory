@@ -180,7 +180,7 @@
 .pa-map__in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .pa-map__in img,
 .pa-map__in svg { position: absolute; inset: 0; display: block; }
-.pa-map__dim { position: absolute; inset: 0; background: var(--pulse-base); opacity: 0.35; transition: opacity 1s var(--pulse-ease); pointer-events: none; }
+.pa-map__dim { position: absolute; inset: 0; background: var(--pulse-base); opacity: 0.62; transition: opacity 1s var(--pulse-ease); pointer-events: none; }
 .pa-map[data-focus="true"] .pa-map__dim { opacity: 0.18; }
 .pa-map__target { fill: color-mix(in srgb, var(--pulse-free) 28%, transparent); stroke: var(--pulse-free); stroke-width: 3; animation: pa-target 1.6s ease-in-out infinite; }
 @keyframes pa-target { 50% { fill: color-mix(in srgb, var(--pulse-free) 12%, transparent); } }
@@ -188,7 +188,7 @@
 @keyframes pa-flow { to { stroke-dashoffset: -32; } }
 .pa-map__you { animation: pa-you 1.8s ease-out infinite; transform-origin: center; transform-box: fill-box; }
 @keyframes pa-you { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(2.4); opacity: 0; } }
-.pa-map__zone { cursor: pointer; stroke-width: 4; fill-opacity: 0.22; transition: fill-opacity var(--pulse-mid); }
+.pa-map__zone { cursor: pointer; stroke-width: 4; fill-opacity: 0.35; transition: fill-opacity var(--pulse-mid); }
 .pa-map__zone:hover,
 .pa-map__zone:focus-visible { fill-opacity: 0.55; outline: none; }
 .pa-fade { transition: opacity 0.5s var(--pulse-ease); }
@@ -409,40 +409,7 @@
 .pa-wpass--closed .pa-wpass__t { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .pa-wpass--closed[data-kind="quest"] { background: var(--pulse-free); }
 .pa-pass--ink-fg { color: var(--pulse-fg-2); }
-
-/* ---------- harta vectorială ---------- */
-.fv-bg { fill: var(--pulse-base-deep); }
-.fv-dot { fill: var(--pulse-line); }
-.fv-sea { fill: var(--pulse-base-deep); }
-.fv-wave { stroke: var(--pulse-line-strong); stroke-width: 2; }
-.fv-site { fill: var(--pulse-base); stroke: var(--pulse-line-strong); stroke-width: 3; }
-.fv-sand { fill: var(--pulse-raise); }
-.fv-path-o { fill: none; stroke: var(--pulse-line-strong); stroke-width: 28; stroke-linejoin: round; stroke-linecap: round; }
-.fv-path-i { fill: none; stroke: var(--pulse-base-deep); stroke-width: 20; stroke-linejoin: round; stroke-linecap: round; }
-.fv-zone { fill: var(--pulse-surface); stroke: var(--pulse-line-strong); stroke-width: 3; stroke-linejoin: round; }
-.fv-zone--stage { fill: var(--pulse-raise); stroke: var(--pulse-fg-2); }
-.fv-stage { fill: var(--pulse-fg-2); }
-.fv-label { font-family: var(--pulse-font-display); font-weight: 700; font-size: 22px; letter-spacing: -0.01em; fill: var(--pulse-fg-2); }
-
-.pa-map__img { filter: grayscale(0.55) brightness(0.6) contrast(1.1); }
-.pa-map__lvl { fill-opacity: 0.2; stroke-width: 3; stroke-linejoin: round; pointer-events: none; }
-.pa-map__name { font-family: var(--pulse-font-display); font-weight: 700; font-size: 26px; letter-spacing: -0.01em; paint-order: stroke; stroke: var(--pulse-base-deep); stroke-width: 8px; stroke-linejoin: round; pointer-events: none; }
-.pa-map__name[data-on="true"] { font-size: 32px; }
-.pa-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pa-seg .pa-btn[aria-pressed="true"] { background: var(--pulse-raise); box-shadow: inset 0 0 0 var(--pulse-bw-2) var(--pulse-fg); }
-
-/* ---------- harta înclinată, cu zonele ridicate ca blocuri (înălțimea = aglomerarea) ---------- */
-.pa-map__tilt { position: absolute; inset: 0; transform-origin: 50% 70%; transition: transform 0.8s var(--pulse-ease); }
-.pa-map__tilt[data-on="true"] { transform: perspective(1400px) rotateX(38deg) scale(1.25); }
-.fv-wall { stroke-width: 2; stroke-linejoin: round; }
-.fv-wall--l { filter: brightness(0.75); }
-.fv-roof { stroke-width: 3; stroke-linejoin: round; }
-.fv-prism--free .fv-wall { fill: color-mix(in srgb, var(--pulse-free) 35%, var(--pulse-base)); stroke: color-mix(in srgb, var(--pulse-free) 60%, var(--pulse-base)); }
-.fv-prism--free .fv-roof { fill: color-mix(in srgb, var(--pulse-free) 22%, var(--pulse-surface)); stroke: var(--pulse-free); }
-.fv-prism--crowd .fv-wall { fill: color-mix(in srgb, var(--pulse-crowd) 35%, var(--pulse-base)); stroke: color-mix(in srgb, var(--pulse-crowd) 60%, var(--pulse-base)); }
-.fv-prism--crowd .fv-roof { fill: color-mix(in srgb, var(--pulse-crowd) 22%, var(--pulse-surface)); stroke: var(--pulse-crowd); }
-.fv-prism--mid .fv-wall { fill: var(--pulse-raise); stroke: var(--pulse-line-strong); }
-.fv-prism--mid .fv-roof { fill: var(--pulse-surface); stroke: var(--pulse-fg-2); }
 .pa-map[data-pan="true"] { touch-action: none; cursor: grab; }
 .pa-map[data-pan="true"]:active { cursor: grabbing; }
 .pa-map__zone:focus { outline: none; }
+.pa-page[data-clean="true"] .pa-side { display: none; }

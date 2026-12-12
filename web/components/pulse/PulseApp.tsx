@@ -141,15 +141,6 @@ export function PulseApp(props: Props) {
   const [openPass, setOpenPass] = useState<string | null>(null);
   const [clipFor, setClipFor] = useState<AppChallenge | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  // harta înclinată e cea aleasă; ?map=vector sau ?map=3d pentru comparație
-  const [look, setLook] = useState<"vector" | "3d" | "tilt">("tilt");
-  useEffect(() => {
-    const t = setTimeout(() => {
-      const m = new URLSearchParams(location.search).get("map");
-      if (m === "vector" || m === "3d") setLook(m);
-    }, 0);
-    return () => clearTimeout(t);
-  }, []);
 
   const phaseRef = useRef(phase);
   useEffect(() => {
@@ -376,7 +367,6 @@ export function PulseApp(props: Props) {
   const hereZone = zones.find((z) => z.map_id === here);
   const progress = Math.min(100, Math.round((credits / nextReward.at_credits) * 100));
   const levels = Object.fromEntries(zones.map((z) => [z.map_id, levelOf(z.occupancy)]));
-  const heights = Object.fromEntries(zones.map((z) => [z.map_id, z.occupancy]));
   const zoomed = phase === "zoomed" && active ? active : null;
   const challengeAt = (id: string) => allChallenges.find((c) => c.zone === id);
   const openChallenges = allChallenges.filter((c) => !accepted[c.quest_id]).length;
@@ -422,8 +412,37 @@ export function PulseApp(props: Props) {
     incoming({ kind: "challenge", ch: c });
   };
 
+  // pentru filmări: ?clean=1 ascunde panoul din stânga; tastele O, C, R pornesc oferta, challenge-ul, reset-ul
+  const [clean, setClean] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setClean(new URLSearchParams(location.search).get("clean") === "1"), 0);
+    return () => clearTimeout(t);
+  }, []);
+  const keys = useRef({ offer: () => {}, challenge: () => {}, reset: () => {} });
+  useEffect(() => {
+    keys.current = {
+      offer: () => {
+        if (phaseRef.current === "zoomed" || phaseRef.current === "pending") phaseRef.current = "idle";
+        incoming({ kind: "offer", offer: demoOffer() });
+      },
+      challenge: sendDemoChallenge,
+      reset,
+    };
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "o") keys.current.offer();
+      if (k === "c") keys.current.challenge();
+      if (k === "r") keys.current.reset();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
-    <div className="pa-page">
+    <div className="pa-page" data-clean={clean}>
       <div className="pa-side">
         <h1 className="pulse-display">
           Ecranul <span className="pulse-accent text-free">Pulse</span>
@@ -441,17 +460,6 @@ export function PulseApp(props: Props) {
         <button type="button" className="pa-btn pa-btn--free" onClick={sendDemoChallenge}>
           Trimite un challenge acum
         </button>
-        <div className="pa-seg" role="group" aria-label="Harta">
-          <button type="button" className="pa-btn pa-btn--line" aria-pressed={look === "vector"} onClick={() => setLook("vector")}>
-            Hartă vectorială
-          </button>
-          <button type="button" className="pa-btn pa-btn--line" aria-pressed={look === "3d"} onClick={() => setLook("3d")}>
-            Imaginea 3D
-          </button>
-          <button type="button" className="pa-btn pa-btn--line" aria-pressed={look === "tilt"} onClick={() => setLook("tilt")} style={{ gridColumn: "1 / -1" }}>
-            Hartă 3D înclinată
-          </button>
-        </div>
         <button type="button" className="pa-btn pa-btn--line" onClick={reset}>
           Reset
         </button>
@@ -505,9 +513,6 @@ export function PulseApp(props: Props) {
             <section className="pa-panel" aria-label="Pulse">
               <PulseMap
                 variant="pulse"
-                look={look}
-                levels={levels}
-                heights={heights}
                 here={here}
                 focus={
                   zoomed
@@ -675,7 +680,7 @@ export function PulseApp(props: Props) {
 
           {tab === "zone" && (
             <section className="pa-panel" aria-label="Zone">
-              <PulseMap variant="zones" look={look} heights={heights} here={here} levels={levels} onZone={openZone} selected={sheet} />
+              <PulseMap variant="zones" here={here} levels={levels} onZone={openZone} selected={sheet} />
               <DragSheet detent={detent} onDetent={setDetent} bottomInset={TAB_H} label={sheetZone ? sheetZone.name : "Zone"}>
                 {sheetZone ? (
                   <ZoneDetail
