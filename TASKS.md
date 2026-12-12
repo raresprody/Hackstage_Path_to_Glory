@@ -19,7 +19,7 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 | T06 | `/display/[zona]`: ecranul de lângă coadă — timpul de așteptare aici, zona liberă recomandată și drumul până acolo, QR mare cu oferta, se schimbă live | FE | | TODO | | |
 | T07 | `/app`: tab Acasă (ofertă activă, zonele cu timpul de așteptare), scanare QR de pe display, Vault cu zona unde se folosește voucherul | FE | | TODO | | |
 | T08 | `/scanner`: zona scanner-ului aleasă la pornire, cameră, validare offline, refuz pentru vouchere din altă zonă, stoc, comutator „Offline mode”, coadă de sincronizare | FE | | TODO | | logica de validare vine din `web/lib` (T05) |
-| T09 | `/command-center` v1: harta pe zone cu densitatea live | FE | | TODO | | |
+| T09 | `/command-center` v1: harta pe zone cu densitatea live | FE | Prody | DOING | 11:51 | hartă 2.5D pe imaginea generată, branch `t09-harta-25d` |
 | T10 | Backend mereu pornit: Railway sau Cloudflare Tunnel permanent, URL fix, variabile în Vercel | OPS | | TODO | | trebuie să meargă fără nimeni lângă laptop |
 
 ## Faza 2 — dovada că merge (14:00–18:30)
