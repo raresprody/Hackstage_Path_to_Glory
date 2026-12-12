@@ -72,7 +72,7 @@ class DecisionEntry(BaseModel):
 class Kpi(BaseModel):
     id: Literal[
         "saved_sales", "queue_mainstage", "sponsor_visits", "abandoned", "claims",
-        "quest_visits", "ugc_clips", "ugc_views", "ugc_cpm",
+        "quest_visits", "ugc_clips", "ugc_views", "ugc_cpm", "forecast_error",
     ]
     label: str
     value: float
@@ -163,6 +163,16 @@ class WalletItem(BaseModel):
     status: Literal["ready", "redeemed", "revoked"]
 
 
+class ZoneForecast(BaseModel):
+    """Prognoza pentru o zonă (T12), din modelul LightGBM."""
+
+    zone: ZoneId
+    queue_15: float = Field(description="coada estimată peste 15 minute de festival, în minute")
+    queue_30: float
+    occupancy_15: float
+    occupancy_30: float
+
+
 class State(BaseModel):
     now: int
     sim_time: str
@@ -175,6 +185,7 @@ class State(BaseModel):
     walk_minutes: dict[str, int] = Field(description='cheie "mainstage>south_bar"')
     bandit: list[BanditArm] = Field(default_factory=list, description="T18, doar pentru command center")
     quests: list[Quest] = Field(default_factory=list, description="quest-urile active (T31)")
+    forecast: list[ZoneForecast] = Field(default_factory=list, description="prognoza pe zone (T12)")
 
 
 class Validation(BaseModel):

@@ -55,6 +55,7 @@ while engine.sim.minute < NIGHT_MINUTES - 1:
             "kpis": {k.id: k.value for k in st.kpis},
             "offers": [o.offer_id for o in st.offers],
             "quests": [q.quest_id for q in st.quests],
+            "forecast": {f.zone: [f.queue_15, f.occupancy_15] for f in st.forecast},
         })
 
 scenario = {

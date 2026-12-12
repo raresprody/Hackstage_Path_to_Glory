@@ -23,7 +23,8 @@ from typing import Callable
 import numpy as np
 
 from .bandit import RewardBandit
-from .models import BanditArm, DecisionEntry, Kpi, Offer, State, ValidationResult, WalletItem, Zone
+from .forecast import Forecaster, History
+from .models import BanditArm, DecisionEntry, ZoneForecast, Kpi, Offer, State, ValidationResult, WalletItem, Zone
 from .quests import QuestBook
 from .signing import Signer, parse_voucher, verify
 from .sim import ActiveOffer, FestivalSim
@@ -133,6 +134,13 @@ class Engine:
         self.redeemed_total = 0
         self.quests = QuestBook(self)
         self.quests_on = True
+        self.history = History()
+        self.forecaster = Forecaster.load()
+        # Testat pe 10 seri: ofertele declanșate de prognoză salvează mai puțin decât cele reactive
+        # (docs/results/t12-forecast.json), așa că prognoza doar avertizează în command center.
+        self.use_forecast = False
+        self._warned: dict[str, int] = {}
+        self.forecast_now: dict[str, dict[str, float]] = {}
 
     # ---------- utilitare ----------
 
@@ -181,6 +189,10 @@ class Engine:
         """Un minut de festival: simulare, revendicări simulate, expirări, autopilot."""
         live = self.active_offers()
         res = self.sim.step([o.sim for o in live if o.sim])
+        self.history.push(self.sim.occupancy(), self.sim.queue_minutes(), self.sim.queue_lengths())
+        if self.forecaster is not None:
+            self.forecast_now = self.forecaster.predict(self.sim.minute, self.history)
+            self._early_warnings()
         for o in live:
             accepted = res.claims.get(o.offer_id, 0)
             o.claimed += accepted
@@ -214,22 +226,43 @@ class Engine:
 
     # ---------- decizia ----------
 
+    def _early_warnings(self) -> None:
+        """Avertizare în jurnal când prognoza vede o coadă care încă nu există (o dată la 20 de minute pe zonă)."""
+        qmin = self.sim.queue_minutes()
+        for i, zd in enumerate(ZONES):
+            q15 = self.forecast_now.get(zd.id, {}).get("queue_15", 0.0)
+            if q15 >= SOURCE_QUEUE_MIN and qmin[i] < SOURCE_QUEUE_MIN * 0.6:
+                if self.sim.minute - self._warned.get(zd.id, -999) >= 20:
+                    self._warned[zd.id] = self.sim.minute
+                    self.log(
+                        "engine",
+                        f"Prognoză: la {zd.name} coada e acum de {qmin[i]:.0f} min, dar peste 15 min va fi de "
+                        f"aproximativ {q15:.0f} min. Pregătiți barul; oferta pleacă atunci când coada apare.",
+                        frm=zd.id,
+                    )
+
     def plan(self) -> list[OfferRecord]:
         qmin = self.sim.queue_minutes()
         qlen = self.sim.queue_lengths()
         occ = self.sim.occupancy()
+        # Cu prognoza (T12): ne uităm și la ce va fi peste 15 minute, ca oferta să plece înainte de coadă
+        # și să nu trimitem oameni într-o zonă care se umple între timp.
+        f = self.forecast_now if self.use_forecast else {}
+        q15 = np.array([f.get(z.id, {}).get("queue_15", 0.0) for z in ZONES])
+        o15 = np.array([f.get(z.id, {}).get("occ_15", 0.0) for z in ZONES])
+        q_eff, occ_eff = np.maximum(qmin, q15), np.maximum(occ, o15)
         busy_screens = {o.shown_at for o in self.active_offers()}
         made = []
-        for s in np.argsort(-qmin):
+        for s in np.argsort(-q_eff):
             src = ZONES[s].id
-            if qmin[s] < SOURCE_QUEUE_MIN or src in busy_screens:
+            if q_eff[s] < SOURCE_QUEUE_MIN or src in busy_screens:
                 continue
             best = None
             for t, zd in enumerate(ZONES):
-                if t == s or occ[t] >= TARGET_MAX_OCC:
+                if t == s or occ_eff[t] >= TARGET_MAX_OCC:
                     continue
                 walk = walk_minutes(src, zd.id)
-                gain = qmin[s] - walk - qmin[t]
+                gain = q_eff[s] - walk - q_eff[t]
                 free = self.free_spots(zd.id)
                 if gain < MIN_GAIN or free < MIN_STOCK:
                     continue
@@ -253,7 +286,12 @@ class Engine:
             o = self.create(src, tgt, reward, stock, auto=True)
             self.log(
                 "engine",
-                f"{NAME[src]}: coadă de {qmin[s]:.0f} min. {NAME[tgt]} e la {occ[INDEX[tgt]]:.0%}, "
+                (
+                    f"{NAME[src]}: coadă de {qmin[s]:.0f} min acum, prognoza dă {q15[s]:.0f} min peste 15 min. "
+                    if qmin[s] < SOURCE_QUEUE_MIN
+                    else f"{NAME[src]}: coadă de {qmin[s]:.0f} min. "
+                )
+                + f"{NAME[tgt]} e la {occ[INDEX[tgt]]:.0%}, "
                 f"cu {free} locuri libere și {walk} min de mers. Pe ecranele din {NAME[src]}: "
                 f"„{TITLES[reward]}”, {stock} bucăți, valabil doar la {NAME[tgt]}. "
                 f"Fiecare om câștigă cam {gain:.0f} min.{why}",
@@ -385,6 +423,9 @@ class Engine:
         self.used.clear()
         self.redeemed_total = 0
         self.quests.reset()
+        self.history.clear()
+        self.forecast_now = {}
+        self._warned = {}
         self.outbox.clear()
         self.emit("sim.reset", {"sim_time": sim_clock(0)})
         self.log("system", "Simularea a pornit de la 18:00.")
@@ -458,6 +499,19 @@ class Engine:
             Kpi(id="ugc_clips", label="Clipuri aprobate", value=qt["clips"], unit="clipuri"),
             Kpi(id="ugc_views", label="Vizualizări (simulate)", value=qt["views"], unit="vizualizări"),
             Kpi(id="ugc_cpm", label="Cost la 1.000 de vizualizări", value=qt["cpm"], unit="RON"),
+        ] + self._forecast_kpi()
+
+    def _forecast_kpi(self) -> list[Kpi]:
+        if self.forecaster is None:
+            return []
+        m = self.forecaster.metrics["queue_15"]
+        return [
+            Kpi(
+                id="forecast_error",
+                label=f"Eroarea prognozei cozii la 15 min (doar programul: {m['mae_schedule']} min)",
+                value=m["mae_model"],
+                unit="min",
+            )
         ]
 
     def state(self) -> State:
@@ -473,6 +527,16 @@ class Engine:
             walk_minutes=walk_table(),
             bandit=[BanditArm(**a) for a in self.bandit.snapshot()],
             quests=self.quests.quest_models(),
+            forecast=[
+                ZoneForecast(
+                    zone=z,
+                    queue_15=round(v["queue_15"], 1),
+                    queue_30=round(v["queue_30"], 1),
+                    occupancy_15=round(v["occ_15"], 3),
+                    occupancy_30=round(v["occ_30"], 3),
+                )
+                for z, v in self.forecast_now.items()
+            ],
         )
 
     def wallet(self, device_id: str) -> list[WalletItem]:
