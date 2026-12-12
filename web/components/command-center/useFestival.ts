@@ -18,7 +18,8 @@ const mapIdOf = (wire: string) => ZONES.find((z) => z.simId === wire)?.id ?? wir
 const WHO: Record<string, LogEntry["who"]> = { engine: "Autopilot", operator: "Operator", system: "Sistem" };
 
 /** Rulează o comandă de admin; la 401/403 cere token-ul o dată și reîncearcă. */
-async function admin<T>(fn: () => Promise<T>): Promise<T> {
+/** Rulează o comandă de admin; la 401/403 cere token-ul o dată și reîncearcă. */
+export async function admin<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (e) {

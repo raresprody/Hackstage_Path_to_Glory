@@ -16,7 +16,8 @@ import { OfferTicket } from "./OfferTicket";
 import { PulseLogo, PulseWordmark } from "./PulseLogo";
 import { PulseMap, type MapLevel } from "./PulseMap";
 
-export type ClaimResult = "ok" | "soldout" | "error";
+/** local = ofertă demo, voucherul rămâne doar pe telefon; error = backend-ul n-a răspuns, nu dăm voucher */
+export type ClaimResult = "ok" | "soldout" | "local" | "error";
 export type ClipResult = { ok: true; demo?: boolean } | { ok: false; message: string };
 
 type Props = {
@@ -39,6 +40,9 @@ type Props = {
   demoChallenge: DemoAppChallenge;
   /** pornește singur oferta demo după câteva secunde, dacă nu vine alta */
   autoDemo?: boolean;
+  /** butoanele din panoul de prezentare: pe backend lansează oferta/challenge-ul real; false = folosește demo-ul */
+  onSendOffer?: () => Promise<boolean>;
+  onSendChallenge?: () => Promise<boolean>;
 };
 
 type Phase = "idle" | "incoming" | "offer" | "claiming" | "zoomed" | "pending";
@@ -111,7 +115,7 @@ function useNow() {
 }
 
 export function PulseApp(props: Props) {
-  const { credits, nextReward, zones, here: startHere, liveOffer = null, challenges = [], vault = [], onClaim, onSubmitClip, demo, demoChallenge, autoDemo = true } = props;
+  const { credits, nextReward, zones, here: startHere, liveOffer = null, challenges = [], vault = [], onClaim, onSubmitClip, demo, demoChallenge, autoDemo = true, onSendOffer, onSendChallenge } = props;
 
   const demoOffer = useCallback((): AppOffer => {
     const { expires_in_s, ...rest } = demo;
@@ -193,7 +197,12 @@ export function PulseApp(props: Props) {
       setItem(null);
       return;
     }
-    if (res === "error" || !onClaim) addLocalVoucher(o);
+    if (res === "error") {
+      say("Nu am putut revendica acum. Încearcă din nou.");
+      setPhase("offer");
+      return;
+    }
+    if (res === "local" || !onClaim) addLocalVoucher(o);
     setOpenPass(o.offer_id);
     setActive(item);
     later(() => {
@@ -245,7 +254,8 @@ export function PulseApp(props: Props) {
     setHere(startHere);
   };
 
-  const sendDemoChallenge = () => {
+  const sendDemoChallenge = async () => {
+    if (onSendChallenge && (await onSendChallenge().catch(() => false))) return;
     const c = makeDemoChallenge();
     setLocalChallenges((l) => [c, ...l]);
     if (phaseRef.current === "zoomed" || phaseRef.current === "pending") setPhase("idle");
@@ -316,11 +326,12 @@ export function PulseApp(props: Props) {
   }, [incoming]);
 
   // oferta și challenge-urile din date: fiecare apare o singură dată
+  // dacă pe ecran e alt overlay, oferta așteaptă până se închide (phase în dependențe)
   useEffect(() => {
     if (!liveOffer || seen.current.has(liveOffer.offer_id)) return;
     const t = setTimeout(() => incoming({ kind: "offer", offer: liveOffer }), 0);
     return () => clearTimeout(t);
-  }, [liveOffer, incoming]);
+  }, [liveOffer, incoming, phase]);
   useEffect(() => {
     if (phase !== "idle") return;
     const fresh = [...localChallenges, ...challenges].find((c) => !seen.current.has(c.quest_id) && c.expires_at_ms > Date.now());
@@ -398,7 +409,16 @@ export function PulseApp(props: Props) {
         <button
           type="button"
           className="pa-btn pa-btn--pop"
-          onClick={() => {
+          onClick={async () => {
+            if (onSendOffer && (await onSendOffer().catch(() => false))) {
+              // vine prin backend, ca pe orice telefon; închidem overlay-ul curent ca să apară imediat
+              if (phaseRef.current !== "claiming") {
+                phaseRef.current = "idle";
+                setPhase("idle");
+                setItem(null);
+              }
+              return;
+            }
             if (phaseRef.current === "zoomed" || phaseRef.current === "pending") phaseRef.current = "idle";
             incoming({ kind: "offer", offer: demoOffer() });
           }}

@@ -4,7 +4,8 @@
 // Fără backend, web/lib rulează scenariul demo; dacă nici acela nu răspunde, rămân datele mock.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ApiError, claimOffer, saveToVault, submitClip, useDeviceId, usePulse, useVault, type Quest } from "@/lib";
+import { ApiError, claimOffer, createOffer, createQuest, saveToVault, submitClip, useDeviceId, usePulse, useVault, type Quest } from "@/lib";
+import { admin } from "@/components/command-center/useFestival";
 import { MAP_ZONE, ZONE_NAMES, type AppChallenge, type AppOffer, type AppZone, type DemoAppChallenge, type DemoAppOffer, type VaultEntry } from "@/data/mockPulseData";
 import { PulseApp, type ClaimResult, type ClipResult } from "./PulseApp";
 
@@ -107,7 +108,8 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
           return "ok";
         }
         // oferta tocmai a ieșit din stare: backend-ul decide (voucher semnat sau 409), nu punem un voucher nesemnat
-        if (view.source !== "live" || !deviceId) return "error"; // oferta demo locală
+        if (view.source !== "live") return "local"; // ofertă demo: voucherul rămâne pe telefon
+        if (!deviceId) return "error";
         const r = await claimOffer(o.offer_id, deviceId);
         await saveToVault({ source: "offer", id: r.offer.offer_id, title: r.offer.title, redeem_at: r.offer.redeem_at, voucher: r.voucher, status: "ready" });
         return "ok";
@@ -134,6 +136,24 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
     [state, view.source, deviceId],
   );
 
+  // panoul de prezentare (desktop): pe backend trimite oferta/challenge-ul real în zona cea mai liberă
+  const freest = useCallback(() => {
+    const zs = state?.zones ?? [];
+    return [...zs].sort((a, b) => a.occupancy - b.occupancy)[0]?.id;
+  }, [state]);
+  const onSendOffer = useCallback(async () => {
+    const to = freest();
+    if (view.source !== "live" || !to) return false;
+    await admin(() => createOffer({ redeem_at: to, reward_type: "softdrink", limit: 200 }));
+    return true;
+  }, [view.source, freest]);
+  const onSendChallenge = useCallback(async () => {
+    const to = freest();
+    if (view.source !== "live" || !to) return false;
+    await admin(() => createQuest({ zone: to, minutes: 30, reward_type: "merch", slots: 20 }));
+    return true;
+  }, [view.source, freest]);
+
   return (
     <PulseApp
       credits={credits}
@@ -147,7 +167,9 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
       onSubmitClip={onSubmitClip}
       demo={demo}
       demoChallenge={demoChallenge}
-      autoDemo={!liveOffer}
+      autoDemo={!liveOffer && view.source !== "live"}
+      onSendOffer={onSendOffer}
+      onSendChallenge={onSendChallenge}
     />
   );
 }
