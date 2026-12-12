@@ -50,7 +50,7 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 | T22 | Antifraudă la quest-uri (link duplicat, conturi multiple) | AI | Prody | DONE | 13:45 | în backend, branch `t31-quests` |
 | T31 | Quest-uri în backend: motorul lansează quest-ul în zona goală odată cu oferta, clipuri (simulate + trimise din `/app`), moderare, vizualizări, premii non-alcoolice ca vouchere semnate, KPI vizite aduse în zonele goale, WS pentru billboard | AI | Prody | DONE | 13:45 | leagă MVP-ul lui Sebastian (`tiktok-pulse/`) de `ai/`; branch `t31-quests` |
 | T23 | `/app`: onboarding în 3 pași, header cu credite și bară de progres | FE | | TODO | | |
-| T24 | Offline complet: service worker, Vault și scanner în Airplane Mode | OPS | | TODO | | |
+| T24 | Offline complet: service worker, Vault și scanner în Airplane Mode | OPS | Prody | DOING | 16:40 | |
 | T25 | Agent pentru organizatori, cu reguli de siguranță vizibile | AI | | TODO | | bonus, doar dacă e timp |
 
 ## Faza 5 — prezentare și predare (până la 10:00)
