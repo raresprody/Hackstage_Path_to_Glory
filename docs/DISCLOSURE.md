@@ -8,12 +8,15 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 |---|---|---|
 | Claude Code | generare și refactorizare de cod | toată echipa |
 | Gemini (generare de imagini) | planșa de concept pentru identitatea vizuală (logo, bilet, badge-uri), folosită doar ca referință; nu e inclusă în produs | FE |
+| Gemini (generare de imagini) | `web/public/nibiru-25d.webp`, harta 2.5D ilustrativă a festivalului, pornită de la harta oficială Nibiru 2026; e etichetată în interfață ca generată cu AI | Prody |
 
 ## Părți generate sau asistate de AI
 
 | Fișier sau modul | Generat / asistat | Note |
 |---|---|---|
 | `web/app/pulse-tokens.css`, `web/app/fonts.ts`, `docs/FRONTEND_DESIGN.md` | asistat (Claude Code) | sistemul de design, direcție aleasă de echipă dintre 3 drafturi |
+| `web/components/command-center/*`, `web/app/command-center/page.tsx` | asistat (Claude Code) | harta 2.5D, simularea locală, drawer-ul de control |
+| `web/public/nibiru-25d.webp` | generat (Gemini) | imagine de bază pentru hartă |
 
 ## Biblioteci și componente open source
 
@@ -22,6 +25,10 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 | Space Grotesk (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | titluri și cifre, `web/app/fonts.ts` |
 | Plus Jakarta Sans (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | textul interfeței, `web/app/fonts.ts` |
 | Space Mono (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | coduri de voucher și ceasuri, `web/app/fonts.ts` |
+| Next.js | MIT | aplicația web |
+| React | MIT | aplicația web |
+| Tailwind CSS | MIT | stiluri |
+| Framer Motion | MIT | pan, zoom și animațiile din `/command-center` și `/app` |
 
 ## Ghiduri de design consultate (fără cod copiat)
 
@@ -41,6 +48,7 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 
 | Material | Folosit pentru |
 |---|---|
+| Harta oficială Nibiru 2026 ([nibiru.net/harta](https://nibiru.net/harta)) | pozițiile și numele zonelor (Nibiru Arena, Central Stage, Berăria, Piațeta) și referință pentru imaginea 2.5D |
 
 ## Modele AI apelate în produs
 

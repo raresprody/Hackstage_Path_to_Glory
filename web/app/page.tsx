@@ -1,0 +1,14 @@
+import Link from "next/link";
+
+export default function Home() {
+  return (
+    <main className="flex min-h-dvh flex-col justify-center gap-6 p-6">
+      <h1 className="pulse-display text-7xl">
+        Coada are un vecin <span className="pulse-accent">gol</span>
+      </h1>
+      <Link href="/command-center" className="w-fit border border-line-strong px-4 py-2 hover:bg-raise">
+        Command center
+      </Link>
+    </main>
+  );
+}
