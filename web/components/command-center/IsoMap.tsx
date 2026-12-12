@@ -299,6 +299,7 @@ export function IsoMap({ occ, drop, selected, onSelect, ref }: Props) {
                 top: z.center[1] + (above ? -34 : 34),
                 transform: `translate(-50%, ${above ? "-100%" : "0"})`,
                 borderColor: selected === z.id ? "var(--pulse-fg)" : "var(--pulse-line-strong)",
+                borderWidth: selected === z.id ? "var(--pulse-bw-2)" : "var(--pulse-bw)",
                 borderRadius: "var(--pulse-radius-2)",
               }}
             >

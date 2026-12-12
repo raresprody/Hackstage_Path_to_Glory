@@ -7,7 +7,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ZONES, walkMinutes, zone } from "@/components/command-center/festival-map";
-import { lastOffer, subscribe, type OfferBroadcast } from "@/components/command-center/pulse-bus";
+import { lastOffer, subscribe, type ChallengeBroadcast, type OfferBroadcast } from "@/components/command-center/pulse-bus";
 import type { AppChallenge, AppOffer, AppZone, DemoAppChallenge, DemoAppOffer, VaultEntry } from "@/data/mockPulseData";
 import { QrMark, seedOf } from "./codes";
 import { DragSheet, type Detent } from "./DragSheet";
@@ -79,6 +79,21 @@ function fromBus(d: OfferBroadcast): AppOffer {
     stock: d.stock,
     expires_at_ms: d.expires_at * 1000,
     code: codeOf(d.offer_id),
+  };
+}
+
+function challengeFromBus(d: ChallengeBroadcast): AppChallenge {
+  return {
+    quest_id: d.quest_id,
+    title: d.title,
+    prompt: d.prompt,
+    hashtag: d.hashtag,
+    host: d.host,
+    zone: mapIdOf(d.zone),
+    reward_label: d.reward_label,
+    reward_type: d.reward_type,
+    slots_left: d.slots,
+    expires_at_ms: d.expires_at * 1000,
   };
 }
 
@@ -266,6 +281,23 @@ export function PulseApp(props: Props) {
     const first = last && last.expires_at * 1000 > Date.now() ? setTimeout(() => incoming({ kind: "offer", offer: fromBus(last) }), 0) : undefined;
     const off = subscribe((m) => {
       if (m.type === "offer.created") incoming({ kind: "offer", offer: fromBus(m.data) });
+      if (m.type === "quest.created") {
+        const c = challengeFromBus(m.data);
+        setLocalChallenges((l) => [c, ...l.filter((x) => x.quest_id !== c.quest_id)]);
+        if (phaseRef.current === "zoomed" || phaseRef.current === "pending") phaseRef.current = "idle";
+        incoming({ kind: "challenge", ch: c });
+      }
+      if (m.type === "quest.expired") {
+        setLocalChallenges((l) => l.filter((x) => x.quest_id !== m.data.quest_id));
+        const p = phaseRef.current;
+        if (p === "offer" || p === "pending" || p === "incoming") {
+          setItem((it) => {
+            if (!it || idOf(it) !== m.data.quest_id) return it;
+            setPhase("idle");
+            return null;
+          });
+        }
+      }
       if (m.type === "offer.expired") {
         const p = phaseRef.current;
         if (p === "offer" || p === "pending" || p === "incoming") {
@@ -291,11 +323,11 @@ export function PulseApp(props: Props) {
   }, [liveOffer, incoming]);
   useEffect(() => {
     if (phase !== "idle") return;
-    const fresh = challenges.find((c) => !seen.current.has(c.quest_id) && c.expires_at_ms > Date.now());
+    const fresh = [...localChallenges, ...challenges].find((c) => !seen.current.has(c.quest_id) && c.expires_at_ms > Date.now());
     if (!fresh) return;
     const t = setTimeout(() => incoming({ kind: "challenge", ch: fresh }), 1500);
     return () => clearTimeout(t);
-  }, [challenges, incoming, phase]);
+  }, [challenges, localChallenges, incoming, phase]);
 
   // demo: dacă nu vine nimic în 4,5 secunde, pornește oferta din mock
   useEffect(() => {

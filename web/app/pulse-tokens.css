@@ -185,10 +185,35 @@ body {
 }
 .pulse-grid-1px > *:hover::after { opacity: 1; }
 
-/* Badge de acreditare: colțuri tăiate la 45°, contur 1px, interior TRANSPARENT
+/* Badge de acreditare: colțuri tăiate la 45°, contur, interior TRANSPARENT
    (merge peste base, deep, raise sau hârtia biletului fără pete).
-   Conturul = border 1px + 4 diagonale desenate cu gradiente în colțuri; clip-path taie colțurile.
-   Culoarea vine din currentColor: .pulse-chamfer--free { color: var(--pulse-free); }
+   Conturul = border + 4 diagonale desenate cu gradiente în colțuri; clip-path taie colțurile.
+   Culoarea vine din currentColor. */
+.pulse-chamfer {
+  --c: 8px;
+  --x: calc(50% - 1px);
+  --y: calc(50% + 1px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: var(--pulse-bw) solid currentColor;
+  font-family: var(--pulse-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  background:
+    linear-gradient(to bottom right, #0000 var(--x), currentColor var(--x) var(--y), #0000 var(--y)) top left / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(to bottom left, #0000 var(--x), currentColor var(--x) var(--y), #0000 var(--y)) top right / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(to bottom left, #0000 var(--x), currentColor var(--x) var(--y), #0000 var(--y)) bottom left / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(to bottom right, #0000 var(--x), currentColor var(--x) var(--y), #0000 var(--y)) bottom right / var(--c) var(--c) no-repeat border-box;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+.pulse-chamfer--free { color: var(--pulse-free); }
+.pulse-chamfer--fg { color: var(--pulse-fg-2); }
 .pulse-chamfer--crowd { color: var(--pulse-crowd); }
 .pulse-chamfer--pop { color: var(--pulse-pop); }
 .pulse-chamfer--ink { color: var(--pulse-on-color); } /* pe hârtia biletului */
