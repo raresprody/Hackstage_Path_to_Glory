@@ -12,6 +12,12 @@ export default function Home() {
       <Link href="/command-center" className="w-fit border border-line-strong px-4 py-2 hover:bg-raise">
         Command center
       </Link>
+      <Link href="/display" className="w-fit border border-line-strong px-4 py-2 hover:bg-raise">
+        Ecranele de lângă coadă
+      </Link>
+      <Link href="/scanner" className="w-fit border border-line-strong px-4 py-2 hover:bg-raise">
+        Scanner
+      </Link>
     </main>
   );
 }

@@ -45,6 +45,8 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 | anthropic (SDK Python) | MIT | `ai/`, explicațiile din jurnalul de decizii (T19) |
 | @noble/ed25519 | MIT | `web/lib`, verificarea voucherelor în browser, offline (T05) |
 | openapi-typescript | MIT | `web/lib/api-types.ts`, generat din `docs/openapi.json` (doar la dezvoltare) |
+| qrcode (+ @types/qrcode) | MIT | `web/components/pulse/Qr.tsx`: QR-ul real al voucherului din Vault și QR-ul de pe `/display` (T06) |
+| jsqr | Apache-2.0 | `/scanner`: citirea QR-ului din camera telefonului (T08) |
 | cryptography | Apache-2.0 / BSD | `ai/`, semnătura Ed25519 |
 | pytest, httpx | MIT, BSD-3-Clause | `ai/tests/`, doar la dezvoltare |
 | uv | MIT / Apache-2.0 | managerul de pachete Python și imaginea Docker |

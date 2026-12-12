@@ -1,5 +1,7 @@
+import { Qr } from "./Qr";
+
 // Codul de bare de pe cotor și QR-ul din Vault, desenate din codul voucherului.
-// QR-ul de aici e doar forma vizuală: payload-ul semnat (V1.<device>.<P1…>) îl codifică web/lib (OPS).
+// Fără voucher semnat (ofertele demo), QR-ul rămâne doar formă vizuală.
 
 const rng = (seed: number) => {
   let s = seed % 2147483647 || 1;
@@ -25,7 +27,15 @@ export function Barcode({ seed, className }: { seed: number; className?: string 
   );
 }
 
-export function QrMark({ seed, label }: { seed: number; label: string }) {
+/** QR-ul din Vault: dacă avem voucherul semnat (V1.…), e un QR real, scanabil de /scanner. */
+export function QrMark({ seed, label, value }: { seed: number; label: string; value?: string }) {
+  if (value?.startsWith("V1.")) {
+    return (
+      <div className="pa-qr">
+        <Qr value={value} label={label} />
+      </div>
+    );
+  }
   const N = 25;
   const r = rng(seed);
   const cells: [number, number][] = [];
