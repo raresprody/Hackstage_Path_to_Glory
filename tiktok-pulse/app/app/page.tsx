@@ -19,6 +19,8 @@ export default function ParticipantApp() {
   const [submitFor, setSubmitFor] = useState<Quest | null>(null);
   const [toast, setToast] = useState<{ text: string; tone: "ok" | "bad" | "info" } | null>(null);
   const [qrFor, setQrFor] = useState<string | null>(null);
+  // pe backend voucherul e deja semnat; fereastra de 5 minute o ținem pe telefon
+  const [localUntil, setLocalUntil] = useState<Record<string, number>>({});
   const seenTicker = useRef<string | null>(null);
 
   useEffect(() => {
@@ -82,7 +84,7 @@ export default function ParticipantApp() {
 
   return (
     <Shell>
-      <ModeSwitch mode={me.mode} onChange={setMode} />
+      {state.source !== "backend" && <ModeSwitch mode={me.mode} onChange={setMode} />}
       <Header state={state} meId={me.id} />
 
       {me.banned && (
@@ -101,7 +103,10 @@ export default function ParticipantApp() {
         <WalletTab
           vouchers={myVouchers}
           now={now}
-          onShow={setQrFor}
+          onShow={(id) => {
+            if (state.source === "backend") setLocalUntil((m) => ({ ...m, [id]: m[id] && m[id] > Date.now() ? m[id] : Date.now() + 5 * 60_000 }));
+            setQrFor(id);
+          }}
           onResult={(text, tone) => setToast({ text, tone })}
         />
       )}
@@ -146,7 +151,14 @@ export default function ParticipantApp() {
           }}
         />
       )}
-      {qrFor && <QrModal voucher={myVouchers.find((v) => v.id === qrFor)} now={now} onClose={() => setQrFor(null)} />}
+      {qrFor && (
+        <QrModal
+          voucher={myVouchers.find((v) => v.id === qrFor)}
+          until={localUntil[qrFor]}
+          now={now}
+          onClose={() => setQrFor(null)}
+        />
+      )}
 
       {toast && (
         <div
@@ -516,10 +528,10 @@ function WalletTab({
   );
 }
 
-function QrModal({ voucher, now, onClose }: { voucher?: Voucher; now: number; onClose: () => void }) {
+function QrModal({ voucher, until, now, onClose }: { voucher?: Voucher; until?: number; now: number; onClose: () => void }) {
   if (!voucher) return null;
-  const left = (voucher.activeUntil ?? 0) - now;
-  const live = voucher.status === "active" && voucher.token && left > 0;
+  const left = (voucher.activeUntil ?? until ?? 0) - now;
+  const live = (voucher.status === "active" || (voucher.status === "ready" && !!until)) && voucher.token && left > 0;
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div
@@ -589,7 +601,9 @@ function SubmitModal({
 
   const demoLink = () => {
     const id = "7512" + String(Math.floor(Math.random() * 1e15)).padStart(15, "0");
-    setUrl(`https://www.tiktok.com/@${handle}/video/${id}`);
+    // pe backend contul „tu” nu are încă handle: inventăm unul de demo, fictiv
+    const h = handle && handle !== "tu" ? handle : localStorage.getItem("pulse-handle") || `fan.pulse${Math.floor(Math.random() * 90 + 10)}`;
+    setUrl(`https://www.tiktok.com/@${h}/video/${id}`);
   };
 
   const submit = async () => {

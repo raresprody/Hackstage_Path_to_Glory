@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { API, actBackend, useBackendLive } from "./backend";
 import { RISING_MAX_FOLLOWERS } from "./config";
 import type { PublicState, Submission, User } from "./types";
 
-/** Starea live: SSE, iar dacă pică, polling la 2 secunde. */
-export function useLive() {
+/** Starea live din store-ul demo: SSE, iar dacă pică, polling la 2 secunde. */
+function useDemoLive() {
   const [state, setState] = useState<PublicState | null>(null);
   const [mode, setMode] = useState<"sse" | "poll" | "connecting">("connecting");
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -52,6 +53,10 @@ export function useLive() {
   return { state, mode };
 }
 
+/** Sursa se alege la build: NEXT_PUBLIC_PULSE_API setată = backend-ul echipei (ai/), altfel datele demo. */
+export const useLive = API ? useBackendLive : useDemoLive;
+export const IS_BACKEND = !!API;
+
 export function useNow(ms = 1000) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -62,6 +67,7 @@ export function useNow(ms = 1000) {
 }
 
 export async function act<T = unknown>(name: string, body: Record<string, unknown> = {}) {
+  if (API) return (await actBackend(name, body)) as { ok: boolean; result?: T; error?: string; checks?: Record<string, boolean> };
   const r = await fetch("/api/action/" + name, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

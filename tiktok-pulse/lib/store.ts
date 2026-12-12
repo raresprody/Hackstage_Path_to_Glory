@@ -149,7 +149,7 @@ function evaluateAll(silent = false) {
         const title = home ? t.rewardHome : t.reward;
         s.vouchers.push({
           id: uid("v"), userId: u.id, submissionId: sub.id, kind, title, ticket: home,
-          where: home ? TICKET_GATE : t.level === 1 ? "Orice bar sau Food Court" : t.level === 2 ? "Standul de merch" : "Info Point VIP",
+          where: home ? TICKET_GATE : t.level === 1 ? "Food Court" : t.level === 2 ? "Standul de merch" : "Info Point VIP",
           valueRon: home ? t.valueRonHome : t.valueRon, status: "ready", createdAt: Date.now(),
         });
         if (!silent) {
@@ -199,8 +199,8 @@ function evaluateQuestRewards(silent: boolean) {
         const home = u.mode === "home";
         s.vouchers.push({
           id: uid("v"), userId: u.id, submissionId: sub.id, kind: "cross", key, ticket: home,
-          title: home ? "Bilet gratuit" : "Upgrade VIP sau voucher 50 RON la bar",
-          where: home ? TICKET_GATE : "Info Point VIP sau orice bar", valueRon: home ? 300 : 50,
+          title: home ? "Bilet gratuit" : "Upgrade VIP sau 50 de credite la Food Court",
+          where: home ? TICKET_GATE : "Info Point VIP sau Food Court", valueRon: home ? 300 : 50,
           status: "ready", createdAt: Date.now(),
         });
         if (!silent && home) tick("ticket", `💌 @${u.handle} a câștigat un BILET GRATUIT cu „Send Me to Nibiru”!`);
@@ -254,6 +254,7 @@ export function getState(): PublicState {
     hashtag: HASHTAG,
     appUserId: APP_USER_ID,
     homeUserId: HOME_USER_ID,
+    source: "demo",
     tiers: TIERS,
     users: s.users,
     quests: s.quests,
@@ -307,7 +308,7 @@ export async function submitVideo(input: { userId: string; questId: string; url:
   if (!parsed) throw new ApiError(400, "Link invalid. Formatul e tiktok.com/@cont/video/123…");
   if (s.submissions.some((x) => x.videoId === parsed.videoId)) throw new ApiError(409, "Clipul a fost deja trimis.");
 
-  const meta = await fetchMeta(input.url, `${q.title} 🌊 ${HASHTAG} #BeachPlease`);
+  const meta = await fetchMeta(input.url, `${q.title} 🌊 ${HASHTAG}`);
   const checks = {
     format: true,
     public: meta.ok,

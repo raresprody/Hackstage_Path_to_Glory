@@ -104,7 +104,7 @@ export function buildSeed(now = Date.now()): SeedData {
     return {
       id: "s" + n, userId, questId, videoId,
       url: `https://www.tiktok.com/@${handle}/video/${videoId}`,
-      caption: `POV: Beach, Please! 🌊 ${HASHTAG} #BeachPlease`,
+      caption: `POV: prima seară la festival 🌊 ${HASHTAG}`,
       views, likes, viewsHourAgo: Math.round(views * (1 - hourGain)), status, isPublic: true, botFlag: false,
       source: "demo", createdAt: now - minsAgo * MIN, ...extra,
     };

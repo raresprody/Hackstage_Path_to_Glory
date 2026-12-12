@@ -5,7 +5,8 @@ import {
   ScanLine, ShieldAlert, Ticket, Trash2, TrendingUp, Video, X, Zap,
 } from "lucide-react";
 import { ZONES } from "@/lib/config";
-import { act, fmt, mmss, short, useLive, useNow } from "@/lib/live";
+import { BACKEND_ZONES } from "@/lib/backend";
+import { IS_BACKEND, act, fmt, mmss, short, useLive, useNow } from "@/lib/live";
 import type { PublicState, ZoneId } from "@/lib/types";
 
 export default function Admin() {
@@ -73,7 +74,10 @@ export default function Admin() {
           </div>
           <span className={`chip ${mode === "sse" ? "bg-lime/10 text-lime" : "bg-gold/10 text-gold"}`}>
             <span className={`h-1.5 w-1.5 animate-pulse rounded-full ${mode === "sse" ? "bg-lime" : "bg-gold"}`} />
-            {mode === "sse" ? "Live · SSE" : mode === "poll" ? "Live · polling 2s" : "conectare…"}
+            {mode === "sse" ? (IS_BACKEND ? "Live · WebSocket" : "Live · SSE") : mode === "poll" ? "Live · polling" : "conectare…"}
+          </span>
+          <span className={`chip ${IS_BACKEND ? "bg-primary/10 text-primary" : "bg-white/5 text-white/50"}`}>
+            {IS_BACKEND ? `Backend ai/ · ${state.simTime ?? ""}` : "Date demo"}
           </span>
           <div className="flex-1" />
           <a href="/app" target="_blank" className="pill-ghost px-4 py-2">/app <ExternalLink className="h-3.5 w-3.5" /></a>
@@ -180,7 +184,7 @@ function Simulator({ state, run }: { state: PublicState; run: Run }) {
               <TrendingUp className="h-4 w-4" /> Viral Spike
             </button>
           </SimCard>
-          <SimCard
+          {!IS_BACKEND && <SimCard
             n={2} color="text-lav" icon={<Home className="h-5 w-5" />} title="Simulate Home Ticket Win"
             desc="Duce un clip filmat acasă la 16.000 vizualizări / 1.100 like-uri. Bilet gratuit cu QR în /app (modul Acasă) și anunț pe billboard."
           >
@@ -190,7 +194,7 @@ function Simulator({ state, run }: { state: PublicState; run: Run }) {
             <button className="pill w-full bg-accent text-white shadow-glow-accent" onClick={() => run("sim-home-win", { submissionId: homeSel }, "Bilet câștigat de acasă!")}>
               <Home className="h-4 w-4" /> Home Ticket Win
             </button>
-          </SimCard>
+          </SimCard>}
           <SimCard
             n={3} color="text-danger" icon={<Trash2 className="h-5 w-5" />} title={`Simulate „Post & Delete”`}
             desc="Clipurile contului devin private pe TikTok. La „Activează la bar” verificarea pică: QR refuzat, cont suspendat."
@@ -203,7 +207,7 @@ function Simulator({ state, run }: { state: PublicState; run: Run }) {
                 </option>
               ))}
             </select>
-            <button className="pill w-full bg-danger text-black" onClick={() => run("sim-post-delete", { userId: delSel }, "Clipuri șterse. Acum încearcă activarea în /app.")}>
+            <button className="pill w-full bg-danger text-black" onClick={() => run("sim-post-delete", { userId: delSel, submissionId: state.submissions.filter((x) => x.userId === delSel).sort((a, b) => b.createdAt - a.createdAt)[0]?.id ?? "" }, "Clipuri șterse. Acum încearcă activarea în /app.")}>
               <Trash2 className="h-4 w-4" /> Post &amp; Delete
             </button>
           </SimCard>
@@ -327,7 +331,9 @@ function Moderation({ state, run }: { state: PublicState; run: Run }) {
 
 function BarValidator({ state, now, run }: { state: PublicState; now: number; run: Run }) {
   const [token, setToken] = useState("");
-  const active = state.vouchers.filter((v) => v.status === "active" && (v.activeUntil ?? 0) > now);
+  const active = IS_BACKEND
+    ? state.vouchers.filter((v) => v.status === "ready" && v.token)
+    : state.vouchers.filter((v) => v.status === "active" && (v.activeUntil ?? 0) > now);
   return (
     <Panel id="bar" title="Validare la bar" icon={<ScanLine className="h-4 w-4 text-sky" />}>
       <p className="text-xs text-white/35">
@@ -422,7 +428,7 @@ function FlashLauncher({ state, now, run }: { state: PublicState; now: number; r
       <div className="grid gap-2 md:grid-cols-2">
         <input className="input md:col-span-2" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Titlu" />
         <select className="input" value={zone} onChange={(e) => setZone(e.target.value as ZoneId)}>
-          {Object.entries(ZONES).filter(([id]) => id !== "home").map(([id, z]) => <option key={id} value={id}>{z.name}</option>)}
+          {Object.entries(ZONES).filter(([id]) => (IS_BACKEND ? BACKEND_ZONES.includes(id as ZoneId) : id !== "home")).map(([id, z]) => <option key={id} value={id}>{z.name}</option>)}
         </select>
         <input className="input" type="number" min={1} value={slots} onChange={(e) => setSlots(Number(e.target.value))} />
         <input className="input md:col-span-2" value={reward} onChange={(e) => setReward(e.target.value)} placeholder="Recompensă" />

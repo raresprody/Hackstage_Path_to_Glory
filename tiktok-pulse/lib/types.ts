@@ -130,6 +130,8 @@ export interface PublicState {
   hashtag: string;
   appUserId: string;
   homeUserId: string;
+  source?: "demo" | "backend"; // de unde vin datele
+  simTime?: string; // ora din festival, doar pe backend
   tiers: Tier[];
   users: User[];
   quests: Quest[];

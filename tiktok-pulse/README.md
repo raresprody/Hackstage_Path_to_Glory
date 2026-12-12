@@ -2,7 +2,7 @@
 
 Atât festivalierii, cât și cei rămași acasă devin promotori TikTok ai festivalului. Clipurile aprobate urcă pe ecranul gigant din Food Court, iar vizualizările reale (verificate anti-boți) deblochează recompense: la festival reduceri la bar, merch sau VIP, iar acasă reduceri la bilet și bilete gratuite pentru a doua zi.
 
-> Concept HACKSTAGE, nu produs oficial Nibiru sau Beach, Please!. Toți creatorii, clipurile și cifrele sunt fictive.
+> Concept HACKSTAGE, nu produs oficial al organizatorilor. Toți creatorii, clipurile și cifrele sunt fictive.
 
 ## Pornire
 
@@ -28,6 +28,10 @@ Pe alt telefon din aceeași rețea: `npm run dev -- -H 0.0.0.0`, apoi `http://<i
 
 Nu are nevoie de bază de date sau chei. Datele stau în memoria serverului și pornesc din `lib/seed.ts`. Butonul **Reset demo** din `/admin` le readuce la starea inițială.
 
+## Pe backend-ul echipei
+
+Cu `NEXT_PUBLIC_PULSE_API=http://localhost:8000` în `.env.local`, ecranele citesc din FastAPI-ul din `ai/` în loc de datele demo. Detaliile, ce se mapează și ce lipsește sunt în [INTEGRATION.md](INTEGRATION.md).
+
 ## Demo de 3 minute pentru juriu
 
 Deschide `/billboard` pe ecranul mare, `/app` pe telefon și `/admin` pe laptop.
@@ -38,7 +42,7 @@ Deschide `/billboard` pe ecranul mare, `/app` pe telefon și `/admin` pe laptop.
 4. **Voucher dinamic.** În `/app` → Wallet → „Activează la bar”. Serverul verifică din nou clipul și dă un QR valid 5 minute, cu numărătoare inversă. În `/admin` → „Validare la bar” → „Scanează” (sau lipești codul). A doua scanare e refuzată.
 5. **Post & Delete.** În simulator apasă „Post & Delete” pe `@andreea.vibes`, apoi în `/app` încearcă să activezi alt voucher. Verificarea pică: voucherele se anulează, contul e suspendat și dispare de pe billboard. Apare în „Anti-fraudă”.
 6. **Home Ticket Win.** Comută `/app` pe „🏠 Acasă”. În simulator apasă „Home Ticket Win” pe clipul `@maria.home` (16.000 vizualizări / 1.100 like-uri). Maria primește „Bilet gratuit” din Living Room Rave și „50% reducere la bilet” din Tier 1, iar billboard-ul o pune în spotlight cu „Filmat de acasă”. În Wallet, „Revendică biletul” dă un QR de 5 minute pentru poartă. Cardul „Bilete Acasă → Festival” din `/admin` crește.
-7. **Send Me to Nibiru.** Din modul Acasă, trimite quest-ul cross cu un prieten etichetat (de ex. `@andreea.vibes`). La 2.000 de vizualizări, cel de acasă primește bilet gratuit, iar cel de la festival primește VIP sau 50 RON la bar.
+7. **Send Me to Nibiru.** Din modul Acasă, trimite quest-ul cross cu un prieten etichetat (de ex. `@andreea.vibes`). La 2.000 de vizualizări, cel de acasă primește bilet gratuit, iar cel de la festival primește VIP sau 50 de credite la Food Court.
 8. **Bot Attack.** Alege `@radu.drops` și apasă „Bot Attack” (+40.000 vizualizări, 35 de like-uri). Clipul e marcat, dispare de pe billboard și pierde premiile.
 9. **Flash Quest.** Din „Lansează Flash Quest” trimiți o provocare de 30 de minute pentru o zonă goală. Apare pe telefoane (notificare + countdown) și pe billboard.
 
@@ -52,7 +56,7 @@ Stilul vizual e inspirat de [Open-Generative-AI](https://github.com/Anil-matcha/
 
 - **Un singur backend** în rutele API Next.js (`app/api/*`), cu un store în memorie (`lib/store.ts`).
 - **Sincronizare live prin Server-Sent Events** (`/api/stream`): la fiecare schimbare, toate ecranele primesc starea nouă. Dacă SSE pică, clientul trece pe polling la 2 secunde.
-- **Praguri duble pentru premii:** Tier 1 = 10k vizualizări și 500 like-uri, Tier 2 = 50k și 2.500, Tier 3 = 200k și 10.000. La festival premiile sunt 50 RON la bar, merch și VIP Backstage. Acasă sunt 50% reducere la bilet, bilet gratuit și abonament pentru ediția următoare.
+- **Praguri duble pentru premii:** Tier 1 = 10k vizualizări și 500 like-uri, Tier 2 = 50k și 2.500, Tier 3 = 200k și 10.000. La festival premiile sunt 50 de credite la Food Court, merch și VIP Backstage. Acasă sunt 50% reducere la bilet, bilet gratuit și abonament pentru ediția următoare.
 - **Quest-uri:** la festival sunt Stranger Twin, 8 PM vs. 3 AM, 10-Second Mic, Sponsor Easter Egg și Flash Quest. Acasă sunt Stuck at Home POV, Living Room Rave (40% la 1k, bilet gratuit la 15k) și Fit Check fără bilet. Send Me to Nibiru leagă cele două moduri. Quest-urile de festival dau recompensa imediat, iar cele de acasă dau premii la praguri sau prin tragere zilnică.
 - **Fără alcool în quest-uri:** regulamentul echipei cere recompense non-alcoolice, deci băuturile din spec au devenit răcoritoare, mocktail și bere fără alcool.
 - **Anti-boți:** un clip e blocat dacă like-urile sunt sub 2% din vizualizări (de la 5.000 de vizualizări în sus), sau dacă un salt brusc de peste 5.000 de vizualizări vine cu sub 2% like-uri.

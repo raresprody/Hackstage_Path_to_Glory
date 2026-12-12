@@ -116,7 +116,7 @@ export default function Billboard() {
                 <div className="flex max-w-[14vw] flex-col gap-[0.4vw]">
                   <span className="text-[1.6vw] font-black uppercase leading-tight">Scanează și dă follow</span>
                   <span className="text-[1vw] text-white/50">
-                    +{short(spotlight.sub.views - spotlight.sub.viewsHourAgo)} vizualizări în ultima oră
+                    +{short(spotlight.sub.views - spotlight.sub.viewsHourAgo)} vizualizări {state.source === "backend" ? "în ultimul minut de festival" : "în ultima oră"}
                   </span>
                 </div>
               </div>
@@ -128,7 +128,7 @@ export default function Billboard() {
 
         <Board
           title="Rising Stars"
-          subtitle="sub 5.000 de urmăritori"
+          subtitle={state.source === "backend" ? "creatori noi" : "sub 5.000 de urmăritori"}
           icon={<TrendingUp className="h-[1.6vw] w-[1.6vw] text-lime" />}
           rows={rising}
           accent="text-lime"
@@ -150,7 +150,7 @@ export default function Billboard() {
         </div>
       </footer>
       <span className="absolute bottom-[0.3vw] right-[1.6vw] text-[0.6vw] text-white/20">
-        Concept HACKSTAGE · creatori fictivi · doar clipuri aprobate de moderare
+        Concept HACKSTAGE · creatori fictivi · vizualizări simulate · doar clipuri aprobate de moderare
       </span>
     </main>
   );
@@ -186,7 +186,7 @@ function Board({
                 )}
               </span>
               <span className="text-[0.85vw] text-white/35">
-                {showFollowers ? `${fmt(r.user.followers)} urmăritori` : `${short(r.sub.likes)} like-uri`}
+                {showFollowers && r.user.followers > 0 ? `${fmt(r.user.followers)} urmăritori` : `${short(r.sub.likes)} like-uri`}
               </span>
             </div>
             <Counter value={r.sub.views} className="font-mono text-[1.5vw] font-bold text-sky" />

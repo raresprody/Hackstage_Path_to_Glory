@@ -46,7 +46,7 @@ export default function Launcher() {
         {/* hero */}
         <section className="flex flex-col items-center gap-6 text-center">
           <span className="chip border border-primary/20 bg-primary/10 text-primary">
-            <Sparkles className="h-3 w-3" /> Beach, Please! · Costinești · Demo Launcher
+            <Sparkles className="h-3 w-3" /> HACKSTAGE · Entertainment 2.0 · Demo Launcher
           </span>
           <h1 className="h-display max-w-4xl text-5xl leading-[0.95] md:text-8xl">
             Nibiru <span className="grad-text">Pulse</span>
@@ -126,7 +126,7 @@ export default function Launcher() {
 
         <footer className="flex items-center justify-center gap-2 text-xs text-white/30">
           <ShieldCheck className="h-3.5 w-3.5" />
-          Concept HACKSTAGE, nu produs oficial Nibiru sau Beach, Please!. Creatorii și cifrele sunt fictive.
+          Concept HACKSTAGE, nu produs oficial al organizatorilor. Creatorii și cifrele sunt fictive.
         </footer>
       </div>
     </main>

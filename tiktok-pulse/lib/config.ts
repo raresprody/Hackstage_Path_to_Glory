@@ -11,7 +11,7 @@ export const PAID_CPM_RON = Number(process.env.PAID_CPM_RON ?? 30);
 
 // Același prag, premiu diferit pentru cine e acasă (bilete în loc de vouchere de bar).
 export const TIERS: Tier[] = [
-  { level: 1, views: 10_000, likes: 500, reward: "Voucher 50 RON mâncare / bar", valueRon: 50, rewardHome: "50% reducere la bilet", valueRonHome: 150 },
+  { level: 1, views: 10_000, likes: 500, reward: "50 de credite la Food Court", valueRon: 50, rewardHome: "50% reducere la bilet", valueRonHome: 150 },
   { level: 2, views: 50_000, likes: 2_500, reward: "Merch oficial gratuit", valueRon: 120, rewardHome: "Bilet gratuit", valueRonHome: 300 },
   { level: 3, views: 200_000, likes: 10_000, reward: "VIP Backstage", valueRon: 600, rewardHome: "Abonament ediția următoare", valueRonHome: 900 },
 ];
