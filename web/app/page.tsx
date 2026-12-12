@@ -18,6 +18,12 @@ export default function Home() {
       <Link href="/scanner" className="w-fit border border-line-strong px-4 py-2 hover:bg-raise">
         Scanner
       </Link>
+      <Link href="/command-center/quests" className="w-fit border border-line-strong px-4 py-2 hover:bg-raise">
+        Challenge-uri TikTok
+      </Link>
+      <Link href="/billboard" className="w-fit border border-line-strong px-4 py-2 hover:bg-raise">
+        Billboard
+      </Link>
     </main>
   );
 }

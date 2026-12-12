@@ -119,6 +119,26 @@ class Quest(BaseModel):
     visits: int = Field(description="oameni aduși în zonă de quest (estimare din simulare)")
     clips: int
     views: int
+    area: str | None = Field(
+        default=None,
+        description="zona din /app (entrance, main-stage, stage-b, food-court, chill-zone, home); doar la quest-urile zilnice",
+    )
+    format_tag: str | None = Field(default=None, description="formatul TikTok (POV, Montage...); doar la quest-urile zilnice")
+    mode: Literal["festival", "home"] | None = Field(default=None, description="festival sau acasă (bilete); doar la quest-urile zilnice")
+    difficulty: Literal["easy", "medium", "hard"] | None = Field(default=None, description="doar la quest-urile zilnice")
+    milestones: list["Milestone"] | None = Field(
+        default=None, description="scara de premii pe vizualizări: 4 trepte, prima = postat (clip aprobat)"
+    )
+
+
+class Milestone(BaseModel):
+    """O treaptă din scara de premii a unui quest. Like-urile minime țin vizualizările cumpărate afară."""
+
+    views: int
+    min_likes: int
+    reward_label: str
+    reward_type: Literal["softdrink", "merch", "credits", "ticket"]
+    sponsor: bool = False
 
 
 class Clip(BaseModel):
@@ -137,6 +157,9 @@ class Clip(BaseModel):
     public: bool = Field(description="false = șters sau făcut privat după trimitere")
     flag: str | None = Field(description="motivul anti-fraudă, dacă există")
     created_at: int
+    unlocked: list[int] | None = Field(
+        default=None, description="indicii treptelor deblocate din scara quest-ului (doar clipurile din /app, la quest-uri cu scară)"
+    )
 
 
 class ClipSubmit(BaseModel):
@@ -150,10 +173,16 @@ class QuestCreate(BaseModel):
     minutes: int = Field(default=30, ge=5, le=120, description="minute de festival")
     reward_type: QuestReward | None = None
     slots: int = Field(default=50, ge=1, le=500)
+    area: Literal["main-stage", "stage-b", "food-court", "chill-zone", "entrance"] | None = Field(
+        default=None, description="zona din /app unde apare flash-ul; trebuie să fie pe aceeași zonă D1 ca `zone`"
+    )
 
 
 class ClipEvent(BaseModel):
-    kind: Literal["viral", "bots", "deleted"]
+    kind: Literal["viral", "bots", "deleted", "boost"]
+    views: int = Field(default=0, ge=0, le=1_000_000, description="doar la boost: vizualizări adăugate, cu 5% like-uri")
+
+
 
 
 class WalletItem(BaseModel):

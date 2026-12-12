@@ -4,9 +4,10 @@
 // Fără backend, web/lib rulează scenariul demo; dacă nici acela nu răspunde, rămân datele mock.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ApiError, claimOffer, createOffer, createQuest, saveToVault, submitClip, useDeviceId, usePulse, useVault, type Quest } from "@/lib";
+import { ApiError, claimOffer, createOffer, createQuest, getClips, saveToVault, submitClip, syncWallet, useDeviceId, usePulse, usePulseMessages, useVault, type PulseMessage, type Quest } from "@/lib";
 import { admin } from "@/components/command-center/useFestival";
 import { MAP_ZONE, ZONE_NAMES, type AppChallenge, type AppOffer, type AppZone, type DemoAppChallenge, type DemoAppOffer, type VaultEntry } from "@/data/mockPulseData";
+import { demoZoneQuests, type AreaId, type ClipState, type Difficulty, type QuestProgress, type ZoneQuest } from "./zoneCatalog";
 import { PulseApp, type ClaimResult, type ClipResult } from "./PulseApp";
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
 };
 
 const mapId = (wire: string) => MAP_ZONE[wire as keyof typeof MAP_ZONE] ?? wire;
+const hostOf = (wire: string) => ZONE_NAMES[wire as keyof typeof ZONE_NAMES] ?? wire;
+const RANK: Record<ClipState, number> = { approved: 3, pending: 2, rejected: 1 };
 
 /** termenele vin în timpul serverului (state.now); pe telefon le ținem în ceasul local */
 function useSkew(now: number | undefined) {
@@ -38,6 +41,57 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
   const state = view.state;
   const skew = useSkew(state?.now);
   const deadline = useCallback((at: number) => Math.round((at + skew) * 1000), [skew]);
+
+  // Premiile din challenge-uri: aprobat → apare în Vault, clip șters sau marcat de anti-fraudă → anulat.
+  // Pe lângă mesajele WS, verificăm wallet-ul la 10 s, ca să nu pierdem nimic dacă WS-ul a căzut o clipă.
+  const onClip = useCallback(
+    (m: PulseMessage) => {
+      if ((m.type === "clip.flagged" || m.type === "clip.approved") && deviceId && m.data.device_id === deviceId) void syncWallet(deviceId);
+    },
+    [deviceId],
+  );
+  usePulseMessages(onClip);
+  useEffect(() => {
+    if (!deviceId || view.source !== "live") return;
+    const t = setInterval(() => void syncWallet(deviceId), 10_000);
+    return () => clearInterval(t);
+  }, [deviceId, view.source]);
+
+  // Clipurile mele, pentru starea quest-urilor din zone și Zone Master Bonus.
+  const [myClips, setMyClips] = useState<Record<string, QuestProgress>>({});
+  const loadMine = useCallback(async () => {
+    if (!deviceId) return;
+    try {
+      const list = await getClips({ status: "all", device_id: deviceId, limit: 200 });
+      const out: Record<string, QuestProgress> = {};
+      for (const c of list) {
+        const st = c.status as ClipState;
+        const prev = out[c.quest_id];
+        if (!prev || RANK[st] > RANK[prev.status] || (st === prev.status && c.views > prev.views))
+          out[c.quest_id] = { status: st, views: c.views, likes: c.likes, unlocked: c.unlocked ?? [] };
+      }
+      setMyClips(out);
+    } catch {
+      // fără backend rămâne ce știm
+    }
+  }, [deviceId]);
+  useEffect(() => {
+    if (!deviceId || view.source !== "live") return;
+    const first = setTimeout(() => void loadMine(), 0);
+    const t = setInterval(() => void loadMine(), 3_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(t);
+    };
+  }, [deviceId, view.source, loadMine]);
+  const onMine = useCallback(
+    (m: PulseMessage) => {
+      if (m.type === "sim.reset") setMyClips({});
+      if ((m.type === "clip.created" || m.type === "clip.approved" || m.type === "clip.flagged") && deviceId && m.data.device_id === deviceId) void loadMine();
+    },
+    [deviceId, loadMine],
+  );
+  usePulseMessages(onMine);
 
   const zones = useMemo<AppZone[]>(() => {
     if (!state) return mockZones;
@@ -68,8 +122,9 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
   const challenges = useMemo<AppChallenge[]>(() => {
     if (!state?.quests?.length) return [];
     return state.quests
-      .filter((q: Quest) => q.active && q.slots_used < q.slots)
+      .filter((q: Quest) => q.active && q.kind !== "daily" && q.slots_used < q.slots)
       .map((q: Quest) => ({
+        area: q.area ?? null,
         quest_id: q.quest_id,
         title: q.title,
         prompt: q.prompt,
@@ -82,6 +137,34 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
         expires_at_ms: deadline(q.ends_at),
       }));
   }, [state, deadline]);
+
+  // Quest-urile zilnice pe zonele din /app; fără backend, catalogul demo cu aceleași texte.
+  const zoneQuests = useMemo<ZoneQuest[]>(() => {
+    const daily = (state?.quests ?? []).filter((q: Quest) => q.kind === "daily" && q.active && q.area);
+    if (!daily.length) return view.source === "live" ? [] : demoZoneQuests(mapId, hostOf);
+    return daily.map((q: Quest) => ({
+      quest_id: q.quest_id,
+      title: q.title,
+      prompt: q.prompt,
+      hashtag: q.hashtag,
+      host: hostOf(q.zone),
+      zone: mapId(q.zone),
+      reward_label: q.reward_label,
+      reward_type: q.reward_type,
+      slots_left: q.slots - q.slots_used,
+      expires_at_ms: deadline(q.ends_at),
+      area: q.area as AreaId,
+      format_tag: q.format_tag ?? "",
+      mode: q.mode ?? "festival",
+      difficulty: (q.difficulty ?? null) as Difficulty | null,
+      milestones: q.milestones ?? [],
+    }));
+  }, [state, view.source, deadline]);
+
+  // „Claim QR”: QR-ul unei trepte ține 5 minute, așa că cerem wallet-ul acum, ca să-l avem proaspăt
+  const onClaimStep = useCallback(async () => {
+    if (deviceId) await syncWallet(deviceId);
+  }, [deviceId]);
 
   const entries = useMemo<VaultEntry[]>(
     () =>
@@ -162,6 +245,9 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
       here={here}
       liveOffer={liveOffer}
       challenges={challenges}
+      zoneQuests={zoneQuests}
+      progress={view.source === "live" ? myClips : undefined}
+      onClaimStep={onClaimStep}
       vault={entries}
       onClaim={onClaim}
       onSubmitClip={onSubmitClip}

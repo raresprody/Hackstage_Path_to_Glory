@@ -173,6 +173,36 @@ Un telefon primește cel mult un premiu pe quest. La scanare, un premiu revocat 
 
 **WalletItem:** `{source: "offer" | "quest", id, title, redeem_at, voucher, status: "ready" | "redeemed" | "revoked"}`.
 
+**Quest-uri zilnice pe zonele din /app (Festival Zones Explorer).** Câmpuri noi pe `Quest`, opționale (`null` la flash), deci clienții vechi nu se schimbă:
+
+| Câmp | Ce e |
+|---|---|
+| `area` | zona din /app: `main-stage`, `stage-b`, `food-court`, `chill-zone`, `entrance` |
+| `format_tag` | formatul TikTok: `POV`, `Street Interview`, `Transition`, `Co-op`... |
+
+- **14 quest-uri `kind: "daily"`**, create la pornire și după `/sim/reset`, cu titlu, prompt și `reward_label` proprii. Premiile rămân `softdrink`, `merch` sau `credits`, fără alcool.
+- **Zona D1 a fiecărei zone din /app** (`zone`, unde se validează premiul): `main-stage` → `mainstage`, `stage-b` → `underground`, `food-court` → `south_bar`, `chill-zone` → `sponsor_arena`, `entrance` → `mainstage`. D1 rămâne neschimbat.
+- **Separat de flash-uri:** nu intră în limita de 2 flash-uri active, nu se opresc când zona se umple, nu mută oameni în simulare și nu se pot opri din command center. `GET /quests` și `State.quests` le întorc după flash-uri.
+- **Zone Master Bonus:** când același telefon are clipuri aprobate pe 2 quest-uri zilnice diferite din aceeași zonă, primește în wallet „Premiu secret de zonă” (`merch`, voucher P1 cu un `offer_id` propriu zonei). Dacă un clip care îl susține e marcat de anti-fraudă, premiul secret e revocat și el.
+- **`POST /quests` primește opțional `area`** (una din cele 5 zone din /app): flash-ul apare pe cardul zonei, iar `zone` se ia din maparea de mai sus. Fără `area`, totul merge ca înainte.
+- **`GET /clips` primește opțional `device_id`**: /app își citește doar clipurile lui, pentru progresul pe zone.
+
+**Quest-uri pe niveluri și scări de premii (adăugat, totul opțional, clienții vechi merg neschimbat).**
+
+| Unde | Câmp nou | Ce e |
+|---|---|---|
+| `Quest` | `mode` | `festival` sau `home` (Acasă, bilete) |
+| `Quest` | `difficulty` | `easy`, `medium`, `hard`; `null` la Acasă și la flash |
+| `Quest` | `milestones` | 4 trepte `{views, min_likes, reward_label, reward_type, sponsor}`; `reward_type` poate fi și `ticket` |
+| `Clip` | `unlocked` | indicii treptelor deblocate (doar clipurile din /app, la quest-uri cu scară) |
+| `ClipEvent` | `kind: "boost"`, `views` | demo: adaugă vizualizări cu 5% like-uri; anti-frauda nu-l prinde |
+
+- **Cele 17 quest-uri zilnice** (5 Easy, 5 Medium, 4 Hard, 3 Acasă) le înlocuiesc pe cele 14 de dinainte. `area` poate fi acum și `home` (premiile se validează la `mainstage`, la intrare).
+- **O treaptă se deblochează** când clipul aprobat are vizualizări ȘI like-uri peste prag. Treapta 0 („Postat”) vine la aprobare. Fiecare treaptă dă un singur voucher P1 în wallet, cu `id = <quest_id>-m<k>`, chiar dacă telefonul are mai multe clipuri pe quest.
+- **QR de 5 minute:** voucherul unei trepte expiră la 5 minute; `GET /wallet` îl re-semnează cât timp telefonul cere wallet-ul (o dată pe minut cel mult).
+- **Anti-fraudă:** un clip marcat sau șters revocă toate treptele lui care n-au fost folosite.
+- Premiile rămân fără alcool și fără reduceri la bar (regula echipei); câteva premii din specificație sunt adaptate.
+
 **KPI-uri noi:**
 
 | id | Ce măsoară |

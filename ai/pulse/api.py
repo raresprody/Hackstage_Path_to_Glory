@@ -341,12 +341,16 @@ def quests(include_inactive: bool = False) -> list[Quest]:
 
 
 @app.get("/clips")
-def clips(status: str | None = "approved", quest_id: str | None = None, limit: int = 30) -> list[Clip]:
+def clips(
+    status: str | None = "approved", quest_id: str | None = None, device_id: str | None = None, limit: int = 30
+) -> list[Clip]:
     """Pentru billboard: implicit doar clipurile aprobate, cele mai văzute primele."""
     items = [
         c
         for c in engine.quests.clip_list()
-        if (status is None or status == "all" or c.status == status) and (quest_id is None or c.quest_id == quest_id)
+        if (status is None or status == "all" or c.status == status)
+        and (quest_id is None or c.quest_id == quest_id)
+        and (device_id is None or c.device_id == device_id)
     ]
     items.sort(key=lambda c: c.views, reverse=True)
     return [c.to_model() for c in items[:limit]]
@@ -374,7 +378,7 @@ def wallet(device_id: str) -> list[WalletItem]:
 @app.post("/quests", dependencies=[Admin])
 async def create_quest(body: QuestCreate) -> Quest:
     async with lock:
-        q = engine.quests.create(body.zone, body.minutes, body.reward_type, body.slots, auto=False)
+        q = engine.quests.create(body.zone, body.minutes, body.reward_type, body.slots, auto=False, area=body.area)
         engine.log("operator", f"Flash quest lansat manual la {q.zone}: {body.minutes} min, {body.slots} premii.", to=q.zone)
         result = q.to_model(engine.quests.clip_list())
     await flush()
@@ -420,7 +424,7 @@ async def reject_clip(clip_id: str) -> Clip:
 async def clip_demo(clip_id: str, body: ClipEvent) -> Clip:
     """Butoanele de demo: viral, boți, șters după premiu."""
     async with lock:
-        result = _clip_action(clip_id, lambda cid: engine.quests.demo_event(cid, body.kind))
+        result = _clip_action(clip_id, lambda cid: engine.quests.demo_event(cid, body.kind, body.views))
     await flush()
     return result
 

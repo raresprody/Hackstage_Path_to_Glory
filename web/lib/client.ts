@@ -50,7 +50,7 @@ export const claimOffer = (id: string, deviceId: string) => call<ClaimResponse>(
 export const postValidations = (items: Validation[]) => call<ValidationResult[]>("/validations", post({ items }));
 export const getDecisions = () => call<DecisionEntry[]>("/decisions");
 export const getQuests = (includeInactive = false) => call<Quest[]>("/quests" + qs({ include_inactive: includeInactive || undefined }));
-export const getClips = (p: { status?: "approved" | "all" | "pending" | "rejected"; quest_id?: string; limit?: number } = {}) =>
+export const getClips = (p: { status?: "approved" | "all" | "pending" | "rejected"; quest_id?: string; device_id?: string; limit?: number } = {}) =>
   call<Clip[]>("/clips" + qs(p));
 /** 409 la link duplicat, quest încheiat sau cont blocat. */
 export const submitClip = (questId: string, body: { device_id: string; handle: string; url: string }) =>
@@ -70,4 +70,6 @@ export const createQuest = (b: QuestCreate) => call<Quest>("/quests", admin(b));
 export const stopQuest = (id: string) => call<unknown>(`/quests/${id}`, admin(undefined, "DELETE"));
 export const approveClip = (id: string) => call<Clip>(`/clips/${id}/approve`, admin({}));
 export const rejectClip = (id: string) => call<Clip>(`/clips/${id}/reject`, admin({}));
-export const demoClip = (id: string, kind: "viral" | "bots" | "deleted") => call<unknown>(`/clips/${id}/demo`, admin({ kind }));
+/** boost: adaugă `views` vizualizări cu 5% like-uri (scara de premii din /app) */
+export const demoClip = (id: string, kind: "viral" | "bots" | "deleted" | "boost", views?: number) =>
+  call<unknown>(`/clips/${id}/demo`, admin(views ? { kind, views } : { kind }));
