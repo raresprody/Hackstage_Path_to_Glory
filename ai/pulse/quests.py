@@ -457,7 +457,9 @@ class QuestBook:
         self._ladders()
 
     def _simulated_clip(self, q: QuestRecord) -> None:
-        handle = f"{self.rng.choice(FIRST)}.{self.rng.choice(SECOND)}{self.rng.integers(10, 99)}"
+        # nume clar fictive (nu par conturi reale); aceleași extrageri din rng, ca seara să rămână identică
+        self.rng.choice(FIRST), self.rng.choice(SECOND)
+        handle = f"fan_demo_{self.rng.integers(10, 99)}"
         c = ClipRecord(
             clip_id=_id(10),
             quest_id=q.quest_id,

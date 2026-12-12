@@ -1,6 +1,6 @@
 "use client";
 
-// Quest-urile TikTok în command center: moderare, anti-fraudă, challenge flash, ROI și butoanele de demo.
+// Challenge-urile video în command center: moderare, anti-fraudă, challenge flash, ROI și butoanele de demo.
 // Totul prin web/lib: usePulse() pentru stare și quest-uri, client.ts pentru clipuri și rutele de admin.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -78,7 +78,7 @@ export function QuestOps() {
       <header className="cc-head">
         <div className="cc-title">
           <h1>
-            Nibiru Pulse <span className="pulse-accent">challenge-uri TikTok</span>
+            Nibiru Pulse <span className="pulse-accent">challenge-uri video</span>
           </h1>
           <span className={`pulse-chamfer ${offline ? "pulse-chamfer--crowd" : view.source === "live" ? "pulse-chamfer--free" : "pulse-chamfer--fg"}`}>
             {offline ? "Backend oprit" : view.source === "live" ? `Live · ${view.state?.sim_time ?? ""}` : "Demo"}

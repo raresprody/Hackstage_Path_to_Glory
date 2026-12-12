@@ -108,7 +108,7 @@ export function CommandCenter() {
         </div>
 
         <Link href="/command-center/quests" className="cc-btn">
-          Challenge-uri TikTok
+          Challenge-uri video
         </Link>
       </header>
 

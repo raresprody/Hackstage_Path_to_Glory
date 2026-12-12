@@ -24,9 +24,9 @@ const ICONS = { stage: StageIcon, bass: BassIcon, food: FoodIcon, chill: ChillIc
 const HIGH = 0.75;
 const LEVELS: { id: Difficulty | "all"; label: string }[] = [
   { id: "all", label: "Toate" },
-  { id: "easy", label: "🟢 Easy" },
-  { id: "medium", label: "🟡 Medium" },
-  { id: "hard", label: "🔴 Hard" },
+  { id: "easy", label: "Easy" },
+  { id: "medium", label: "Medium" },
+  { id: "hard", label: "Hard" },
 ];
 const LEVEL_NAME: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
@@ -75,10 +75,10 @@ export function FestivalZones(props: Props) {
     <div className="pa-scroll">
       <div className="pa-fz__mode" role="tablist" aria-label="Mod">
         <button type="button" role="tab" aria-selected={mode === "festival"} onClick={() => setMode("festival")}>
-          🎪 În festival
+          În festival
         </button>
         <button type="button" role="tab" aria-selected={mode === "home"} onClick={() => setMode("home")}>
-          🏠 Acasă · câștigi bilete
+          Acasă · câștigi bilete
         </button>
       </div>
 
@@ -108,7 +108,7 @@ export function FestivalZones(props: Props) {
                   <span className="pa-fz__count">
                     {n} {n === 1 ? "quest" : "quest-uri"}
                   </span>
-                  {f ? <span className="pa-fz__flash">⚡ FLASH QUEST LIVE</span> : busy(a) ? <span className="pa-fz__hot">🔥 High Activity</span> : null}
+                  {f ? <span className="pa-fz__flash">Flash quest acum</span> : busy(a) ? <span className="pa-fz__hot">Activitate mare</span> : null}
                 </button>
               );
             })}
@@ -139,7 +139,7 @@ export function FestivalZones(props: Props) {
                   </header>
                   {flash && (
                     <button type="button" className="pa-fz__flashcard" onClick={() => onFlash(flash)}>
-                      <span className="pa-fz__flash">⚡ FLASH QUEST LIVE</span>
+                      <span className="pa-fz__flash">Flash quest acum</span>
                       <b>{flash.title}</b>
                       <span>
                         {flash.reward_label} · {flash.slots_left} locuri
@@ -212,10 +212,10 @@ function QuestList({ list, empty, progress, sent, vault, onSubmit, onClaim, onRo
             <b className="pa-fz__title">{q.title}</b>
             <p className="pa-fz__prompt">{q.prompt}</p>
             {q.mode === "home" ? (
-              <p className="pa-fz__where">🏠 Se face de acasă</p>
+              <p className="pa-fz__where">Se face de acasă</p>
             ) : (
               <button type="button" className="pa-fz__where pa-fz__route" onClick={() => onRoute(q)}>
-                📍 Arată drumul · {areaOf(q.area)?.name ?? "festival"}
+                Arată drumul · {areaOf(q.area)?.name ?? "festival"}
               </button>
             )}
             <Ladder q={q} p={p?.status === "approved" ? p : undefined} vault={vault} onClaim={onClaim} />
@@ -229,7 +229,7 @@ function QuestList({ list, empty, progress, sent, vault, onSubmit, onClaim, onRo
                   </p>
                 )}
                 <button type="button" className="pa-btn pa-btn--free pa-btn--wide" onClick={() => onSubmit(q)}>
-                  Trimite TikTok
+                  Trimite clipul
                 </button>
               </>
             )}
