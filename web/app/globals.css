@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "./pulse-tokens.css";
+
+html,
+body {
+  background: var(--pulse-base);
+  color: var(--pulse-fg);
+  font-family: var(--pulse-font-body);
+}

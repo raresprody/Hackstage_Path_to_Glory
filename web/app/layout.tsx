@@ -1,0 +1,16 @@
+import type { Metadata } from "next";
+import { body, display, mono } from "./fonts";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Nibiru Pulse",
+  description: "Coada are un vecin gol.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="ro" className={`${display.variable} ${body.variable} ${mono.variable} h-full antialiased`}>
+      <body className="min-h-full">{children}</body>
+    </html>
+  );
+}
