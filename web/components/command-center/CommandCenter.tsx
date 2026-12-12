@@ -3,18 +3,42 @@
 import { AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { createQuest } from "@/lib";
+import { createQuest, usePulseControls } from "@/lib";
+import { BASKET_RON, onMoney, RON_PER_VIEW } from "../demo/money-bus";
 import { AiPanel } from "./AiPanel";
 import { IsoMap, type IsoMapHandle } from "./IsoMap";
 import { SectorDrawer, type ChallengeDraft } from "./SectorDrawer";
 import { walkMinutes, zone } from "./festival-map";
 import { publish, type ChallengeBroadcast } from "./pulse-bus";
-import { useFestival } from "./useFestival";
+import { admin, useFestival } from "./useFestival";
 
 const CHALLENGE_SECONDS = 180; // 30 de minute de festival, la viteza 10x
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const clockOf = (s: number) => `${pad(Math.floor(Math.max(0, s) / 60))}:${pad(Math.max(0, s) % 60)}`;
+const ron = (n: number) => `${Math.round(n).toLocaleString("ro-RO")} RON`;
+const compact = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString("ro-RO", { maximumFractionDigits: 2 })}M` : Math.round(n).toLocaleString("ro-RO"));
+
+/** urcă spre valoarea nouă în ~0,8 s, ca saltul să se vadă pe proiector */
+function useCountUp(target: number) {
+  const [shown, setShown] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / 800);
+      const v = a + (target - a) * (1 - (1 - k) ** 3);
+      from.current = v;
+      setShown(v);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return shown;
+}
 
 export function CommandCenter() {
   const sim = useFestival();
@@ -25,6 +49,31 @@ export function CommandCenter() {
   const [now, setNow] = useState(0);
   const map = useRef<IsoMapHandle>(null);
   const d = sim.drop;
+  const controls = usePulseControls();
+  const [scene, setScene] = useState<"rush" | "calm" | null>(null);
+  // clipuri aprobate în /app și vouchere validate în /scanner, pe canalul local
+  const [extra, setExtra] = useState({ views: 0, revenue: 0 });
+  useEffect(
+    () =>
+      onMoney((e) =>
+        setExtra((x) => (e.type === "ugc" ? { ...x, views: x.views + e.views } : { ...x, revenue: x.revenue + e.amount })),
+      ),
+    [],
+  );
+  const views = sim.views + extra.views;
+  const adsSaved = useCountUp(views * RON_PER_VIEW);
+  const revenue = useCountUp(sim.saved + extra.revenue);
+  const reach = useCountUp(views);
+  const runScene = async (s: "rush" | "calm") => {
+    setScene(s);
+    try {
+      await admin(() => (s === "rush" ? controls.jump("headliner") : controls.reset()));
+    } catch {
+      /* token refuzat sau backend oprit */
+    } finally {
+      setScene(null);
+    }
+  };
 
   useEffect(() => {
     const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000);
@@ -72,10 +121,10 @@ export function CommandCenter() {
   };
 
   const kpis = [
-    { label: "Vânzări salvate", value: `${sim.saved.toLocaleString("ro-RO")} RON`, tone: "text-free" },
-    { label: "Echilibru mulțime", value: `${sim.balance}%`, tone: "" },
-    { label: "Vizualizări din challenge-uri", value: sim.views.toLocaleString("ro-RO"), tone: "" },
-    { label: "Vouchere fără semnal", value: "Gata", tone: "text-free" },
+    { label: "Buget de reclame economisit", value: ron(adsSaved), tone: "text-free", title: `${RON_PER_VIEW.toLocaleString("ro-RO")} RON pe vizualizare, cât ar costa aceeași audiență cumpărată ca reclamă` },
+    { label: "Vânzări recuperate din cozi", value: ron(revenue), tone: "text-free", title: `Vânzări din cozile abandonate, plus ${BASKET_RON} RON pe fiecare voucher validat la bar` },
+    { label: "Vizualizări #Nibiru2026", value: compact(reach), tone: "", title: "Vizualizări din clipurile challenge-urilor" },
+    { label: "Voucher sub 1 KB", value: "Merge offline", tone: "text-free", title: "Voucherul semnat are câteva sute de octeți și se validează la bar fără internet" },
   ];
 
   return (
@@ -92,7 +141,7 @@ export function CommandCenter() {
 
         <div className="cc-kpis">
           {kpis.map((k) => (
-            <div key={k.label} className="cc-kpi">
+            <div key={k.label} className="cc-kpi" title={k.title}>
               <span>{k.label}</span>
               <b className={k.tone}>{k.value}</b>
             </div>
@@ -121,6 +170,17 @@ export function CommandCenter() {
       <main className="cc-main">
         <div className="cc-mapwrap">
           <IsoMap ref={map} occ={sim.occ} drop={d} selected={selected} onSelect={setSelected} />
+
+          {sim.onBackend && (
+            <div className="cc-float cc-scenes" role="group" aria-label="Scenarii demo">
+              <button type="button" className="cc-btn" disabled={!!scene} onClick={() => runScene("rush")}>
+                {scene === "rush" ? "Se derulează" : "Simulează coada de la headliner"}
+              </button>
+              <button type="button" className="cc-btn" disabled={!!scene} onClick={() => runScene("calm")}>
+                {scene === "calm" ? "Se derulează" : "Flux echilibrat"}
+              </button>
+            </div>
+          )}
 
           <div className="cc-float cc-zoom">
             <button type="button" onClick={() => map.current?.zoomBy(1.4)} className="cc-btn cc-btn--icon" aria-label="Mărește">

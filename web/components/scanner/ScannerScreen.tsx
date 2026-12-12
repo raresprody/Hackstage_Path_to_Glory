@@ -6,11 +6,12 @@
 
 import jsQR from "jsqr";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { REWARD_TITLES, offersRedeemAt, usePulse, useScanner, type ZoneId } from "@/lib";
+import { REWARD_TITLES, listVault, offersRedeemAt, usePulse, useScanner, type ZoneId } from "@/lib";
 import type { LocalCheck } from "@/lib/voucher";
 import { ZONE_NAMES } from "@/data/mockPulseData";
 import { ZONE_IDS } from "@/lib/types";
 import { PulseLogo } from "@/components/pulse/PulseLogo";
+import { announce, BASKET_RON } from "../demo/money-bus";
 
 const ZONE_KEY = "pulse:scanner-zone";
 const ID_KEY = "pulse:scanner-id";
@@ -87,6 +88,7 @@ function Scan({ zone, scannerId, onChangeZone }: { zone: ZoneId; scannerId: stri
   const [result, setResult] = useState<Result | null>(null);
   const [count, setCount] = useState(0);
   const [manual, setManual] = useState("");
+  const [lastNote, setLastNote] = useState("");
   const [cam, setCam] = useState<"off" | "on" | "denied">("off");
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -104,7 +106,10 @@ function Scan({ zone, scannerId, onChangeZone }: { zone: ZoneId; scannerId: stri
       try {
         const r = await scan(code);
         setResult({ ...r, at: now });
-        if (r.outcome === "valid") setCount((c) => c + 1);
+        if (r.outcome === "valid") {
+          setCount((c) => c + 1);
+          announce({ type: "redeem", amount: BASKET_RON });
+        }
         navigator.vibrate?.(r.outcome === "valid" ? 60 : [40, 60, 40, 60, 40]);
       } finally {
         busy.current = false;
@@ -246,6 +251,21 @@ function Scan({ zone, scannerId, onChangeZone }: { zone: ZoneId; scannerId: stri
           Verifică
         </button>
       </form>
+
+      <button
+        type="button"
+        className="pa-btn pa-btn--line sc-last"
+        onClick={async () => {
+          const v = (await listVault()).find((x) => x.status === "ready" && x.voucher);
+          if (!v) return setLastNote("Nu e niciun voucher nefolosit în Vault-ul din acest browser.");
+          setLastNote("");
+          lastRef.current = { code: "", at: 0 };
+          void check(v.voucher);
+        }}
+      >
+        Scanează ultimul voucher din Vault
+      </button>
+      {lastNote && <p className="sc-note">{lastNote}</p>}
 
       <section className="sc-stock" aria-label="Ofertele valabile aici">
         <h2 className="sc-stock__h">Valabile aici</h2>

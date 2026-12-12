@@ -1,0 +1,39 @@
+/* Turul pentru juriu: pasul în stânga, ecranul live în dreapta. */
+.tr { height: 100dvh; display: grid; grid-template-columns: minmax(340px, 420px) 1fr; background: var(--pulse-base); color: var(--pulse-fg); font-family: var(--pulse-font-body); overflow: hidden; }
+.tr-side { display: flex; flex-direction: column; gap: 24px; padding: 24px 28px; background: var(--pulse-base-deep); border-right: var(--pulse-bw) solid var(--pulse-line); overflow-y: auto; }
+.tr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tr-clock { font-family: var(--pulse-font-mono); font-size: 18px; color: var(--pulse-fg); padding: 8px 12px; min-height: 44px; border: var(--pulse-bw) solid var(--pulse-line-strong); border-radius: var(--pulse-radius-2); background: transparent; cursor: pointer; }
+.tr-clock--over { color: var(--pulse-crowd); border-color: var(--pulse-crowd); }
+
+.tr-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.tr-steps li { flex: 1; }
+.tr-steps button { display: block; width: 100%; height: 24px; padding: 10px 0; background: none; border: 0; cursor: pointer; }
+.tr-steps button::before { content: ""; display: block; height: 4px; background: var(--pulse-line-strong); border-radius: var(--pulse-radius-1); }
+.tr-steps button.is-done::before { background: var(--pulse-fg-2); }
+.tr-steps button[aria-current="step"]::before { background: var(--pulse-free); }
+
+.tr-title { font-size: clamp(32px, 3vw, 48px); line-height: 0.98; margin: 0; }
+.tr-block h3 { font-size: 15px; font-weight: 600; color: var(--pulse-fg-2); margin: 0 0 8px; }
+.tr-block p { font-size: 19px; line-height: 1.45; margin: 0; }
+.tr-block ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.tr-block li { font-size: 17px; line-height: 1.4; padding: 10px 12px; background: var(--pulse-surface); border: var(--pulse-bw) solid var(--pulse-line); border-radius: var(--pulse-radius-2); }
+
+.tr-foot { margin-top: auto; display: grid; gap: 12px; }
+.tr-budget { font-family: var(--pulse-font-mono); font-size: 14px; color: var(--pulse-fg-2); }
+.tr-budget--late { color: var(--pulse-crowd); }
+.tr-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.tr-open { font-size: 15px; color: var(--pulse-fg-2); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: flex; align-items: center; }
+
+.tr-stage { position: relative; min-width: 0; padding: 24px; }
+.tr-stage__box { position: absolute; inset: 24px; display: flex; align-items: center; justify-content: center; }
+.tr-stage__box[hidden] { display: none; }
+.tr-frame { position: relative; overflow: hidden; background: var(--pulse-base-deep); border: var(--pulse-bw) solid var(--pulse-line-strong); border-radius: var(--pulse-radius-2); }
+.tr-frame--phone { outline: 8px solid var(--pulse-raise-2); outline-offset: 0; }
+.tr-frame iframe { border: 0; display: block; transform-origin: 0 0; }
+
+@media (max-width: 900px) {
+  .tr { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 100dvh; overflow: visible; }
+  .tr-side { border-right: 0; border-bottom: var(--pulse-bw) solid var(--pulse-line); }
+  .tr-stage { height: 80dvh; }
+}
+.tr-note { font-size: 15px; color: var(--pulse-fg-2); margin: 0; }

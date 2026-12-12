@@ -18,6 +18,7 @@ import { OfferTicket } from "./OfferTicket";
 import { PulseLogo, PulseWordmark } from "./PulseLogo";
 import { PulseMap, type MapLevel } from "./PulseMap";
 import { QuestRouteMap } from "./QuestRouteMap";
+import { announce, VIEWS_PER_CLIP } from "../demo/money-bus";
 
 /** local = ofertă demo, voucherul rămâne doar pe telefon; error = backend-ul n-a răspuns, nu dăm voucher */
 export type ClaimResult = "ok" | "soldout" | "local" | "error";
@@ -296,6 +297,7 @@ export function PulseApp(props: Props) {
   const submitClip = async (c: AppChallenge, url: string, handle: string) => {
     const res: ClipResult = onSubmitClip ? await onSubmitClip(c, url, handle) : { ok: true, demo: true };
     if (!res.ok) return res;
+    if (!res.queued) announce({ type: "ugc", views: VIEWS_PER_CLIP });
     setSent((s) => ({ ...s, [c.quest_id]: true }));
     setClipFor(null);
     say(res.queued ? "Fără semnal acum. Clipul e salvat și pleacă singur când revine semnalul." : "Clip trimis. Premiul ajunge în Vault după aprobare.");
@@ -1084,6 +1086,25 @@ function ClipSheet({
           autoComplete="off"
         />
       </label>
+      <button
+        type="button"
+        className="pa-btn pa-btn--line"
+        onClick={() => {
+          setUrl(`https://clips.example/v/nibiru2026-${Math.random().toString(36).slice(2, 8)}`);
+          // un cont demo per telefon, păstrat: anti-frauda respinge un cont folosit de pe alt telefon
+          let demo = "";
+          try {
+            demo = localStorage.getItem("pulse:demo-handle") ?? "";
+            if (!demo) localStorage.setItem("pulse:demo-handle", (demo = `fan_${Math.random().toString(36).slice(2, 8)}`));
+          } catch {
+            demo = `fan_${Math.random().toString(36).slice(2, 8)}`;
+          }
+          setHandle((h) => h || demo);
+          setError("");
+        }}
+      >
+        Completează un link demo
+      </button>
       <label className="pa-field">
         <span>Contul tău (fără @)</span>
         <input
