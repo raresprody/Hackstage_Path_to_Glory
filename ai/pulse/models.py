@@ -1,0 +1,135 @@
+"""Contractul dintre backend și ecrane (T02, D6).
+
+Sursa unică: modelele de aici. FastAPI le publică la /openapi.json, iar web/lib/api-types.ts
+se generează din ele cu `pnpm gen:api`. Formele oglindesc web/data/mockPulseData.ts (FE),
+ca UI-ul să treacă de pe mock pe backend fără rescrieri.
+
+Timpii reali sunt secunde Unix UTC. Timpul din simulare e un câmp separat, `sim_time` ("23:40").
+"""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field
+
+ZoneId = Literal["mainstage", "south_bar", "sponsor_arena", "underground"]  # D1
+ZoneKind = Literal["stage", "bar", "activation"]
+RewardType = Literal["fasttrack", "softdrink", "credits", "merch", "discount"]  # D2
+Level = Literal["crowd", "normal", "free"]
+ScanOutcome = Literal["valid", "wrong_zone", "used", "expired", "bad_signature", "duplicate"]
+
+OfferId = Annotated[str, Field(pattern=r"^[a-z0-9]{8}$")]
+
+
+class Zone(BaseModel):
+    id: ZoneId
+    name: str
+    kind: ZoneKind
+    capacity: int = Field(description="oameni care încap în zonă")
+    occupancy: float = Field(ge=0, description="oameni / capacitate; peste 1 = depășire")
+    people: int
+    queue_minutes: int = Field(description="așteptarea estimată la barul zonei")
+    queue_length: int
+    level: Level
+    served_per_min: float
+    revenue_ron: int = Field(description="venit cumulat în seara asta")
+    abandoned: int = Field(description="oameni care au renunțat la coadă, cumulat")
+
+
+class Offer(BaseModel):
+    offer_id: OfferId
+    shown_at: ZoneId = Field(description="zona cu coadă, unde e ecranul")
+    redeem_at: ZoneId = Field(description="zona liberă, singura unde se folosește")
+    reward_type: RewardType
+    title: str = Field(description="șablon fix (D12), niciodată text de LLM")
+    walk_minutes: int
+    stock: int = Field(description="rămase; ≤ capacitatea liberă din redeem_at")
+    stock_total: int
+    claimed: int
+    claim_until: int = Field(description="se rotește la 30 s (D4)")
+    expires_at: int
+    code: str = Field(description="codul uman de pe cotor, ex. PLS-8F2K-41")
+    payload: str = Field(description="string-ul semnat din QR (D2), rotația curentă")
+    auto: bool = Field(description="creată de motor, nu de operator")
+
+
+class DecisionEntry(BaseModel):
+    id: int
+    ts: int
+    sim_time: str
+    source: Literal["engine", "operator", "system"]
+    from_zone: ZoneId | None = Field(default=None, alias="from")
+    to: ZoneId | None = None
+    offer_id: str | None = None
+    text: str = Field(description="explicație din șablon; T19 o va rescrie cu LLM, etichetată")
+
+    model_config = {"populate_by_name": True}
+
+
+class Kpi(BaseModel):
+    id: Literal["saved_sales", "queue_mainstage", "sponsor_visits", "abandoned", "claims"]
+    label: str
+    value: float
+    unit: str
+
+
+class State(BaseModel):
+    now: int
+    sim_time: str
+    sim_minute: int = Field(description="minute de la 18:00")
+    speed: float
+    running: bool
+    zones: list[Zone]
+    offers: list[Offer]
+    kpis: list[Kpi]
+    walk_minutes: dict[str, int] = Field(description='cheie "mainstage>south_bar"')
+
+
+class Validation(BaseModel):
+    """O scanare făcută de /scanner, trimisă la sincronizare (poate fi offline la momentul scanării)."""
+
+    voucher: str = Field(description="V1.<device_id>.<payload> (D4)")
+    scanner_id: str
+    zone: ZoneId
+    scanned_at: int
+    local_outcome: ScanOutcome = Field(description="ce a decis scanner-ul offline")
+
+
+class ValidationResult(BaseModel):
+    offer_id: str | None
+    device_id: str | None
+    scanner_id: str
+    outcome: ScanOutcome = Field(description="decizia serverului; `duplicate` = folosit și pe alt scanner")
+    detail: str
+
+
+class ValidationBatch(BaseModel):
+    items: list[Validation]
+
+
+class ManualOffer(BaseModel):
+    redeem_at: ZoneId
+    reward_type: RewardType
+    limit: int = Field(default=50, ge=1, le=500)
+
+
+class Jump(BaseModel):
+    to: Literal["headliner", "underground_peak", "start"] | int = "headliner"
+
+
+class Speed(BaseModel):
+    speed: float = Field(ge=0, le=120)
+
+
+class Override(BaseModel):
+    zone: ZoneId
+    occupancy: float = Field(ge=0, le=1)
+
+
+class WsMessage(BaseModel):
+    """Plicul tuturor mesajelor de pe /ws (D7)."""
+
+    type: Literal["state", "offer.created", "offer.rotated", "offer.expired", "validation", "decision", "sim.reset"]
+    ts: int
+    data: dict
