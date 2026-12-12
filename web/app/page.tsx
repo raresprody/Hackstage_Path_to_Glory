@@ -6,6 +6,9 @@ export default function Home() {
       <h1 className="pulse-display text-7xl">
         Coada are un vecin <span className="pulse-accent">gol</span>
       </h1>
+      <Link href="/app" className="w-fit border border-line-strong px-4 py-2 hover:bg-raise">
+        Aplicația Pulse
+      </Link>
       <Link href="/command-center" className="w-fit border border-line-strong px-4 py-2 hover:bg-raise">
         Command center
       </Link>

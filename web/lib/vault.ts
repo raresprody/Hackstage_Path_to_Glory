@@ -48,7 +48,16 @@ export function newDeviceId(): string {
   const abc = "abcdefghijklmnopqrstuvwxyz0123456789";
   return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => abc[b % 36]).join("");
 }
-export async function getDeviceId(): Promise<string> {
+let devicePromise: Promise<string> | null = null;
+/** Un singur device_id pe telefon, chiar dacă mai multe componente îl cer deodată la prima pornire. */
+export function getDeviceId(): Promise<string> {
+  devicePromise ??= loadDeviceId().catch((e) => {
+    devicePromise = null;
+    throw e;
+  });
+  return devicePromise;
+}
+async function loadDeviceId(): Promise<string> {
   let id: string | null = null;
   try {
     id = localStorage.getItem(DEVICE);

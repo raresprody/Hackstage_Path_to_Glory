@@ -2,24 +2,28 @@
 // Se aplică pe <html> în web/app/layout.tsx:
 //   <html lang="ro" className={`${display.variable} ${body.variable} ${mono.variable}`}>
 // Token-urile din pulse-tokens.css citesc --font-display, --font-body și --font-mono.
-import { Big_Shoulders, Inter, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Plus_Jakarta_Sans, Space_Mono } from "next/font/google";
 
-export const display = Big_Shoulders({
+// Titluri și cifre mari: 700, letter-spacing -0.04em, line-height 0.92. Accentul din titlu: 400.
+export const display = Space_Grotesk({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "700", "800", "900"],
+  weight: ["400", "500", "700"],
   variable: "--font-display",
   display: "swap",
 });
 
-export const body = Inter({
+// Textul interfeței.
+export const body = Plus_Jakarta_Sans({
   subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-body",
   display: "swap",
 });
 
-export const mono = JetBrains_Mono({
+// Exclusiv coduri de voucher și ceasuri / countdown-uri.
+export const mono = Space_Mono({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500"],
+  weight: ["400", "700"],
   variable: "--font-mono",
   display: "swap",
 });

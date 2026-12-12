@@ -60,12 +60,17 @@ def make_engine() -> Engine:
         Signer.from_env(),
         speed=float(os.environ.get("SIM_SPEED", "10")),
     )
+    restart(engine)
+    engine.drain()
+    return engine
+
+
+def restart(engine: Engine) -> None:
+    """Pornește seara de la SIM_START (la pornirea serverului și după ce se termină noaptea)."""
     engine.reset()
     start = os.environ.get("SIM_START", "0")
     if start != "0":
         engine.jump(start if start in JUMPS else int(start))
-    engine.drain()
-    return engine
 
 
 class Hub:
@@ -109,8 +114,8 @@ async def runner() -> None:
                 engine.tick()
                 next_tick = now + 60 / engine.speed
                 if engine.sim.minute >= NIGHT_MINUTES - 1:
-                    log.info("Noaptea s-a terminat, repornesc simularea.")
-                    engine.reset()
+                    log.info("Noaptea s-a terminat, repornesc simularea de la SIM_START.")
+                    restart(engine)
             engine.rotate()
             messages = engine.drain()
         await hub.broadcast(messages)

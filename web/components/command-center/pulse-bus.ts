@@ -6,7 +6,23 @@
 export type PulseMessage =
   | { type: "offer.created"; ts: number; data: OfferBroadcast }
   | { type: "offer.expired"; ts: number; data: { offer_id: string } }
-  | { type: "led.message"; ts: number; data: { zone: string; text: string } };
+  | { type: "led.message"; ts: number; data: { zone: string; text: string } }
+  | { type: "quest.created"; ts: number; data: ChallengeBroadcast }
+  | { type: "quest.expired"; ts: number; data: { quest_id: string } };
+
+/** Challenge-ul pornit dintr-un punct de activare; în /app intră ca oferta. */
+export type ChallengeBroadcast = {
+  quest_id: string;
+  zone: string;
+  host: string;
+  title: string;
+  prompt: string;
+  hashtag: string;
+  reward_type: "softdrink" | "merch" | "credits";
+  reward_label: string;
+  slots: number;
+  expires_at: number;
+};
 
 export type OfferBroadcast = {
   offer_id: string;

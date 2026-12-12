@@ -29,7 +29,7 @@ export type Drop = {
   auto: boolean;
 };
 
-export type LogEntry = { id: number; at: string; who: "Autopilot" | "Operator" | "Sistem"; text: string };
+export type LogEntry = { id: number; at: string; who: "Autopilot" | "Operator" | "Sistem"; text: string; ai?: boolean };
 
 export const queueMinutes = (occ: number) => (occ > 60 ? Math.round((occ - 60) * 1.25) : Math.max(1, Math.round(occ / 20)));
 export const txPerMin = (occ: number, capacity: number) => Math.round((occ / 100) * capacity * 0.012);

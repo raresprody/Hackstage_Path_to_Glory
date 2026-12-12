@@ -14,7 +14,9 @@ Două bucăți:
 - Pe Railway sunt setate `PULSE_SIGNING_KEY`, `PULSE_ADMIN_TOKEN`, `SIM_SPEED=10` și `SIM_START=headliner`. `ANTHROPIC_API_KEY` nu e setată încă, deci jurnalul merge doar cu explicațiile din cache.
 - Token-ul de admin e la Prody, pe laptop. Îl cereți pe chat privat, nu prin jurnal.
 - Pe Vercel e setată `NEXT_PUBLIC_PULSE_API` (production și preview).
-- Deploy nou: `cd ai && npx @railway/cli up --detach --service pulse-api` pentru backend, `cd web && vercel --prod` pentru frontend. Deocamdată niciunul nu e legat de push-urile pe GitHub.
+- **Frontend-ul se publică singur din GitHub:** orice push pe `main` ajunge în producție, iar orice alt branch primește un preview. Proiectul Vercel are Root Directory = `web`.
+- Deploy manual, de urgență: `vercel --prod`, rulat din rădăcina repo-ului (nu din `web/`).
+- Backend-ul nu e legat de GitHub. Deploy nou: `cd ai && npx @railway/cli up --detach --service pulse-api`.
 
 Dacă backend-ul nu răspunde, ecranele trec singure pe seara din `web/public/demo/scenario.json` (D9), deci demo-ul merge oricum.
 
@@ -69,22 +71,22 @@ Răspunsul trebuie să aibă `"ok": true` și `"ephemeral_key": false`. Dacă ve
 
 ## Frontend pe Vercel
 
-Proiectul Vercel are **Root Directory = `web`**.
+Proiectul Vercel are **Root Directory = `web`**, iar comenzile `vercel` se rulează din rădăcina repo-ului.
 
 ```bash
 vercel login
 ```
 
 ```bash
-cd web && vercel link
+vercel link
 ```
 
 ```bash
-cd web && vercel env add NEXT_PUBLIC_PULSE_API production
+vercel env add NEXT_PUBLIC_PULSE_API production
 ```
 
 ```bash
-cd web && vercel --prod
+vercel --prod
 ```
 
 `NEXT_PUBLIC_PULSE_API` intră în bundle la build, deci după ce o schimbi trebuie făcut deploy din nou. Pentru un deploy care merge doar pe seara înregistrată, setează `NEXT_PUBLIC_PULSE_MODE=demo`.

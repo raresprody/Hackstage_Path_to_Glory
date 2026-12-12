@@ -30,13 +30,13 @@ Cerută de regulamentul HACKSTAGE (Art. 5.2). Se completează pe parcurs, în ac
 
 | Bibliotecă | Licență | Folosită în |
 |---|---|---|
-| Big Shoulders (font, Google Fonts, prin `next/font`; fostul Big Shoulders Display) | SIL OFL 1.1 | titluri și cifre, `web/app/fonts.ts` |
+| Space Grotesk (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | titluri și cifre, `web/app/fonts.ts` |
+| Plus Jakarta Sans (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | textul interfeței, `web/app/fonts.ts` |
+| Space Mono (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | coduri de voucher și ceasuri, `web/app/fonts.ts` |
 | Next.js | MIT | aplicația web |
 | React | MIT | aplicația web |
 | Tailwind CSS | MIT | stiluri |
-| Framer Motion | MIT | pan, zoom și animațiile din `/command-center` |
-| Inter (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | textul interfeței, `web/app/fonts.ts` |
-| JetBrains Mono (font, Google Fonts, prin `next/font`) | SIL OFL 1.1 | telemetrie și coduri, `web/app/fonts.ts` |
+| Framer Motion | MIT | pan, zoom și animațiile din `/command-center` și `/app` |
 | FastAPI | MIT | `ai/`, API și WebSocket |
 | Uvicorn (+ websockets) | BSD-3-Clause | `ai/`, serverul ASGI |
 | Pydantic | MIT | `ai/`, contractul (D6) |

@@ -1,89 +1,135 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IsoMap, type IsoMapHandle } from "./IsoMap";
-import { SectorDrawer } from "./SectorDrawer";
+import { SectorDrawer, type ChallengeDraft } from "./SectorDrawer";
 import { walkMinutes, zone } from "./festival-map";
-import { useFestivalSim } from "./useFestivalSim";
+import { publish, type ChallengeBroadcast } from "./pulse-bus";
+import { useFestival } from "./useFestival";
+
+const CHALLENGE_SECONDS = 180; // 30 de minute de festival, la viteza 10x
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const clockOf = (s: number) => `${pad(Math.floor(Math.max(0, s) / 60))}:${pad(Math.max(0, s) % 60)}`;
 
 export function CommandCenter() {
-  const sim = useFestivalSim();
+  const sim = useFestival();
   const [selected, setSelected] = useState<string | null>(null);
+  const [localChallenge, setChallenge] = useState<ChallengeBroadcast | null>(null);
+  const challenge = sim.onBackend ? sim.challenge : localChallenge;
+  const [now, setNow] = useState(0);
   const map = useRef<IsoMapHandle>(null);
   const d = sim.drop;
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    if (!challenge || !now || challenge.expires_at > now) return;
+    publish({ type: "quest.expired", ts: Date.now(), data: { quest_id: challenge.quest_id } });
+    const t = setTimeout(() => setChallenge(null), 0);
+    return () => clearTimeout(t);
+  }, [challenge, now]);
+
+  const launchChallenge = (id: string, c: ChallengeDraft) => {
+    if (sim.onBackend) return sim.launchChallenge(id, c);
+    const z = zone(id);
+    const data: ChallengeBroadcast = {
+      quest_id: Math.random().toString(36).slice(2, 10).padEnd(8, "0"),
+      zone: id,
+      host: z.name,
+      title: c.title,
+      prompt: c.prompt,
+      hashtag: "NibiruPulse",
+      reward_type: c.reward_type,
+      reward_label: c.reward_label,
+      slots: c.slots,
+      expires_at: Math.floor(Date.now() / 1000) + CHALLENGE_SECONDS,
+    };
+    publish({ type: "quest.created", ts: Date.now(), data });
+    setChallenge(data);
+  };
+  const stopChallenge = () => {
+    if (sim.onBackend) return sim.stopChallenge();
+    if (challenge) publish({ type: "quest.expired", ts: Date.now(), data: { quest_id: challenge.quest_id } });
+    setChallenge(null);
+  };
 
   const kpis = [
     { label: "Vânzări salvate", value: `${sim.saved.toLocaleString("ro-RO")} RON`, tone: "text-free" },
     { label: "Echilibru mulțime", value: `${sim.balance}%`, tone: "" },
-    { label: "Vizualizări TikTok (quest-uri)", value: sim.views.toLocaleString("ro-RO"), tone: "" },
-    { label: "Status rețea · voucher <1KB", value: "Offline-ready", tone: "text-free" },
+    { label: "Vizualizări din challenge-uri", value: sim.views.toLocaleString("ro-RO"), tone: "" },
+    { label: "Vouchere fără semnal", value: "Gata", tone: "text-free" },
   ];
 
   return (
-    <div className="flex h-dvh flex-col bg-base">
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line px-5 py-3">
-        <div>
-          <p className="pulse-display text-2xl">
+    <div className="cc">
+      <header className="cc-head">
+        <div className="cc-title">
+          <h1>
             Nibiru Pulse <span className="pulse-accent">command center</span>
-          </p>
-          <p className="pulse-meta">Simulare locală · viteză 10x · datele sunt fictive</p>
+          </h1>
+          <span className={`pulse-chamfer ${sim.source === "live" ? "pulse-chamfer--free" : "pulse-chamfer--fg"}`}>
+            {sim.source === "live" ? `Live · ${sim.simTime}` : sim.source === "demo" ? `Demo offline · ${sim.simTime}` : "Simulare"}
+          </span>
         </div>
 
-        <div className="pulse-grid-1px order-last w-full grid-cols-2 sm:grid-cols-4 xl:order-none xl:w-auto xl:min-w-0 xl:flex-1">
+        <div className="cc-kpis">
           {kpis.map((k) => (
-            <div key={k.label} className="px-4 py-2">
-              <p className="pulse-meta">{k.label}</p>
-              <p className={`font-display pulse-num text-2xl font-extrabold ${k.tone}`}>{k.value}</p>
+            <div key={k.label} className="cc-kpi">
+              <span>{k.label}</span>
+              <b className={k.tone}>{k.value}</b>
             </div>
           ))}
         </div>
 
-        <div className="flex items-center gap-2" role="group" aria-label="Autopilot">
-          <span className="pulse-meta">Autopilot</span>
-          <button
-            type="button"
-            onClick={() => sim.setAutopilot(true)}
-            className={`border px-3 py-1.5 text-sm ${sim.autopilot ? "border-free bg-free text-on-color" : "border-line text-fg-2"}`}
-          >
-            On
+        <div className="cc-seg" role="group" aria-label="Autopilot">
+          Autopilot
+          <button type="button" aria-pressed={sim.autopilot} onClick={() => sim.setAutopilot(true)} className="cc-btn cc-btn--free">
+            Pornit
           </button>
-          <button
-            type="button"
-            onClick={() => sim.setAutopilot(false)}
-            className={`border px-3 py-1.5 text-sm ${!sim.autopilot ? "border-crowd bg-crowd text-on-color" : "border-line text-fg-2"}`}
-          >
-            Manual override
+          <button type="button" aria-pressed={!sim.autopilot} onClick={() => sim.setAutopilot(false)} className="cc-btn cc-btn--crowd">
+            Manual
           </button>
         </div>
       </header>
 
-      <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="relative min-h-[420px]">
+      <main className="cc-main">
+        <div className="cc-mapwrap">
           <IsoMap ref={map} occ={sim.occ} drop={d} selected={selected} onSelect={setSelected} />
 
-          <div className="absolute bottom-3 left-16 z-10 flex gap-1">
-            <button type="button" onClick={() => map.current?.zoomBy(1.4)} className="border border-line-strong bg-base-deep/90 px-3 py-1.5" aria-label="Mărește">
+          <div className="cc-float cc-zoom">
+            <button type="button" onClick={() => map.current?.zoomBy(1.4)} className="cc-btn cc-btn--icon" aria-label="Mărește">
               +
             </button>
-            <button type="button" onClick={() => map.current?.zoomBy(1 / 1.4)} className="border border-line-strong bg-base-deep/90 px-3 py-1.5" aria-label="Micșorează">
+            <button type="button" onClick={() => map.current?.zoomBy(1 / 1.4)} className="cc-btn cc-btn--icon" aria-label="Micșorează">
               −
             </button>
-            <button type="button" onClick={() => map.current?.reset()} className="border border-line-strong bg-base-deep/90 px-3 py-1.5 text-sm">
-              Reset view
+            <button type="button" onClick={() => map.current?.reset()} className="cc-btn">
+              Toată harta
             </button>
           </div>
 
-          <div className="pulse-meta absolute left-3 top-3 z-10 flex flex-wrap items-center gap-3 border border-line bg-base-deep/90 px-3 py-1.5">
-            <span><span className="text-free">■</span> sub 35%</span>
-            <span><span className="text-fg-2">■</span> 35–75%</span>
-            <span><span className="text-crowd">■</span> peste 75%</span>
-            <span><span className="text-pop">●</span> oameni mutați de ofertă</span>
+          <div className="cc-float cc-legend">
+            <span>
+              <i className="cc-sq bg-free" /> sub 35%
+            </span>
+            <span>
+              <i className="cc-sq bg-fg-2" /> 35–75%
+            </span>
+            <span>
+              <i className="cc-sq bg-crowd" /> peste 75%
+            </span>
+            <span>
+              <i className="cc-dot bg-pop" /> oameni mutați de ofertă
+            </span>
           </div>
 
-          <p className="pulse-meta absolute bottom-3 right-3 z-10 border border-line bg-base-deep/90 px-2 py-1">
-            Hartă ilustrativă generată cu AI (Gemini)
-          </p>
+          <div className="cc-float cc-mapnote">
+            <span className="pulse-chamfer pulse-chamfer--fg">Hartă generată cu AI</span>
+          </div>
 
           <AnimatePresence>
             {selected && (
@@ -92,49 +138,70 @@ export function CommandCenter() {
                 id={selected}
                 occ={sim.occ[selected]}
                 drop={d}
+                challenge={challenge}
                 onClose={() => setSelected(null)}
                 onOcc={(v) => sim.setOcc(selected, v)}
                 onLaunch={(reward, limit) => sim.launch(selected, reward, limit, false)}
                 onStop={() => sim.stopDrop("Oferta a fost oprită de operator.")}
+                onChallenge={(c) => launchChallenge(selected, c)}
+                onStopChallenge={stopChallenge}
                 onLed={(text) => sim.ledMessage(selected, text)}
               />
             )}
           </AnimatePresence>
         </div>
 
-        <aside className="flex min-h-0 flex-col border-l border-line">
-          <section className="border-b border-line p-4">
-            <p className="pulse-meta mb-2">Ce vede acum fanul în /app</p>
+        <aside className="cc-side">
+          <section className="cc-sec">
+            <h2 className="cc-h2">Ce vede fanul acum</h2>
             {d ? (
-              <div className="border border-pop p-4" style={{ borderRadius: "var(--pulse-radius-2)" }}>
-                <p className="pulse-meta">Ofertă de 15 minute</p>
-                <p className="pulse-display mt-1 text-3xl text-pop">{d.title}</p>
-                <p className="mt-2 text-sm text-fg-2">
-                  La {zone(d.target).name} · {walkMinutes(d.source, d.target)} min de mers
+              <div className="cc-card cc-card--pop">
+                <span className="pulse-chamfer pulse-chamfer--pop" style={{ alignSelf: "flex-start" }}>
+                  Ofertă 15 min
+                </span>
+                <p className="cc-deal cc-deal--pop">{d.title}</p>
+                <p className="cc-row">
+                  La <b>{zone(d.target).name}</b>, {walkMinutes(d.source, d.target)} min de mers
                 </p>
-                <p className="pulse-num mt-2 font-mono text-sm text-free">
-                  {d.limit - d.claimed} din {d.limit} rămase
+                <p className="cc-row">
+                  <b className="cc-mono text-free">
+                    {d.limit - d.claimed} din {d.limit}
+                  </b>{" "}
+                  rămase
                 </p>
               </div>
             ) : (
-              <p className="text-sm text-fg-2">Nicio ofertă activă acum.</p>
+              <p className="cc-muted">Nicio ofertă activă acum.</p>
+            )}
+            {challenge && (
+              <div className="cc-card cc-card--free">
+                <div className="cc-row cc-row--split">
+                  <span className="pulse-chamfer pulse-chamfer--free">Challenge</span>
+                  <b className="cc-mono text-free">{clockOf(challenge.expires_at - now)}</b>
+                </div>
+                <p className="cc-deal">{challenge.title}</p>
+                <p className="cc-row">
+                  La <b>{challenge.host}</b>. Premiu: {challenge.reward_label}
+                </p>
+                <button type="button" className="cc-btn" onClick={stopChallenge}>
+                  Oprește challenge-ul
+                </button>
+              </div>
             )}
           </section>
 
-          <section className="flex min-h-0 flex-1 flex-col p-4">
-            <p className="pulse-meta mb-2">Jurnal de decizii</p>
-            <ol className="min-h-0 flex-1 space-y-0 overflow-y-auto">
+          <section className="cc-sec cc-sec--grow">
+            <h2 className="cc-h2">Auto-dispatch</h2>
+            <ol className="cc-log">
               {sim.log.map((e) => (
-                <li key={e.id} className="flex gap-2 border-t border-line py-2 text-sm">
-                  <span
-                    className={`h-fit shrink-0 px-1.5 py-0.5 font-mono text-[11px] ${
-                      e.who === "Autopilot" ? "bg-pop text-on-color" : e.who === "Operator" ? "bg-raise text-fg" : "text-fg-3"
-                    }`}
-                  >
+                <li key={e.id}>
+                  <span className={`pulse-chamfer cc-who ${e.who === "Autopilot" ? "pulse-chamfer--pop" : e.who === "Operator" ? "pulse-chamfer--free" : "pulse-chamfer--fg"}`}>
                     {e.who}
                   </span>
-                  <span className="flex-1 text-fg-2">{e.text}</span>
-                  <span className="pulse-meta shrink-0">{e.at}</span>
+                  <span>
+                    {e.ai && <span className="pulse-chamfer pulse-chamfer--fg cc-who">Generat de AI</span>} {e.text}
+                  </span>
+                  <time>{e.at}</time>
                 </li>
               ))}
             </ol>
