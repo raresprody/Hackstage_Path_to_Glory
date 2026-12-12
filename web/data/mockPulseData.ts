@@ -124,10 +124,10 @@ const NOW = 1797107400; // ancoră fixă pentru demo (22:30 ora festivalului)
 const DEVICE_ID = "dv7k2m9q";
 
 export const ZONE_NAMES: Record<ZoneId, string> = {
-  mainstage: "Mainstage Orbit",
-  south_bar: "South Bar Sector",
-  sponsor_arena: "Sponsor Arena",
-  underground: "Underground Stage",
+  mainstage: "Nibiru Arena",
+  south_bar: "HYPE",
+  sponsor_arena: "Pavilionul partenerilor",
+  underground: "Nibiru Central Stage",
 };
 
 export const REWARD_LABEL: Record<RewardType, string> = {
@@ -164,7 +164,7 @@ const secondaryOffer: Offer = {
   shown_at: "mainstage",
   redeem_at: "underground",
   reward_type: "fasttrack",
-  title: "Fast-track scena B",
+  title: "Fast-track Central Stage",
   walk_minutes: 3,
   stock: 12,
   stock_total: 60,
@@ -195,18 +195,18 @@ const snapshot: PulseSnapshot = {
     "sponsor_arena>underground": 2,
   },
   quests: [
-    { id: "q-crowdcheck", zone: "underground", title: "Crowd check", task: "Un clip de 10 secunde din Underground Stage", hashtag: "#NibiruPulse", reward_credits: 50 },
-    { id: "q-squad", zone: "south_bar", title: "Squad la bar", task: "Voi trei la South Bar, un singur cadru", hashtag: "#PulseSquad", reward_credits: 80 },
-    { id: "q-sunset", zone: "sponsor_arena", title: "Ora de aur", task: "Panorama festivalului din Sponsor Arena", hashtag: "#PulseGolden", reward_credits: 60 },
+    { id: "q-crowdcheck", zone: "underground", title: "Crowd check", task: "Un clip de 10 secunde din Central Stage", hashtag: "#NibiruPulse", reward_credits: 50 },
+    { id: "q-squad", zone: "south_bar", title: "Squad la bar", task: "Voi trei la HYPE, un singur cadru", hashtag: "#PulseSquad", reward_credits: 80 },
+    { id: "q-sunset", zone: "sponsor_arena", title: "Ora de aur", task: "Panorama festivalului din Pavilionul partenerilor", hashtag: "#PulseGolden", reward_credits: 60 },
   ],
   decisions: [
-    { sim_time: "22:40", from: "mainstage", to: "south_bar", text: "Coada la Mainstage ajunge la 41 de minute, South Bar e la 31%. −40% limonadă, 38 de locuri." },
-    { sim_time: "22:31", from: "mainstage", to: "underground", text: "Scena B începe la 23:00 și are loc. Fast-track pentru 60 de oameni." },
+    { sim_time: "22:40", from: "mainstage", to: "south_bar", text: "Coada la Nibiru Arena ajunge la 41 de minute, HYPE e la 31%. −40% limonadă, 38 de locuri." },
+    { sim_time: "22:31", from: "mainstage", to: "underground", text: "Central Stage începe la 23:00 și are loc. Fast-track pentru 60 de oameni." },
     { sim_time: "22:18", from: "sponsor_arena", to: null, text: "Peste 70% din capacitate, nicio ofertă." },
   ],
   kpis: [
     { id: "saved_sales", label: "Vânzări salvate din cozi", value: "4.180 lei" },
-    { id: "queue_mainstage", label: "Coada la Mainstage", value: "38 min" },
+    { id: "queue_mainstage", label: "Coada la Nibiru Arena", value: "38 min" },
     { id: "sponsor_visits", label: "Vizite verificate la sponsor", value: "212" },
     { id: "forecast_error", label: "Eroarea prognozei la 20 min", value: "±6%" },
   ],
@@ -215,16 +215,16 @@ const snapshot: PulseSnapshot = {
     quota: 20,
     cases: [
       { outcome: "valid", title: "Valid", detail: "−40% limonadă. Cota scanner-ului scade cu 1." },
-      { outcome: "wrong_zone", title: "Altă zonă", detail: "Voucherul e pentru Underground Stage." },
+      { outcome: "wrong_zone", title: "Altă zonă", detail: "Voucherul e pentru Nibiru Central Stage." },
       { outcome: "used", title: "Folosit", detail: "Scanat deja la 22:44 pe acest dispozitiv." },
     ],
   },
   ticker: [
-    "Mainstage Orbit · coadă 38 min",
-    "South Bar Sector · −40% limonadă",
-    "Underground Stage · fast-track scena B",
-    "Sponsor Arena · 74% plin",
-    "Quest nou la Underground · +50 credite",
+    "Nibiru Arena · coadă 38 min",
+    "HYPE · −40% limonadă",
+    "Central Stage · fast-track",
+    "Pavilionul partenerilor · 74% plin",
+    "Quest nou la Central Stage · +50 credite",
   ],
   onboarding: [
     { title: "Vezi coada înainte să stai la ea", line: "Timpii de așteptare pe zone, live." },
@@ -233,7 +233,7 @@ const snapshot: PulseSnapshot = {
   ],
   pitch: [
     { id: 1, target: "stage", action: "reset", title: "Coada de 40 de minute", notes: "Toată lumea a stat la coada de la bar în timp ce barul de alături era gol." },
-    { id: 2, target: "command", action: "none", title: "Pulse vede cu 20 de minute înainte", notes: "Harta live: Mainstage în magenta, South Bar în verde. Prognoza arată coada înainte să se formeze." },
+    { id: 2, target: "command", action: "none", title: "Pulse vede cu 20 de minute înainte", notes: "Harta live: Nibiru Arena în magenta, HYPE în verde. Prognoza arată coada înainte să se formeze." },
     { id: 3, target: "display", action: "flash_drop", title: "Oferta apare lângă coadă", notes: "Ecranul de lângă coadă arată barul liber, drumul și un QR. Stocul nu trece de locurile libere." },
     { id: 4, target: "app", action: "claim", title: "Revendicare dintr-un tap", notes: "Cotorul se rupe, telefonul vibrează, stocul scade pe toate ecranele." },
     { id: 5, target: "app", action: "open_vault", title: "Voucherul stă în Vault", notes: "QR mare pe alb pentru barman, countdown live până la expirare." },
@@ -241,7 +241,7 @@ const snapshot: PulseSnapshot = {
     { id: 7, target: "scanner", action: "scan_valid", title: "Validare offline", notes: "Semnătura se verifică pe telefon. Scanarea intră în coada de sincronizare." },
     { id: 8, target: "scanner", action: "scan_used", title: "Același voucher, a doua oară", notes: "Refuzat: deja folosit pe acest dispozitiv." },
     { id: 9, target: "scanner", action: "airplane_off", title: "Semnalul revine", notes: "Coada offline se golește în command center." },
-    { id: 10, target: "command", action: "simulate_concert_end", title: "Final de concert", notes: "1.400 de oameni pleacă spre baruri. Sistemul mută oferta spre Underground. Vânzări salvate: +1.260 lei." },
+    { id: 10, target: "command", action: "simulate_concert_end", title: "Final de concert", notes: "1.400 de oameni pleacă spre baruri. Sistemul mută oferta spre Central Stage. Vânzări salvate: +1.260 lei." },
   ],
 };
 
@@ -250,16 +250,75 @@ export function getPulseSnapshot(): PulseSnapshot {
   return structuredClone(snapshot);
 }
 
-/** Starea după „Simulează final de concert la Mainstage” (pasul 10 din pitch). */
+/** Starea după „Simulează final de concert la Nibiru Arena” (pasul 10 din pitch). */
 export const CONCERT_END_PATCH = {
   zones: { mainstage: { occupancy: 0.98, queue_minutes: 46 }, underground: { occupancy: 0.22, queue_minutes: 1 } } as Partial<Record<ZoneId, Partial<Zone>>>,
   decision: {
     sim_time: "22:52",
     from: "mainstage",
     to: "underground",
-    text: "Concertul se termină și vreo 1.400 de oameni pleacă spre baruri. Underground e la 22%. Fast-track și răcoritoare pentru 80 de oameni.",
+    text: "Concertul se termină și vreo 1.400 de oameni pleacă spre baruri. Central Stage e la 22%. Fast-track și răcoritoare pentru 80 de oameni.",
   } satisfies DecisionEntry,
   saved_sales_delta_lei: 1260,
 };
 
 export const MOCK_DEVICE_ID = DEVICE_ID;
+
+/* ---------- /app: harta 2.5D ----------
+   Ecranul participantului folosește geometria din web/components/command-center/festival-map.ts.
+   Zonele din D1 au un id pe hartă; restul zonelor de pe hartă sunt doar locale până se extinde D1. */
+
+/** id-ul zonei din D1 -> id-ul zonei de pe hartă */
+export const MAP_ZONE: Record<ZoneId, string> = {
+  mainstage: "arena",
+  south_bar: "hype",
+  underground: "central",
+  sponsor_arena: "parteneri",
+};
+
+export interface AppZone {
+  map_id: string;
+  name: string; // numele scurt, cum apare pe hartă
+  occupancy: number; // 0..1
+  queue_minutes: number;
+}
+
+/** Zonele arătate în tab-ul Zone, în ordinea în care le caută omul. */
+export const APP_ZONES: AppZone[] = [
+  { map_id: "arena", name: "Nibiru Arena", occupancy: 0.92, queue_minutes: 38 },
+  { map_id: "hype", name: "HYPE", occupancy: 0.31, queue_minutes: 2 },
+  { map_id: "central", name: "Nibiru Central Stage", occupancy: 0.36, queue_minutes: 3 },
+  { map_id: "parteneri", name: "Pavilionul partenerilor", occupancy: 0.4, queue_minutes: 4 },
+  { map_id: "piateta", name: "Piațeta și grădinile", occupancy: 0.5, queue_minutes: 6 },
+  { map_id: "food", name: "Food street nord", occupancy: 0.7, queue_minutes: 14 },
+  { map_id: "beraria", name: "Berăria și intrarea", occupancy: 0.62, queue_minutes: 9 },
+  { map_id: "plaja", name: "Plaja și pontonul", occupancy: 0.25, queue_minutes: 2 },
+];
+
+/** Oferta din /app, în forma de care are nevoie ecranul. Vine din `offer` sau din canalul local al command center-ului. */
+export interface AppOffer {
+  offer_id: string;
+  title: string;
+  reward_type: string;
+  from: string; // id pe hartă: unde e omul (shown_at)
+  to: string; // id pe hartă: unde folosește voucherul (redeem_at)
+  walk_minutes: number;
+  stock: number;
+  expires_at_ms: number;
+  code: string;
+}
+
+/** Oferta demo pentru /app. Expirarea e relativă (secunde de la apariție), ca demo-ul să meargă oricând. */
+export type DemoAppOffer = Omit<AppOffer, "expires_at_ms"> & { expires_in_s: number };
+
+export const DEMO_APP_OFFER: DemoAppOffer = {
+  offer_id: offer.offer_id,
+  title: offer.title,
+  reward_type: offer.reward_type,
+  from: MAP_ZONE[offer.shown_at],
+  to: MAP_ZONE[offer.redeem_at],
+  walk_minutes: offer.walk_minutes,
+  stock: offer.stock,
+  expires_in_s: offer.expires_at - NOW, // 10:30
+  code: offer.code,
+};
