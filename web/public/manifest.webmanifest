@@ -1,0 +1,15 @@
+{
+  "name": "Nibiru Pulse",
+  "short_name": "Pulse",
+  "description": "Barul liber de lângă coada ta, cu un motiv să mergi acolo.",
+  "start_url": "/app",
+  "scope": "/app",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "lang": "ro",
+  "icons": [
+    { "src": "/icons/pulse.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
