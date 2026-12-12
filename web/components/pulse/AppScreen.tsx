@@ -4,7 +4,7 @@
 // Fără backend, web/lib rulează scenariul demo; dacă nici acela nu răspunde, rămân datele mock.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ApiError, submitClip, useDeviceId, usePulse, useVault, type Quest } from "@/lib";
+import { ApiError, claimOffer, saveToVault, submitClip, useDeviceId, usePulse, useVault, type Quest } from "@/lib";
 import { MAP_ZONE, ZONE_NAMES, type AppChallenge, type AppOffer, type AppZone, type DemoAppChallenge, type DemoAppOffer, type VaultEntry } from "@/data/mockPulseData";
 import { PulseApp, type ClaimResult, type ClipResult } from "./PulseApp";
 
@@ -101,15 +101,21 @@ export function AppScreen({ credits, nextReward, zones: mockZones, here, demo, d
   const onClaim = useCallback(
     async (o: AppOffer): Promise<ClaimResult> => {
       const src = state?.offers.find((x) => x.offer_id === o.offer_id);
-      if (!src) return "error"; // oferta demo locală
       try {
-        await vaultClaim(src);
+        if (src) {
+          await vaultClaim(src);
+          return "ok";
+        }
+        // oferta tocmai a ieșit din stare: backend-ul decide (voucher semnat sau 409), nu punem un voucher nesemnat
+        if (view.source !== "live" || !deviceId) return "error"; // oferta demo locală
+        const r = await claimOffer(o.offer_id, deviceId);
+        await saveToVault({ source: "offer", id: r.offer.offer_id, title: r.offer.title, redeem_at: r.offer.redeem_at, voucher: r.voucher, status: "ready" });
         return "ok";
       } catch (e) {
         return e instanceof ApiError && e.status === 409 ? "soldout" : "error";
       }
     },
-    [vaultClaim, state],
+    [vaultClaim, state, view.source, deviceId],
   );
 
   const onSubmitClip = useCallback(

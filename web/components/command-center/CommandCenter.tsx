@@ -6,7 +6,7 @@ import { IsoMap, type IsoMapHandle } from "./IsoMap";
 import { SectorDrawer, type ChallengeDraft } from "./SectorDrawer";
 import { walkMinutes, zone } from "./festival-map";
 import { publish, type ChallengeBroadcast } from "./pulse-bus";
-import { useFestivalSim } from "./useFestivalSim";
+import { useFestival } from "./useFestival";
 
 const CHALLENGE_SECONDS = 180; // 30 de minute de festival, la viteza 10x
 
@@ -14,9 +14,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const clockOf = (s: number) => `${pad(Math.floor(Math.max(0, s) / 60))}:${pad(Math.max(0, s) % 60)}`;
 
 export function CommandCenter() {
-  const sim = useFestivalSim();
+  const sim = useFestival();
   const [selected, setSelected] = useState<string | null>(null);
-  const [challenge, setChallenge] = useState<ChallengeBroadcast | null>(null);
+  const [localChallenge, setChallenge] = useState<ChallengeBroadcast | null>(null);
+  const challenge = sim.onBackend ? sim.challenge : localChallenge;
   const [now, setNow] = useState(0);
   const map = useRef<IsoMapHandle>(null);
   const d = sim.drop;
@@ -33,6 +34,7 @@ export function CommandCenter() {
   }, [challenge, now]);
 
   const launchChallenge = (id: string, c: ChallengeDraft) => {
+    if (sim.onBackend) return sim.launchChallenge(id, c);
     const z = zone(id);
     const data: ChallengeBroadcast = {
       quest_id: Math.random().toString(36).slice(2, 10).padEnd(8, "0"),
@@ -50,6 +52,7 @@ export function CommandCenter() {
     setChallenge(data);
   };
   const stopChallenge = () => {
+    if (sim.onBackend) return sim.stopChallenge();
     if (challenge) publish({ type: "quest.expired", ts: Date.now(), data: { quest_id: challenge.quest_id } });
     setChallenge(null);
   };
@@ -68,7 +71,9 @@ export function CommandCenter() {
           <h1>
             Nibiru Pulse <span className="pulse-accent">command center</span>
           </h1>
-          <span className="pulse-chamfer pulse-chamfer--fg">Simulare</span>
+          <span className={`pulse-chamfer ${sim.source === "live" ? "pulse-chamfer--free" : "pulse-chamfer--fg"}`}>
+            {sim.source === "live" ? `Live · ${sim.simTime}` : sim.source === "demo" ? `Demo offline · ${sim.simTime}` : "Simulare"}
+          </span>
         </div>
 
         <div className="cc-kpis">
@@ -193,7 +198,9 @@ export function CommandCenter() {
                   <span className={`pulse-chamfer cc-who ${e.who === "Autopilot" ? "pulse-chamfer--pop" : e.who === "Operator" ? "pulse-chamfer--free" : "pulse-chamfer--fg"}`}>
                     {e.who}
                   </span>
-                  <span>{e.text}</span>
+                  <span>
+                    {e.ai && <span className="pulse-chamfer pulse-chamfer--fg cc-who">Generat de AI</span>} {e.text}
+                  </span>
                   <time>{e.at}</time>
                 </li>
               ))}
