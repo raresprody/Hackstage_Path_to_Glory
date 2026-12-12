@@ -97,9 +97,8 @@ export default function Home() {
             La 3 minute de coadă e un bar <span className="pulse-accent">liber</span>
           </h1>
           <p className="lp-lead">
-            La un festival, oamenii stau 40 de minute la barul de lângă scenă, iar la trei minute distanță un alt bar e pe jumătate gol.
-            Mulți renunță și nu mai cumpără nimic. Pulse vede coada înainte să se formeze și îi trimite pe oameni la barul liber, cu un motiv
-            să meargă: o răcoritoare, fast-track sau o reducere valabilă doar acolo.
+            Cu Nibiru Pulse, publicul face promovare organică prin clipurile lui, iar AI-ul nostru transformă acea atenție în flux echilibrat și încasări reale în tot festivalul, chiar și fără semnal.
+            Pulse vede coada înainte să se formeze și îi trimite pe oameni la barul liber, cu un motiv să meargă.
           </p>
           <div className="lp-hero__cta">
             <Link href="/command-center" className="lp-btn lp-btn--pop">

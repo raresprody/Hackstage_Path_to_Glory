@@ -28,8 +28,25 @@
 .tr-stage__box { position: absolute; inset: 24px; display: flex; align-items: center; justify-content: center; }
 .tr-stage__box[hidden] { display: none; }
 .tr-frame { position: relative; overflow: hidden; background: var(--pulse-base-deep); border: var(--pulse-bw) solid var(--pulse-line-strong); border-radius: var(--pulse-radius-2); }
-.tr-frame--phone { outline: 8px solid var(--pulse-raise-2); outline-offset: 0; }
-.tr-frame iframe { border: 0; display: block; transform-origin: 0 0; }
+.tr-frame iframe { border: 0; display: block; }
+
+/* Cadrul de telefon: o ilustrație de dispozitiv, nu un card, de aceea are colțurile rotunde ale telefonului. */
+.tr-ios-fit { position: relative; }
+.tr-ios { position: absolute; left: 0; top: 0; transform-origin: 0 0; padding: 0 4px; }
+.tr-ios__body { position: relative; width: 100%; height: 100%; padding: 10px; background: var(--pulse-raise-2); border-radius: 64px; border: 2px solid var(--pulse-line-strong); }
+.tr-ios__screen { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 52px; background: var(--pulse-base); display: flex; flex-direction: column; }
+.tr-ios__screen iframe { border: 0; display: block; flex: none; }
+.tr-ios__status { position: relative; flex: none; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 6px 32px 0 44px; color: var(--pulse-fg); background: var(--pulse-base-deep); font-family: var(--pulse-font-body); }
+.tr-ios__time { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.tr-ios__icons { display: flex; align-items: center; gap: 6px; }
+.tr-ios__island { position: absolute; left: 50%; top: 11px; width: 122px; height: 35px; margin-left: -61px; background: var(--pulse-base-deep); border-radius: 20px; box-shadow: 0 0 0 1px var(--pulse-raise-2); }
+.tr-ios__home { flex: none; height: 30px; display: flex; align-items: center; justify-content: center; background: var(--pulse-base-deep); }
+.tr-ios__home span { width: 134px; height: 5px; border-radius: 3px; background: var(--pulse-fg); }
+.tr-ios__btn { position: absolute; width: 4px; background: var(--pulse-line-strong); }
+.tr-ios__btn--action { left: 0; top: 118px; height: 32px; border-radius: 2px 0 0 2px; }
+.tr-ios__btn--up { left: 0; top: 178px; height: 62px; border-radius: 2px 0 0 2px; }
+.tr-ios__btn--down { left: 0; top: 254px; height: 62px; border-radius: 2px 0 0 2px; }
+.tr-ios__btn--power { right: 0; top: 210px; height: 98px; border-radius: 0 2px 2px 0; }
 
 @media (max-width: 900px) {
   .tr { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 100dvh; overflow: visible; }

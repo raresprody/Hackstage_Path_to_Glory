@@ -32,7 +32,7 @@ const STEPS: Step[] = [
   {
     id: "command-center",
     screen: CC,
-    seconds: 30,
+    seconds: 25,
     title: "Organizatorul vede tot festivalul",
     say: "Harta e live: magenta înseamnă coadă, verde înseamnă loc liber. Modelul prezice coada cu 15 minute înainte, iar autopilotul lansează singur oferta spre zona liberă.",
     tap: ["Apasă „Simulează coada de la headliner” pe hartă.", "Arată cardul „Ce vede fanul acum” și punctele galbene de pe hartă."],
@@ -72,10 +72,18 @@ const STEPS: Step[] = [
   {
     id: "rezultate",
     screen: CC,
-    seconds: 30,
+    seconds: 25,
     title: "Ce câștigă organizatorul",
     say: "Cifrele au urcat: vânzarea de la bar și clipul trimis. Pe 10 seri simulate, Pulse salvează 86.324 lei pe seară, iar prognoza greșește cu 0,76 minute, față de 1,28 cu programul.",
     tap: ["Arată KPI-urile de sus.", "Apasă „Ce a învățat AI-ul”."],
+  },
+  {
+    id: "final",
+    screen: HOME,
+    seconds: 10,
+    title: "Atenție transformată în încasări",
+    say: "Cu Nibiru Pulse, publicul face promovare organică prin clipurile lui, iar AI-ul nostru transformă acea atenție în flux echilibrat și încasări reale în tot festivalul, chiar și fără semnal.",
+    tap: ["Lasă pagina proiectului pe ecran."],
   },
 ];
 
@@ -84,12 +92,50 @@ const TOTAL = STEPS.reduce((s, x) => s + x.seconds, 0);
 const pad = (n: number) => String(n).padStart(2, "0");
 const clock = (s: number) => `${Math.floor(s / 60)}:${pad(Math.floor(s) % 60)}`;
 
-/** iframe la mărimea reală a ecranului, scalat cât să încapă */
+/** iframe la mărimea reală a ecranului, scalat cât să încapă; telefonul stă într-un cadru de iPhone */
+// iPhone de 6,1": ecran 390 x 844, ramă de 12 px; bara de stare și zona de jos sunt desenate de cadru
+const PHONE = { screenW: 390, screenH: 844, bezel: 12, status: 50, home: 30, side: 4 };
+const DEVICE_W = PHONE.screenW + 2 * PHONE.bezel + 2 * PHONE.side;
+const DEVICE_H = PHONE.screenH + 2 * PHONE.bezel;
+
+function StatusBar() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const tick = () => setTime(new Date().toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" }));
+    tick();
+    const t = setInterval(tick, 10_000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="tr-ios__status" aria-hidden>
+      <span className="tr-ios__time">{time}</span>
+      <span className="tr-ios__island" />
+      <span className="tr-ios__icons">
+        <svg viewBox="0 0 18 12" width="18" height="12">
+          <rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor" />
+          <rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor" />
+          <rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor" />
+          <rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor" />
+        </svg>
+        <svg viewBox="0 0 16 12" width="16" height="12">
+          <path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0L8 11.5Zm-4.2-4.3L2.4 5.8a8 8 0 0 1 11.2 0l-1.4 1.4a6 6 0 0 0-8.4 0ZM.6 4 0 3.4a11.3 11.3 0 0 1 16 0L15.4 4A10.5 10.5 0 0 0 .6 4Z" fill="currentColor" />
+        </svg>
+        <svg viewBox="0 0 27 12" width="27" height="12">
+          <rect x="0.5" y="0.5" width="23" height="11" rx="3" fill="none" stroke="currentColor" opacity="0.5" />
+          <rect x="2" y="2" width="17" height="8" rx="1.6" fill="currentColor" />
+          <rect x="24.5" y="4" width="1.8" height="4" rx="0.9" fill="currentColor" opacity="0.5" />
+        </svg>
+      </span>
+    </div>
+  );
+}
+
 function Frame({ screen, visible, version, src }: { screen: Screen; visible: boolean; version: number; src?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
-  const w = screen.kind === "phone" ? 390 : 1440;
-  const h = screen.kind === "phone" ? 844 : 900;
+  const phone = screen.kind === "phone";
+  const w = phone ? DEVICE_W : 1440;
+  const h = phone ? DEVICE_H : 900;
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -99,17 +145,34 @@ function Frame({ screen, visible, version, src }: { screen: Screen; visible: boo
     ro.observe(el);
     return () => ro.disconnect();
   }, [w, h]);
+  const iframe = (iw: number, ih: number) => (
+    <iframe key={version} src={src ?? screen.src} title={screen.src} style={{ width: iw, height: ih }} allow="camera; clipboard-write" />
+  );
   return (
     <div ref={box} className="tr-stage__box" hidden={!visible}>
-      <div className={`tr-frame tr-frame--${screen.kind}`} style={{ width: w * scale, height: h * scale }}>
-        <iframe
-          key={version}
-          src={src ?? screen.src}
-          title={screen.src}
-          style={{ width: w, height: h, transform: `scale(${scale})` }}
-          allow="camera; clipboard-write"
-        />
-      </div>
+      {phone ? (
+        <div className="tr-ios-fit" style={{ width: w * scale, height: h * scale }}>
+          <div className="tr-ios" style={{ width: w, height: h, transform: `scale(${scale})` }}>
+            <span className="tr-ios__btn tr-ios__btn--action" />
+            <span className="tr-ios__btn tr-ios__btn--up" />
+            <span className="tr-ios__btn tr-ios__btn--down" />
+            <span className="tr-ios__btn tr-ios__btn--power" />
+            <div className="tr-ios__body">
+              <div className="tr-ios__screen">
+                <StatusBar />
+                {iframe(PHONE.screenW, PHONE.screenH - PHONE.status - PHONE.home)}
+                <div className="tr-ios__home" aria-hidden>
+                  <span />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="tr-frame" style={{ width: w * scale, height: h * scale }}>
+          <div style={{ width: w, height: h, transform: `scale(${scale})`, transformOrigin: "0 0" }}>{iframe(w, h)}</div>
+        </div>
+      )}
     </div>
   );
 }
