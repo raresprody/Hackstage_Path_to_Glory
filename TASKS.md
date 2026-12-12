@@ -27,7 +27,7 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 | ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
 | T11 | Rulare comparativă: aceeași seară fără Pulse și cu Pulse. Principal: vânzări salvate din cozi abandonate; apoi coada la barul principal, vizitatori verificați la sponsor, zero depășiri de capacitate. Plus varianta pesimistă | AI | | TODO | | cifrele pentru pitch |
-| T12 | Prognoză a densității și a cozii la 15–30 min (LightGBM sau regresie pe ferestre, programul ca intrare), cu eroarea afișată lângă regula bazată doar pe program | AI | Prody | DOING | 14:03 | branch `t12-prognoza` |
+| T12 | Prognoză a densității și a cozii la 15–30 min (LightGBM sau regresie pe ferestre, programul ca intrare), cu eroarea afișată lângă regula bazată doar pe program | AI | Prody | DONE | 14:03 | branch `t12-prognoza` |
 | T13 | Command center: graficul înainte/după primul pe pagină, plus prognoza pe zone | FE | | TODO | | depinde de T11, T12 |
 | T14 | Test cap-coadă pe telefon cu date mobile, plus lista de bug-uri pentru FE și AI | OPS | | TODO | | se repetă după fiecare merge mare |
 
