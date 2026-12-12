@@ -89,7 +89,7 @@ export function LiveBento() {
           <span className="lp-zone__bar" aria-hidden>
             <span style={{ width: `${Math.min(100, Math.round(z.occupancy * 100))}%` }} />
           </span>
-          <span className="lp-zone__occ pulse-num">{Math.round(z.occupancy * 100)}% plin</span>
+          <span className="lp-zone__occ pulse-num">{Math.min(100, Math.round(z.occupancy * 100))}% plin</span>
         </div>
       ))}
     </div>
