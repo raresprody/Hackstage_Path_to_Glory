@@ -17,7 +17,29 @@ const SAND: Pt[] = [[1790, 470], [1850, 640], [1830, 860], [1790, 1090], [1740, 
 
 const STAGES = new Set(["arena", "central"]);
 
-export function FestivalVector({ labels = true }: { labels?: boolean }) {
+export type Block = { h: number; tone: "free" | "mid" | "crowd" };
+
+/** o zonă ridicată ca o clădire: pereți spre privitor, apoi acoperișul */
+function Prism({ poly, h, tone }: { poly: Pt[]; h: number; tone: Block["tone"] }) {
+  const top = poly.map(([x, y]) => [x, y - h] as Pt);
+  const walls = poly
+    .map((a, i) => {
+      const b = poly[(i + 1) % poly.length];
+      return { a, b, y: (a[1] + b[1]) / 2 };
+    })
+    .filter(({ a, b }) => b[0] - a[0] !== 0 || b[1] - a[1] !== 0)
+    .sort((p, q) => p.y - q.y);
+  return (
+    <g className={`fv-prism fv-prism--${tone}`}>
+      {walls.map(({ a, b }, i) => (
+        <polygon key={i} className={b[0] < a[0] ? "fv-wall fv-wall--l" : "fv-wall"} points={pts([a, b, [b[0], b[1] - h], [a[0], a[1] - h]])} />
+      ))}
+      <polygon className="fv-roof" points={pts(top)} />
+    </g>
+  );
+}
+
+export function FestivalVector({ labels = true, blocks }: { labels?: boolean; blocks?: Record<string, Block> }) {
   return (
     <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} width={MAP_W} height={MAP_H} className="fv" aria-hidden>
       <defs>
@@ -48,7 +70,13 @@ export function FestivalVector({ labels = true }: { labels?: boolean }) {
         <polygon key={z.id} points={pts(z.poly)} className={STAGES.has(z.id) ? "fv-zone fv-zone--stage" : "fv-zone"} />
       ))}
 
-      {ZONES.filter((z) => STAGES.has(z.id)).map((z) => (
+      {blocks &&
+        [...ZONES]
+          .filter((z) => blocks[z.id])
+          .sort((a, b) => a.center[1] - b.center[1])
+          .map((z) => <Prism key={`b${z.id}`} poly={z.poly} h={blocks[z.id].h} tone={blocks[z.id].tone} />)}
+
+      {!blocks && ZONES.filter((z) => STAGES.has(z.id)).map((z) => (
         <g key={`s${z.id}`} transform={`translate(${z.center[0]} ${z.center[1]})`}>
           <rect x={-46} y={-14} width={92} height={28} className="fv-stage" />
         </g>

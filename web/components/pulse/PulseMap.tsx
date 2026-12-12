@@ -25,7 +25,9 @@ type Props = {
   /** zona deschisă în sheet: harta se centrează pe ea */
   selected?: string | null;
   /** fundalul: harta desenată de noi sau imaginea 3D */
-  look?: "vector" | "3d";
+  look?: "vector" | "3d" | "tilt";
+  /** ocuparea 0..1 pe zone, pentru înălțimea blocurilor din harta înclinată */
+  heights?: Record<string, number>;
 };
 
 const LEVEL_COLOR: Record<MapLevel, string> = {
@@ -41,7 +43,11 @@ const shortName = (n: string) => n.split(" și ")[0];
 const pts = (p: Pt[]) => p.map((q) => q.join(",")).join(" ");
 const SPRING = { type: "spring" as const, stiffness: 60, damping: 18 };
 
-export function PulseMap({ variant, here, focus = null, levels, onZone, selected = null, look = "vector" }: Props) {
+export function PulseMap({ variant, here, focus = null, levels, onZone, selected = null, look = "vector", heights }: Props) {
+  const blocks =
+    look === "tilt" && levels
+      ? Object.fromEntries(Object.entries(levels).map(([id, lvl]) => [id, { h: Math.round(10 + (heights?.[id] ?? 0.5) * 70), tone: lvl }]))
+      : undefined;
   const viewport = useRef<HTMLDivElement>(null);
   const dotsLayer = useRef<SVGGElement>(null);
   const x = useMotionValue(0);
@@ -99,6 +105,63 @@ export function PulseMap({ variant, here, focus = null, levels, onZone, selected
     if (viewport.current) ro.observe(viewport.current);
     return () => ro.disconnect();
   }, [place]);
+
+  // în tab-ul Zone harta se mută cu degetul (drag), se mărește cu două degete sau cu rotița
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const moved = useRef(0);
+  const zoomAt = (px: number, py: number, f: number) => {
+    const k0 = s.get();
+    const k = Math.min(2.4, Math.max(0.3, k0 * f));
+    x.set(px - ((px - x.get()) * k) / k0);
+    y.set(py - ((py - y.get()) * k) / k0);
+    s.set(k);
+  };
+  const local = (e: { clientX: number; clientY: number }) => {
+    const r = viewport.current!.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const gestures =
+    variant === "zones"
+      ? {
+          onPointerDown: (e: React.PointerEvent) => {
+            pointers.current.set(e.pointerId, local(e));
+            if (pointers.current.size === 1) moved.current = 0;
+          },
+          onPointerMove: (e: React.PointerEvent) => {
+            const prev = pointers.current.get(e.pointerId);
+            if (!prev) return;
+            const now = local(e);
+            if (pointers.current.size === 1) {
+              x.stop();
+              y.stop();
+              x.set(x.get() + now.x - prev.x);
+              y.set(y.get() + now.y - prev.y);
+              moved.current += Math.abs(now.x - prev.x) + Math.abs(now.y - prev.y);
+              if (moved.current > 6) viewport.current?.setPointerCapture(e.pointerId);
+            } else if (pointers.current.size === 2) {
+              const [a, b] = [...pointers.current.entries()].map(([id, p]) => (id === e.pointerId ? now : p));
+              const [pa, pb] = [...pointers.current.values()];
+              const d0 = Math.hypot(pa.x - pb.x, pa.y - pb.y) || 1;
+              const d1 = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+              zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d1 / d0);
+              moved.current += 10;
+            }
+            pointers.current.set(e.pointerId, now);
+          },
+          onPointerUp: (e: React.PointerEvent) => void pointers.current.delete(e.pointerId),
+          onPointerCancel: (e: React.PointerEvent) => void pointers.current.delete(e.pointerId),
+          onWheel: (e: React.WheelEvent) => {
+            const p = local(e);
+            zoomAt(p.x, p.y, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+          },
+        }
+      : {};
+  const pick = useCallback(
+    (e: React.MouseEvent<SVGPolygonElement>) => {
+      if (moved.current <= 6) onZone?.(e.currentTarget.dataset.id!);
+    },
+    [onZone],
+  );
 
   // oamenii care se mișcă pe alei; pe drumul ofertei curg puncte verzi
   const flowRef = useRef<Pt[] | null>(null);
@@ -166,11 +229,14 @@ export function PulseMap({ variant, here, focus = null, levels, onZone, selected
       ref={viewport}
       className="pa-map"
       data-focus={focus ? "true" : "false"}
+      data-pan={variant === "zones"}
+      {...gestures}
       aria-hidden={variant === "pulse" ? true : undefined}
     >
+      <div className="pa-map__tilt" data-on={look === "tilt"}>
       <motion.div className="pa-map__in" style={{ x, y, scale: s, width: MAP_W, height: MAP_H }}>
-        {look === "vector" ? (
-          <FestivalVector labels={false} />
+        {look !== "3d" ? (
+          <FestivalVector labels={false} blocks={blocks} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- baza unui strat transformat, next/image nu ajută aici
           <img className="pa-map__img" src="/nibiru-25d.webp" alt="" width={MAP_W} height={MAP_H} draggable={false} />
@@ -180,6 +246,7 @@ export function PulseMap({ variant, here, focus = null, levels, onZone, selected
 
           {variant === "pulse" &&
             !focus &&
+            look !== "tilt" &&
             levels &&
             Object.entries(levels).map(([id, lvl]) => (
               <polygon key={`p${id}`} className="pa-map__lvl" points={pts(zone(id).poly)} style={{ fill: LEVEL_COLOR[lvl], stroke: LEVEL_COLOR[lvl] }} />
@@ -193,7 +260,7 @@ export function PulseMap({ variant, here, focus = null, levels, onZone, selected
                 <polygon
                   key={id}
                   className="pa-map__zone"
-                  points={pts(z.poly)}
+                  points={pts(z.poly.map(([px, py]) => [px, py - (blocks?.[id]?.h ?? 0)] as Pt))}
                   role="button"
                   tabIndex={0}
                   aria-label={z.name}
@@ -202,7 +269,8 @@ export function PulseMap({ variant, here, focus = null, levels, onZone, selected
                     stroke: selected === id ? "var(--pulse-fg)" : LEVEL_COLOR[lvl],
                     strokeWidth: selected === id ? 6 : 4,
                   }}
-                  onClick={() => onZone?.(id)}
+                  data-id={id}
+                  onClick={pick}
                   onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onZone?.(id)}
                 />
               );
@@ -243,7 +311,7 @@ export function PulseMap({ variant, here, focus = null, levels, onZone, selected
                 <text
                   key={`t${z.id}`}
                   x={z.center[0]}
-                  y={z.center[1] + 9}
+                  y={z.center[1] + 9 - (blocks?.[z.id]?.h ?? 0)}
                   textAnchor="middle"
                   className="pa-map__name"
                   data-on={selected === z.id}
@@ -255,6 +323,7 @@ export function PulseMap({ variant, here, focus = null, levels, onZone, selected
             })}
         </svg>
       </motion.div>
+      </div>
       {variant === "pulse" && <div className="pa-map__dim" />}
     </div>
   );

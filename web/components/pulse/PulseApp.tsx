@@ -136,15 +136,18 @@ export function PulseApp(props: Props) {
   const [leaving, setLeaving] = useState(false);
   const [vaultNew, setVaultNew] = useState(false);
   const [sheet, setSheet] = useState<string | null>(null);
-  const [detent, setDetent] = useState<Detent>("half");
+  const [detent, setDetent] = useState<Detent>("peek");
   const [barFor, setBarFor] = useState<VaultEntry | null>(null);
   const [openPass, setOpenPass] = useState<string | null>(null);
   const [clipFor, setClipFor] = useState<AppChallenge | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  // până alege Denis: 3D implicit, ?map=vector pentru harta desenată
-  const [look, setLook] = useState<"vector" | "3d">("3d");
+  // harta înclinată e cea aleasă; ?map=vector sau ?map=3d pentru comparație
+  const [look, setLook] = useState<"vector" | "3d" | "tilt">("tilt");
   useEffect(() => {
-    const t = setTimeout(() => new URLSearchParams(location.search).get("map") === "vector" && setLook("vector"), 0);
+    const t = setTimeout(() => {
+      const m = new URLSearchParams(location.search).get("map");
+      if (m === "vector" || m === "3d") setLook(m);
+    }, 0);
     return () => clearTimeout(t);
   }, []);
 
@@ -373,6 +376,7 @@ export function PulseApp(props: Props) {
   const hereZone = zones.find((z) => z.map_id === here);
   const progress = Math.min(100, Math.round((credits / nextReward.at_credits) * 100));
   const levels = Object.fromEntries(zones.map((z) => [z.map_id, levelOf(z.occupancy)]));
+  const heights = Object.fromEntries(zones.map((z) => [z.map_id, z.occupancy]));
   const zoomed = phase === "zoomed" && active ? active : null;
   const challengeAt = (id: string) => allChallenges.find((c) => c.zone === id);
   const openChallenges = allChallenges.filter((c) => !accepted[c.quest_id]).length;
@@ -390,6 +394,7 @@ export function PulseApp(props: Props) {
 
   const openTab = (t: Tab) => {
     setTab(t);
+    if (t === "zone" && !sheet) setDetent("peek");
     if (t === "vault") setVaultNew(false);
   };
   /** din tab-ul Challenge-uri: un challenge acceptat se deschide direct pe hartă */
@@ -441,7 +446,10 @@ export function PulseApp(props: Props) {
             Hartă vectorială
           </button>
           <button type="button" className="pa-btn pa-btn--line" aria-pressed={look === "3d"} onClick={() => setLook("3d")}>
-            Hartă 3D
+            Imaginea 3D
+          </button>
+          <button type="button" className="pa-btn pa-btn--line" aria-pressed={look === "tilt"} onClick={() => setLook("tilt")} style={{ gridColumn: "1 / -1" }}>
+            Hartă 3D înclinată
           </button>
         </div>
         <button type="button" className="pa-btn pa-btn--line" onClick={reset}>
@@ -499,6 +507,7 @@ export function PulseApp(props: Props) {
                 variant="pulse"
                 look={look}
                 levels={levels}
+                heights={heights}
                 here={here}
                 focus={
                   zoomed
@@ -666,7 +675,7 @@ export function PulseApp(props: Props) {
 
           {tab === "zone" && (
             <section className="pa-panel" aria-label="Zone">
-              <PulseMap variant="zones" look={look} here={here} levels={levels} onZone={openZone} selected={sheet} />
+              <PulseMap variant="zones" look={look} heights={heights} here={here} levels={levels} onZone={openZone} selected={sheet} />
               <DragSheet detent={detent} onDetent={setDetent} bottomInset={TAB_H} label={sheetZone ? sheetZone.name : "Zone"}>
                 {sheetZone ? (
                   <ZoneDetail
