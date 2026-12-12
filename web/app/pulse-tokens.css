@@ -1,0 +1,209 @@
+/*
+ * Nibiru Pulse — design tokens (direcția „Night vision”).
+ * Sursa unică pentru culori, fonturi, raze și mișcare. Documentație: docs/FRONTEND_DESIGN.md
+ *
+ * Se importă în web/app/globals.css DUPĂ Tailwind:
+ *   @import "tailwindcss";
+ *   @import "./pulse-tokens.css";
+ *
+ * Regula de aur: nicio culoare HEX scrisă direct într-o componentă. Folosește clasele
+ * Tailwind generate din @theme (bg-base, text-free, border-line, font-display...) sau var(--pulse-*).
+ */
+
+:root {
+  /* Bază, ~75% din ecran: noaptea de festival, negru tras spre verde */
+  --pulse-base: #08140f;        /* fundalul paginii */
+  --pulse-base-deep: #050d0a;   /* zone mai adânci: hero ticket, command center */
+  --pulse-raise: #0f1f18;       /* celule, input-uri, piste de progres */
+  --pulse-raise-2: #16291f;     /* hover pe celule */
+
+  /* Text, trei roluri și atât */
+  --pulse-fg: #e8efea;          /* 16.1:1 pe bază */
+  --pulse-fg-2: #9fb0a6;        /* 8.3:1, text secundar */
+  --pulse-fg-3: #7a8e82;        /* 5.4:1, meta, etichete HUD */
+
+  /* Linii: grila de 1px a bento-ului */
+  --pulse-line: rgb(232 239 234 / 0.1);
+  --pulse-line-strong: rgb(232 239 234 / 0.32);
+
+  /* Perechea complementară, ~20%: înseamnă ceva, nu decorează */
+  --pulse-free: #3dff8b;        /* laser: zonă liberă, energie, valid. 14.2:1 pe bază */
+  --pulse-crowd: #ff2d95;       /* magenta: coadă, tensiune, refuzat. 5.4:1 pe bază */
+
+  /* Pop, ~5%: doar oferta, countdown-ul și „Revendică” */
+  --pulse-pop: #eaff00;         /* strobe. 16.8:1 pe bază; pe el scriem cu --pulse-base-deep */
+
+  /* Text pus PE culorile de mai sus */
+  --pulse-on-color: #050d0a;
+
+  /* Fonturi: variabilele vin din next/font (web/app/fonts.ts) */
+  --pulse-font-display: var(--font-display), "Big Shoulders Display", Impact, sans-serif;
+  --pulse-font-body: var(--font-body), "Inter", system-ui, sans-serif;
+  --pulse-font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+
+  /* Raze: colțuri ascuțite. Nimic peste 4px, cu excepția punctelor de status */
+  --pulse-radius-0: 0px;
+  --pulse-radius-1: 2px;
+  --pulse-radius-2: 4px;
+
+  /* Umbra decalată: semnătura biletului. Doar pe ticket și pe CTA-ul hero */
+  --pulse-offset-shadow: 16px 16px 0 var(--pulse-crowd);
+
+  /* Mișcare: o singură curbă */
+  --pulse-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pulse-fast: 120ms;   /* hover, apăsare */
+  --pulse-mid: 200ms;    /* meniuri, stări */
+  --pulse-slow: 420ms;   /* intrări, ruperea biletului */
+}
+
+/* Tailwind v4: generează utilitare din token-uri (bg-base, text-crowd, font-display, rounded-sharp...) */
+@theme inline {
+  --color-base: var(--pulse-base);
+  --color-base-deep: var(--pulse-base-deep);
+  --color-raise: var(--pulse-raise);
+  --color-raise-2: var(--pulse-raise-2);
+  --color-fg: var(--pulse-fg);
+  --color-fg-2: var(--pulse-fg-2);
+  --color-fg-3: var(--pulse-fg-3);
+  --color-line: var(--pulse-line);
+  --color-line-strong: var(--pulse-line-strong);
+  --color-free: var(--pulse-free);
+  --color-crowd: var(--pulse-crowd);
+  --color-pop: var(--pulse-pop);
+  --color-on-color: var(--pulse-on-color);
+
+  --font-display: var(--pulse-font-display);
+  --font-sans: var(--pulse-font-body);
+  --font-mono: var(--pulse-font-mono);
+
+  --radius-sharp: var(--pulse-radius-1);
+  --radius-soft: var(--pulse-radius-2);
+
+  --ease-pulse: var(--pulse-ease);
+}
+
+/* ---------- Bază ---------- */
+
+html {
+  color-scheme: dark;
+  background: var(--pulse-base);
+}
+
+body {
+  background-color: var(--pulse-base);
+  color: var(--pulse-fg);
+  font-family: var(--pulse-font-body);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* ---------- Primitive de limbaj vizual (folosite de componentele din web/components/pulse) ---------- */
+
+/* Grain fin peste fundal. Se pune o dată, pe <body> sau pe secțiunile hero */
+.pulse-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 1 0 0 0 0 .7 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Titluri oversized: Big Shoulders, majuscule, strâns */
+.pulse-display {
+  font-family: var(--pulse-font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.005em;
+}
+
+/* Accentul editorial din titluri: contrast de greutate (900 vs 200), nu italic.
+   Exemplu: COADA ARE UN VECIN <span class="pulse-accent">GOL</span> */
+.pulse-accent {
+  font-weight: 200;
+  color: var(--pulse-free);
+}
+.pulse-accent--crowd { color: var(--pulse-crowd); }
+
+/* Etichetele HUD din colțuri: mono, mici, majuscule cu tracking pozitiv (regula ALL CAPS ≥ 0.06em) */
+.pulse-hud {
+  font-family: var(--pulse-font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pulse-fg-3);
+}
+
+/* Cifre: întotdeauna tabulare */
+.pulse-num { font-variant-numeric: tabular-nums; }
+
+/* Grila bento de 1px: gap 1px pe un fundal de culoarea liniei */
+.pulse-grid-1px {
+  display: grid;
+  gap: 1px;
+  background: var(--pulse-line);
+  border: 1px solid var(--pulse-line);
+}
+.pulse-grid-1px > * {
+  background: var(--pulse-base);
+  position: relative;
+  transition: background-color var(--pulse-fast) var(--pulse-ease), box-shadow var(--pulse-fast) var(--pulse-ease);
+}
+/* Hover crisp: bordura devine contrast + crosshair în colț */
+.pulse-grid-1px > *:hover {
+  box-shadow: inset 0 0 0 1px var(--pulse-line-strong);
+}
+.pulse-grid-1px > *::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  background:
+    linear-gradient(var(--pulse-fg-2), var(--pulse-fg-2)) center / 1px 100% no-repeat,
+    linear-gradient(var(--pulse-fg-2), var(--pulse-fg-2)) center / 100% 1px no-repeat;
+  opacity: 0;
+  transition: opacity var(--pulse-fast) var(--pulse-ease);
+  pointer-events: none;
+}
+.pulse-grid-1px > *:hover::after { opacity: 1; }
+
+/* Ticker-ul diagonal cu date live */
+.pulse-ticker {
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--pulse-crowd);
+  color: var(--pulse-on-color);
+  transform: rotate(-1.5deg) scale(1.02);
+}
+.pulse-ticker__track {
+  display: inline-flex;
+  align-items: center;
+  animation: pulse-ticker 38s linear infinite;
+}
+@keyframes pulse-ticker { to { transform: translateX(-50%); } }
+
+/* Punct „live”: animat DOAR pe date chiar live */
+.pulse-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pulse-free);
+  box-shadow: 0 0 0 0 var(--pulse-free);
+  animation: pulse-live 2s var(--pulse-ease) infinite;
+}
+@keyframes pulse-live {
+  0% { box-shadow: 0 0 0 0 rgb(61 255 139 / 0.5); }
+  100% { box-shadow: 0 0 0 8px rgb(61 255 139 / 0); }
+}
+
+/* Focus vizibil, în paletă */
+:where(a, button, [role="button"], input, select):focus-visible {
+  outline: 2px solid var(--pulse-pop);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
