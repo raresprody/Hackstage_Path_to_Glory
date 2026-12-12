@@ -30,6 +30,13 @@ export const VaultIcon = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+/** al patrulea tab, desenat în același stil (stroke 2, viewBox 24) */
+export const ChallengeIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M5 21V4h12l-2.5 4.5L17 13H5" />
+  </svg>
+);
+
 export const CloseIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}>
     <path d="M6 6l12 12M18 6L6 18" />

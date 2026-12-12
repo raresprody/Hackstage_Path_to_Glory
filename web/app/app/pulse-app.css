@@ -154,7 +154,7 @@
   height: calc(var(--pulse-tabbar-h) + var(--pulse-safe-b));
   padding-bottom: var(--pulse-safe-b);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: var(--pulse-base-deep);
   border-top: var(--pulse-bw) solid var(--pulse-line);
 }
@@ -373,8 +373,6 @@
 .pa-wstack { display: flex; flex-direction: column; gap: 10px; }
 .pa-wpass[data-kind="quest"] .pa-wpass__head { background: var(--pulse-free); }
 .pa-wpass[data-off="true"] { opacity: 0.55; }
-.pa-wpass--closed { width: 100%; text-align: left; gap: 10px; padding-bottom: 16px; }
-.pa-wpass--closed .pa-wpass__t { font-size: 24px; margin-inline: 20px; }
 .pa-wpass button:disabled, .pa-wpass__qr:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ---------- formularul pentru clip ---------- */
@@ -387,3 +385,27 @@
 /* ---------- mesaj scurt sus ---------- */
 .pa-toast { position: absolute; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 30; padding: 12px 14px; background: var(--pulse-base-deep); border: var(--pulse-bw-2) solid var(--pulse-free); border-radius: var(--pulse-radius-2); font-size: 15px; font-weight: 600; }
 .pa-wpass > .pa-btn--wide { width: auto; align-self: stretch; }
+
+/* ---------- tab-ul Challenge-uri ---------- */
+.pa-chlist { display: flex; flex-direction: column; gap: 12px; }
+.pa-chcard { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--pulse-surface); border: var(--pulse-bw-2) solid var(--pulse-line-strong); border-radius: var(--pulse-radius-2); }
+.pa-chcard[data-on="true"] { border-color: var(--pulse-free); }
+.pa-chcard__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pa-chcard h3 { font-family: var(--pulse-font-display); font-weight: 700; font-size: 26px; letter-spacing: -0.04em; text-transform: uppercase; line-height: 0.95; }
+.pa-chcard p { font-size: 16px; line-height: 1.4; color: var(--pulse-fg-2); }
+.pa-chcard .pa-fr { font-size: 18px; }
+.pa-chcard__acts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.pa-chcard__acts:has(> :only-child) { grid-template-columns: 1fr; }
+.pa-scroll__h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 16px; }
+.pa-scroll__h h2 { margin: 0; }
+.pa-subh { font-family: var(--pulse-font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.03em; text-transform: uppercase; margin: 12px 0 0; }
+
+/* ---------- Vault ca un portofel: cel ales sus, celelalte în teanc jos ---------- */
+.pa-wstack { gap: 0; }
+.pa-wpass--closed + .pa-wpass:not(.pa-wpass--closed) { margin-top: -6px; border-top: var(--pulse-bw-2) solid var(--pulse-base); }
+.pa-wpass--closed { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 0 20px; border-top: var(--pulse-bw-2) solid var(--pulse-base); }
+.pa-wpass--closed + .pa-wpass--closed { margin-top: -6px; }
+.pa-wpass--closed > * { margin-inline: 0 !important; }
+.pa-wpass--closed .pa-wpass__t { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pa-wpass--closed[data-kind="quest"] { background: var(--pulse-free); }
+.pa-pass--ink-fg { color: var(--pulse-fg-2); }
