@@ -43,7 +43,7 @@ Ordinea zilei (din `docs/BRIEF.md`): lanțul cap-coadă până la 14:00 → comp
 
 | ID | Task | Rol | Owner | Status | Start | Note |
 |---|---|---|---|---|---|---|
-| T18 | Bandit Thompson sampling pe tipuri de recompensă (fast-track, răcoritoare, credite, merch, reducere), cu limită de marjă | AI | Prody | DOING | 13:27 | branch `t18-bandit` |
+| T18 | Bandit Thompson sampling pe tipuri de recompensă (fast-track, răcoritoare, credite, merch, reducere), cu limită de marjă | AI | Prody | DONE | 13:27 | branch `t18-bandit` |
 | T19 | Jurnal de decizii explicat de LLM (Claude API), cu explicațiile pentru demo salvate ca rezervă offline | AI | | TODO | | etichetat ca generat de AI |
 | T20 | Command center: jurnalul de decizii și curba de învățare a bandit-ului | FE | | TODO | | depinde de T18, T19 |
 | T21 | `/app`: tab Quest-uri legate de zonele goale (Underground Stage, Sponsor Arena), cu link TikTok și verificare pe metadate | FE | | TODO | | recompense non-alcoolice |
