@@ -17,7 +17,9 @@ ZoneId = Literal["mainstage", "south_bar", "sponsor_arena", "underground"]  # D1
 ZoneKind = Literal["stage", "bar", "activation"]
 RewardType = Literal["fasttrack", "softdrink", "credits", "merch", "discount"]  # D2
 Level = Literal["crowd", "normal", "free"]
-ScanOutcome = Literal["valid", "wrong_zone", "used", "expired", "bad_signature", "duplicate"]
+ScanOutcome = Literal["valid", "wrong_zone", "used", "expired", "bad_signature", "duplicate", "revoked"]
+QuestReward = Literal["softdrink", "merch", "credits"]  # doar non-alcoolice
+ClipStatus = Literal["pending", "approved", "rejected"]
 
 OfferId = Annotated[str, Field(pattern=r"^[a-z0-9]{8}$")]
 
@@ -68,7 +70,10 @@ class DecisionEntry(BaseModel):
 
 
 class Kpi(BaseModel):
-    id: Literal["saved_sales", "queue_mainstage", "sponsor_visits", "abandoned", "claims"]
+    id: Literal[
+        "saved_sales", "queue_mainstage", "sponsor_visits", "abandoned", "claims",
+        "quest_visits", "ugc_clips", "ugc_views", "ugc_cpm",
+    ]
     label: str
     value: float
     unit: str
@@ -89,6 +94,75 @@ class BanditArm(BaseModel):
     within_margin: bool
 
 
+class Quest(BaseModel):
+    """Provocare video într-o zonă goală (T31). Textele sunt șabloane fixe."""
+
+    quest_id: OfferId
+    kind: Literal["flash", "daily"]
+    zone: ZoneId = Field(description="zona goală unde se filmează și unde se folosește premiul")
+    relieves: ZoneId | None = Field(description="zona cu coadă pe care o descarcă")
+    linked_offer_id: str | None = Field(description="oferta lansată în același moment spre aceeași zonă")
+    title: str
+    prompt: str
+    hashtag: str
+    reward_type: QuestReward
+    reward_label: str
+    reward_ron: float = Field(description="costul estimat pentru organizator")
+    slots: int
+    slots_used: int
+    starts_at: int
+    ends_at: int
+    active: bool
+    auto: bool
+    visits: int = Field(description="oameni aduși în zonă de quest (estimare din simulare)")
+    clips: int
+    views: int
+
+
+class Clip(BaseModel):
+    """Un clip trimis la un quest. Creatorii simulați sunt fictivi; din link păstrăm doar un hash."""
+
+    clip_id: str
+    quest_id: str
+    zone: ZoneId
+    creator: str = Field(description="handle fictiv sau ales de om în /app, fără @")
+    device_id: str | None
+    simulated: bool
+    status: ClipStatus
+    views: int
+    likes: int
+    views_prev: int = Field(description="vizualizări acum un minut de festival, pentru „viral acum”")
+    public: bool = Field(description="false = șters sau făcut privat după trimitere")
+    flag: str | None = Field(description="motivul anti-fraudă, dacă există")
+    created_at: int
+
+
+class ClipSubmit(BaseModel):
+    device_id: str = Field(pattern=r"^[a-z0-9]{8}$")
+    handle: str = Field(min_length=2, max_length=30, pattern=r"^[A-Za-z0-9._]+$")
+    url: str = Field(max_length=300, description="nu se păstrează; doar hash-ul, pentru link duplicat")
+
+
+class QuestCreate(BaseModel):
+    zone: ZoneId
+    minutes: int = Field(default=30, ge=5, le=120, description="minute de festival")
+    reward_type: QuestReward | None = None
+    slots: int = Field(default=50, ge=1, le=500)
+
+
+class ClipEvent(BaseModel):
+    kind: Literal["viral", "bots", "deleted"]
+
+
+class WalletItem(BaseModel):
+    source: Literal["offer", "quest"]
+    id: str
+    title: str
+    redeem_at: ZoneId
+    voucher: str
+    status: Literal["ready", "redeemed", "revoked"]
+
+
 class State(BaseModel):
     now: int
     sim_time: str
@@ -100,6 +174,7 @@ class State(BaseModel):
     kpis: list[Kpi]
     walk_minutes: dict[str, int] = Field(description='cheie "mainstage>south_bar"')
     bandit: list[BanditArm] = Field(default_factory=list, description="T18, doar pentru command center")
+    quests: list[Quest] = Field(default_factory=list, description="quest-urile active (T31)")
 
 
 class Validation(BaseModel):
@@ -146,6 +221,10 @@ class Override(BaseModel):
 class WsMessage(BaseModel):
     """Plicul tuturor mesajelor de pe /ws (D7)."""
 
-    type: Literal["state", "offer.created", "offer.rotated", "offer.expired", "validation", "decision", "sim.reset"]
+    type: Literal[
+        "state", "offer.created", "offer.rotated", "offer.expired", "validation", "decision", "sim.reset",
+        "quest.created", "quest.expired", "clip.created", "clip.approved", "clip.flagged", "clips.views",
+        "wallet.reward",
+    ]
     ts: int
     data: dict

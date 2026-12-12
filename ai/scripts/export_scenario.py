@@ -1,4 +1,5 @@
-"""Exportă o seară completă în web/public/demo/scenario.json (D9), pentru fallback-ul „Demo offline”.
+"""Exportă o seară completă în web/public/demo/scenario.json (D9), pentru fallback-ul „Demo offline”:
+zone, oferte, quest-uri, cele mai văzute 60 de clipuri aprobate și jurnalul de decizii.
 
 Ofertele sunt semnate cu o cheie de demo generată acum; în fișier intră doar cheia publică.
 Voucherele de demo expiră peste 30 de zile, ca scanner-ul să le poată valida oricând în demo.
@@ -28,7 +29,7 @@ far = exported_at + 30 * 24 * 3600
 engine = Engine(FestivalSim(seed=args.seed), signer, clock=lambda: float(exported_at))
 engine.reset()
 
-frames, offers = [], {}
+frames, offers, quests = [], {}, {}
 while engine.sim.minute < NIGHT_MINUTES - 1:
     engine.tick()
     for type_, data in engine.drain():
@@ -38,6 +39,10 @@ while engine.sim.minute < NIGHT_MINUTES - 1:
             o.expires_at = far
             o.payload = signer.sign_offer(o.offer_id, o.shown_at, o.redeem_at, o.reward_type, far, far, o.stock_total)
             offers[o.offer_id] = o.to_model().model_dump() | {"from_minute": engine.sim.minute}
+        elif type_ == "quest.created":
+            quests[data["quest_id"]] = data | {"from_minute": engine.sim.minute}
+        elif type_ == "quest.expired":
+            quests[data["quest_id"]]["to_minute"] = engine.sim.minute
         elif type_ == "offer.expired":
             offers[data["offer_id"]]["to_minute"] = engine.sim.minute
             offers[data["offer_id"]]["claimed"] = data["claimed"]
@@ -49,6 +54,7 @@ while engine.sim.minute < NIGHT_MINUTES - 1:
             "zones": [[z.id, z.occupancy, z.people, z.queue_minutes, z.level, z.abandoned] for z in st.zones],
             "kpis": {k.id: k.value for k in st.kpis},
             "offers": [o.offer_id for o in st.offers],
+            "quests": [q.quest_id for q in st.quests],
         })
 
 scenario = {
@@ -62,9 +68,15 @@ scenario = {
     "walk_minutes": walk_table(),
     "frames": frames,
     "offers": list(offers.values()),
+    "quests": list(quests.values()),
+    "clips": [
+        c.to_model().model_dump() | {"from_minute": c.created_minute}
+        for c in sorted(engine.quests.clip_list(), key=lambda c: c.views, reverse=True)
+        if c.status == "approved"
+    ][:60],
     "decisions": [d.model_dump(by_alias=True) for d in reversed(engine.decisions)],
 }
 out = Path(__file__).resolve().parents[2] / "web" / "public" / "demo" / "scenario.json"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(scenario, ensure_ascii=False, separators=(",", ":")))
-print(f"scris {out}: {len(frames)} cadre, {len(offers)} oferte, {out.stat().st_size // 1024} KB")
+print(f"scris {out}: {len(frames)} cadre, {len(offers)} oferte, {len(quests)} quest-uri, {out.stat().st_size // 1024} KB")

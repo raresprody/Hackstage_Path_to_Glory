@@ -33,3 +33,23 @@ def test_state_offers_claim_validate_and_ws():
 
         assert client.delete(f"/offers/{offer['offer_id']}").json()["offer_id"] == offer["offer_id"]
         assert offer["offer_id"] not in [o["offer_id"] for o in client.get("/offers").json()]
+
+
+def test_quest_endpoints():
+    with TestClient(app) as client:
+        client.post("/sim/jump", json={"to": "headliner"})
+        r = client.post("/quests", json={"zone": "underground", "minutes": 20, "slots": 5})
+        assert r.status_code == 200, r.text
+        q = r.json()
+        assert q["reward_type"] in ("softdrink", "merch", "credits")
+        r = client.post(f"/quests/{q['quest_id']}/clips", json={"device_id": "ab12cd34", "handle": "test.user", "url": "https://example.test/x"})
+        clip = r.json()
+        assert clip["status"] == "pending" and "url" not in clip
+        assert client.post(f"/quests/{q['quest_id']}/clips", json={"device_id": "ab12cd35", "handle": "other.user", "url": "https://example.test/x"}).status_code == 409
+        assert client.post(f"/clips/{clip['clip_id']}/approve").json()["status"] == "approved"
+        wallet = client.get("/wallet/ab12cd34").json()
+        assert wallet[0]["source"] == "quest" and wallet[0]["voucher"].startswith("V1.ab12cd34.P1.")
+        assert any(c["clip_id"] == clip["clip_id"] for c in client.get("/clips", params={"quest_id": q["quest_id"]}).json())
+        assert client.post(f"/clips/{clip['clip_id']}/demo", json={"kind": "bots"}).json()["status"] == "rejected"
+        assert client.get("/wallet/ab12cd34").json()[0]["status"] == "revoked"
+

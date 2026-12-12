@@ -23,7 +23,8 @@ from typing import Callable
 import numpy as np
 
 from .bandit import RewardBandit
-from .models import BanditArm, DecisionEntry, Kpi, Offer, State, ValidationResult, Zone
+from .models import BanditArm, DecisionEntry, Kpi, Offer, State, ValidationResult, WalletItem, Zone
+from .quests import QuestBook
 from .signing import Signer, parse_voucher, verify
 from .sim import ActiveOffer, FestivalSim
 from .zones import INDEX, JUMPS, NIGHT_MINUTES, ZONES, sim_clock, walk_minutes, walk_table
@@ -130,6 +131,8 @@ class Engine:
         self._decision_id = 0
         self._codes = 0
         self.redeemed_total = 0
+        self.quests = QuestBook(self)
+        self.quests_on = True
 
     # ---------- utilitare ----------
 
@@ -186,8 +189,11 @@ class Engine:
                 self.expire(o, "stocul s-a terminat")
             elif self.sim.minute - o.created_minute >= OFFER_SIM_MINUTES:
                 self.expire(o, "timpul ofertei a trecut")
+        self.quests.tick(res.flows)
         if self.autopilot:
-            self.plan()
+            made = self.plan()
+            if self.quests_on:
+                self.quests.plan(made)
         self.emit("state", self.state().model_dump(by_alias=True))
 
     def rotate(self) -> None:
@@ -358,6 +364,8 @@ class Engine:
         if scanned_at > fields["expires_at"] + CLOCK_SKEW:
             return result("expired", "Voucherul a expirat.", oid, device_id)
         key = (oid, device_id)
+        if key in self.quests.revoked:
+            return result("revoked", "Premiul a fost anulat de anti-fraudă.", oid, device_id)
         if key in self.used:
             if self.used[key] == scanner_id:
                 return result("used", "Voucherul a fost folosit deja.", oid, device_id)
@@ -376,6 +384,7 @@ class Engine:
         self.decisions.clear()
         self.used.clear()
         self.redeemed_total = 0
+        self.quests.reset()
         self.outbox.clear()
         self.emit("sim.reset", {"sim_time": sim_clock(0)})
         self.log("system", "Simularea a pornit de la 18:00.")
@@ -397,6 +406,11 @@ class Engine:
             o.expires_at = 0
             self.sign(o, self.now())
             self.emit("offer.created", o.to_model().model_dump())
+        for q in self.quests.active():
+            left = q.minutes - (self.sim.minute - q.starts_minute)
+            q.starts_at = self.now()
+            q.ends_at = self.now() + self.real_seconds(left)
+            self.emit("quest.created", q.to_model(self.quests.clip_list()).model_dump())
         self.log("system", f"Simularea a sărit la {sim_clock(self.sim.minute)}.")
         self.emit("state", self.state().model_dump(by_alias=True))
 
@@ -433,12 +447,17 @@ class Engine:
 
     def kpis(self) -> list[Kpi]:
         sim = self.sim
+        qt = self.quests.totals()
         return [
             Kpi(id="saved_sales", label="Vânzări salvate din cozi", value=round(sim.saved_ron), unit="RON"),
             Kpi(id="queue_mainstage", label="Coada la Mainstage", value=round(float(sim.queue_minutes()[INDEX["mainstage"]]), 1), unit="min"),
             Kpi(id="sponsor_visits", label="Vizite la Sponsor Arena", value=sim.sponsor_visits, unit="oameni"),
             Kpi(id="abandoned", label="Au renunțat la coadă", value=int(sim.abandoned.sum()), unit="oameni"),
             Kpi(id="claims", label="Oferte revendicate", value=sim.claims_total + sum(len(o.devices) for o in self.offers.values()), unit="vouchere"),
+            Kpi(id="quest_visits", label="Oameni aduși de quest-uri în zonele goale", value=qt["visits"], unit="oameni"),
+            Kpi(id="ugc_clips", label="Clipuri aprobate", value=qt["clips"], unit="clipuri"),
+            Kpi(id="ugc_views", label="Vizualizări (simulate)", value=qt["views"], unit="vizualizări"),
+            Kpi(id="ugc_cpm", label="Cost la 1.000 de vizualizări", value=qt["cpm"], unit="RON"),
         ]
 
     def state(self) -> State:
@@ -453,4 +472,26 @@ class Engine:
             kpis=self.kpis(),
             walk_minutes=walk_table(),
             bandit=[BanditArm(**a) for a in self.bandit.snapshot()],
+            quests=self.quests.quest_models(),
         )
+
+    def wallet(self, device_id: str) -> list[WalletItem]:
+        """Voucherele unui telefon: oferte revendicate și premii din quest-uri."""
+        items = []
+        for o in self.offers.values():
+            if device_id in o.devices:
+                items.append(
+                    WalletItem(
+                        source="offer",
+                        id=o.offer_id,
+                        title=TITLES[o.reward_type],
+                        redeem_at=o.redeem_at,
+                        voucher=f"V1.{device_id}.{o.payload}",
+                        status="redeemed" if (o.offer_id, device_id) in self.used else "ready",
+                    )
+                )
+        for item in self.quests.wallet_for(device_id):
+            if item.status == "ready" and (item.id, device_id) in self.used:
+                item = item.model_copy(update={"status": "redeemed"})
+            items.append(item)
+        return items

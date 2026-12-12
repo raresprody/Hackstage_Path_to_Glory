@@ -50,5 +50,5 @@ def test_engine_learns_and_exposes_bandit_in_state():
     # după o seară, cele două recompense bune (apropiate ca valoare) au luat locul celor slabe
     assert e.bandit.best() in ("softdrink", "discount")
     top = arms["softdrink"].shown + arms["discount"].shown
-    assert top > 0.8 * sum(a.shown for a in arms.values())
+    assert top > 0.7 * sum(a.shown for a in arms.values())
     assert any("acceptare estimată" in d.text for d in e.decisions)

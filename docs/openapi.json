@@ -655,6 +655,506 @@
      }
     }
    }
+  },
+  "/quests": {
+   "get": {
+    "summary": "Quests",
+    "operationId": "quests_quests_get",
+    "parameters": [
+     {
+      "name": "include_inactive",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Include Inactive"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Quest"
+         },
+         "title": "Response Quests Quests Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create Quest",
+    "operationId": "create_quest_quests_post",
+    "parameters": [
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QuestCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Quest"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/clips": {
+   "get": {
+    "summary": "Clips",
+    "description": "Pentru billboard: implicit doar clipurile aprobate, cele mai văzute primele.",
+    "operationId": "clips_clips_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": "approved",
+       "title": "Status"
+      }
+     },
+     {
+      "name": "quest_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Quest Id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 30,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Clip"
+         },
+         "title": "Response Clips Clips Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/quests/{quest_id}/clips": {
+   "post": {
+    "summary": "Submit Clip",
+    "description": "Clip trimis din /app. Link-ul nu se păstrează, doar hash-ul lui.",
+    "operationId": "submit_clip_quests__quest_id__clips_post",
+    "parameters": [
+     {
+      "name": "quest_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Quest Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClipSubmit"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Clip"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wallet/{device_id}": {
+   "get": {
+    "summary": "Wallet",
+    "operationId": "wallet_wallet__device_id__get",
+    "parameters": [
+     {
+      "name": "device_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Device Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/WalletItem"
+         },
+         "title": "Response Wallet Wallet  Device Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/quests/{quest_id}": {
+   "delete": {
+    "summary": "Stop Quest",
+    "operationId": "stop_quest_quests__quest_id__delete",
+    "parameters": [
+     {
+      "name": "quest_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Quest Id"
+      }
+     },
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Quest"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/clips/{clip_id}/approve": {
+   "post": {
+    "summary": "Approve Clip",
+    "operationId": "approve_clip_clips__clip_id__approve_post",
+    "parameters": [
+     {
+      "name": "clip_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Clip Id"
+      }
+     },
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Clip"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/clips/{clip_id}/reject": {
+   "post": {
+    "summary": "Reject Clip",
+    "operationId": "reject_clip_clips__clip_id__reject_post",
+    "parameters": [
+     {
+      "name": "clip_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Clip Id"
+      }
+     },
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Clip"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/clips/{clip_id}/demo": {
+   "post": {
+    "summary": "Clip Demo",
+    "description": "Butoanele de demo: viral, boți, șters după premiu.",
+    "operationId": "clip_demo_clips__clip_id__demo_post",
+    "parameters": [
+     {
+      "name": "clip_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Clip Id"
+      }
+     },
+     {
+      "name": "x-pulse-admin",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Pulse-Admin"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClipEvent"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Clip"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -771,6 +1271,156 @@
      "offer"
     ],
     "title": "ClaimResponse"
+   },
+   "Clip": {
+    "properties": {
+     "clip_id": {
+      "type": "string",
+      "title": "Clip Id"
+     },
+     "quest_id": {
+      "type": "string",
+      "title": "Quest Id"
+     },
+     "zone": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Zone"
+     },
+     "creator": {
+      "type": "string",
+      "title": "Creator",
+      "description": "handle fictiv sau ales de om în /app, fără @"
+     },
+     "device_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device Id"
+     },
+     "simulated": {
+      "type": "boolean",
+      "title": "Simulated"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "approved",
+       "rejected"
+      ],
+      "title": "Status"
+     },
+     "views": {
+      "type": "integer",
+      "title": "Views"
+     },
+     "likes": {
+      "type": "integer",
+      "title": "Likes"
+     },
+     "views_prev": {
+      "type": "integer",
+      "title": "Views Prev",
+      "description": "vizualizări acum un minut de festival, pentru „viral acum”"
+     },
+     "public": {
+      "type": "boolean",
+      "title": "Public",
+      "description": "false = șters sau făcut privat după trimitere"
+     },
+     "flag": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Flag",
+      "description": "motivul anti-fraudă, dacă există"
+     },
+     "created_at": {
+      "type": "integer",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "clip_id",
+     "quest_id",
+     "zone",
+     "creator",
+     "device_id",
+     "simulated",
+     "status",
+     "views",
+     "likes",
+     "views_prev",
+     "public",
+     "flag",
+     "created_at"
+    ],
+    "title": "Clip",
+    "description": "Un clip trimis la un quest. Creatorii simulați sunt fictivi; din link păstrăm doar un hash."
+   },
+   "ClipEvent": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "viral",
+       "bots",
+       "deleted"
+      ],
+      "title": "Kind"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "title": "ClipEvent"
+   },
+   "ClipSubmit": {
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]{8}$",
+      "title": "Device Id"
+     },
+     "handle": {
+      "type": "string",
+      "maxLength": 30,
+      "minLength": 2,
+      "pattern": "^[A-Za-z0-9._]+$",
+      "title": "Handle"
+     },
+     "url": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Url",
+      "description": "nu se păstrează; doar hash-ul, pentru link duplicat"
+     }
+    },
+    "type": "object",
+    "required": [
+     "device_id",
+     "handle",
+     "url"
+    ],
+    "title": "ClipSubmit"
    },
    "DecisionEntry": {
     "properties": {
@@ -929,7 +1579,11 @@
        "queue_mainstage",
        "sponsor_visits",
        "abandoned",
-       "claims"
+       "claims",
+       "quest_visits",
+       "ugc_clips",
+       "ugc_views",
+       "ugc_cpm"
       ],
       "title": "Id"
      },
@@ -1149,6 +1803,206 @@
     ],
     "title": "PublicKey"
    },
+   "Quest": {
+    "properties": {
+     "quest_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]{8}$",
+      "title": "Quest Id"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "flash",
+       "daily"
+      ],
+      "title": "Kind"
+     },
+     "zone": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Zone",
+      "description": "zona goală unde se filmează și unde se folosește premiul"
+     },
+     "relieves": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "mainstage",
+         "south_bar",
+         "sponsor_arena",
+         "underground"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relieves",
+      "description": "zona cu coadă pe care o descarcă"
+     },
+     "linked_offer_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Linked Offer Id",
+      "description": "oferta lansată în același moment spre aceeași zonă"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "prompt": {
+      "type": "string",
+      "title": "Prompt"
+     },
+     "hashtag": {
+      "type": "string",
+      "title": "Hashtag"
+     },
+     "reward_type": {
+      "type": "string",
+      "enum": [
+       "softdrink",
+       "merch",
+       "credits"
+      ],
+      "title": "Reward Type"
+     },
+     "reward_label": {
+      "type": "string",
+      "title": "Reward Label"
+     },
+     "reward_ron": {
+      "type": "number",
+      "title": "Reward Ron",
+      "description": "costul estimat pentru organizator"
+     },
+     "slots": {
+      "type": "integer",
+      "title": "Slots"
+     },
+     "slots_used": {
+      "type": "integer",
+      "title": "Slots Used"
+     },
+     "starts_at": {
+      "type": "integer",
+      "title": "Starts At"
+     },
+     "ends_at": {
+      "type": "integer",
+      "title": "Ends At"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     },
+     "auto": {
+      "type": "boolean",
+      "title": "Auto"
+     },
+     "visits": {
+      "type": "integer",
+      "title": "Visits",
+      "description": "oameni aduși în zonă de quest (estimare din simulare)"
+     },
+     "clips": {
+      "type": "integer",
+      "title": "Clips"
+     },
+     "views": {
+      "type": "integer",
+      "title": "Views"
+     }
+    },
+    "type": "object",
+    "required": [
+     "quest_id",
+     "kind",
+     "zone",
+     "relieves",
+     "linked_offer_id",
+     "title",
+     "prompt",
+     "hashtag",
+     "reward_type",
+     "reward_label",
+     "reward_ron",
+     "slots",
+     "slots_used",
+     "starts_at",
+     "ends_at",
+     "active",
+     "auto",
+     "visits",
+     "clips",
+     "views"
+    ],
+    "title": "Quest",
+    "description": "Provocare video într-o zonă goală (T31). Textele sunt șabloane fixe."
+   },
+   "QuestCreate": {
+    "properties": {
+     "zone": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Zone"
+     },
+     "minutes": {
+      "type": "integer",
+      "maximum": 120.0,
+      "minimum": 5.0,
+      "title": "Minutes",
+      "description": "minute de festival",
+      "default": 30
+     },
+     "reward_type": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "softdrink",
+         "merch",
+         "credits"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reward Type"
+     },
+     "slots": {
+      "type": "integer",
+      "maximum": 500.0,
+      "minimum": 1.0,
+      "title": "Slots",
+      "default": 50
+     }
+    },
+    "type": "object",
+    "required": [
+     "zone"
+    ],
+    "title": "QuestCreate"
+   },
    "Speed": {
     "properties": {
      "speed": {
@@ -1223,6 +2077,14 @@
       "type": "array",
       "title": "Bandit",
       "description": "T18, doar pentru command center"
+     },
+     "quests": {
+      "items": {
+       "$ref": "#/components/schemas/Quest"
+      },
+      "type": "array",
+      "title": "Quests",
+      "description": "quest-urile active (T31)"
      }
     },
     "type": "object",
@@ -1272,7 +2134,8 @@
        "used",
        "expired",
        "bad_signature",
-       "duplicate"
+       "duplicate",
+       "revoked"
       ],
       "title": "Local Outcome",
       "description": "ce a decis scanner-ul offline"
@@ -1381,7 +2244,8 @@
        "used",
        "expired",
        "bad_signature",
-       "duplicate"
+       "duplicate",
+       "revoked"
       ],
       "title": "Outcome",
       "description": "decizia serverului; `duplicate` = folosit și pe alt scanner"
@@ -1400,6 +2264,59 @@
      "detail"
     ],
     "title": "ValidationResult"
+   },
+   "WalletItem": {
+    "properties": {
+     "source": {
+      "type": "string",
+      "enum": [
+       "offer",
+       "quest"
+      ],
+      "title": "Source"
+     },
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "redeem_at": {
+      "type": "string",
+      "enum": [
+       "mainstage",
+       "south_bar",
+       "sponsor_arena",
+       "underground"
+      ],
+      "title": "Redeem At"
+     },
+     "voucher": {
+      "type": "string",
+      "title": "Voucher"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "ready",
+       "redeemed",
+       "revoked"
+      ],
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "source",
+     "id",
+     "title",
+     "redeem_at",
+     "voucher",
+     "status"
+    ],
+    "title": "WalletItem"
    },
    "Zone": {
     "properties": {
