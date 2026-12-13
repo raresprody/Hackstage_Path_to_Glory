@@ -70,16 +70,6 @@ export const ZONES: ZoneDef[] = [
     poly: [[620, 600], [700, 500], [880, 470], [1010, 520], [1000, 640], [860, 690], [700, 680]],
   },
   {
-    id: "plaja", letter: "S", name: "Plaja și pontonul", kind: "plaja",
-    center: [1640, 860], pill: "below", capacity: 3000, offers: true, start: 25,
-    poly: [[1540, 700], [1640, 690], [1800, 830], [1760, 1060], [1560, 1000], [1500, 880]],
-  },
-  {
-    id: "distractii", letter: "D", name: "Parc de distracții", kind: "chill",
-    center: [610, 715], pill: "above", capacity: 1200, offers: false, start: 35,
-    poly: [[540, 690], [620, 655], [700, 705], [650, 765], [560, 755]],
-  },
-  {
     id: "camping", letter: "K", name: "Camping", kind: "camping",
     center: [1130, 210], pill: "above", capacity: 6000, offers: false, start: 20,
     poly: [[830, 150], [1000, 105], [1390, 190], [1300, 320], [1000, 255], [860, 235]],
@@ -105,9 +95,6 @@ export const WALKWAYS: { a: string; b: string; pts: Pt[] }[] = [
   { a: "beraria", b: "planete", pts: [[850, 360], [880, 440], [830, 580]] },
   { a: "beraria", b: "food", pts: [[850, 360], [980, 400], [1220, 430]] },
   { a: "camping", b: "beraria", pts: [[1130, 210], [1000, 260], [880, 300], [850, 360]] },
-  { a: "hype", b: "plaja", pts: [[1330, 820], [1480, 900], [1640, 860]] },
-  { a: "parteneri", b: "plaja", pts: [[1725, 590], [1640, 700], [1640, 860]] },
-  { a: "planete", b: "distractii", pts: [[830, 580], [700, 680], [610, 715]] },
   { a: "parcare", b: "beraria", pts: [[380, 330], [620, 300], [780, 265], [850, 360]] },
   { a: "central", b: "parteneri", pts: [[1640, 510], [1700, 560], [1725, 590]] },
 ];

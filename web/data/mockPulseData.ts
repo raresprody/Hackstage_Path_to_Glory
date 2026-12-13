@@ -292,7 +292,6 @@ export const APP_ZONES: AppZone[] = [
   { map_id: "piateta", name: "Piațeta și grădinile", occupancy: 0.5, queue_minutes: 6 },
   { map_id: "food", name: "Food street nord", occupancy: 0.7, queue_minutes: 14 },
   { map_id: "beraria", name: "Berăria și intrarea", occupancy: 0.62, queue_minutes: 9 },
-  { map_id: "plaja", name: "Plaja și pontonul", occupancy: 0.25, queue_minutes: 2 },
 ];
 
 /** Oferta din /app, în forma de care are nevoie ecranul. Vine din `offer` sau din canalul local al command center-ului. */
