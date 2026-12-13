@@ -25,7 +25,7 @@ const STEPS: Step[] = [
     id: "problema",
     screen: HOME,
     seconds: 20,
-    title: "La 3 minute de coadă e un bar liber",
+    title: "Nimeni nu vine la festival ca să stea la coadă",
     say: "La headliner, coada la barul de lângă scenă ajunge la un sfert de oră. Mulți renunță și nu mai cumpără nimic, iar barul de alături e pe jumătate gol.",
     tap: ["Arată banda cu cozile live de sub titlu."],
   },

@@ -95,7 +95,7 @@ export default function Home() {
       <section className="lp-hero">
         <div className="lp-hero__text">
           <h1 className="pulse-display lp-h1">
-            La 3 minute de coadă e un bar <span className="pulse-accent">liber</span>
+            Nimeni nu vine la <span className="pulse-accent">festival</span> ca să stea la coadă
           </h1>
           <p className="lp-lead">
             Cu Nibiru Pulse, publicul face promovare organică prin clipurile lui, iar AI-ul nostru transformă acea atenție în flux echilibrat și încasări reale în tot festivalul, chiar și fără semnal.
