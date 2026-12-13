@@ -85,6 +85,7 @@ export default function Home() {
           <a href="#cum">Cum funcționează</a>
           <a href="#rezultate">Rezultate</a>
           <a href="#ecrane">Ecranele</a>
+          <Link href="/tur">Tur ghidat</Link>
         </div>
         <Link href="/command-center" className="lp-btn lp-btn--line lp-nav__cta">
           Demo live
@@ -98,10 +99,12 @@ export default function Home() {
           </h1>
           <p className="lp-lead">
             Cu Nibiru Pulse, publicul face promovare organică prin clipurile lui, iar AI-ul nostru transformă acea atenție în flux echilibrat și încasări reale în tot festivalul, chiar și fără semnal.
-            Pulse vede unde e coadă și unde e loc și îi trimite pe oameni la barul liber, cu un motiv să meargă.
           </p>
           <div className="lp-hero__cta">
-            <Link href="/command-center" className="lp-btn lp-btn--pop">
+            <Link href="/tur" className="lp-btn lp-btn--pop">
+              Turul de 3 minute
+            </Link>
+            <Link href="/command-center" className="lp-btn lp-btn--line">
               Vezi demo-ul live
             </Link>
             <Link href="/app" className="lp-btn lp-btn--line">

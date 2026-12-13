@@ -2,7 +2,9 @@
 
 **Pulse le arată oamenilor din coada de 40 de minute barul liber de lângă, cu un motiv să meargă acolo.**
 
-Când cântă headliner-ul, barurile din jurul scenei principale au cozi de 40 de minute. Mulți renunță și nu mai cumpără nimic. La trei minute de mers, barurile secundare și pavilionul partenerilor stau goale. Pulse prezice cu 15–30 de minute înainte unde se face coadă. Pe ecranul de lângă coadă pune o ofertă de 15 minute care se folosește doar în zona liberă, cu stoc cât mai încape acolo. Merge și fără semnal pe telefon.
+Când cântă headliner-ul, barurile din jurul scenei principale au cozi de 40 de minute. Mulți renunță și nu mai cumpără nimic. La trei minute de mers, barurile secundare și pavilionul partenerilor stau goale. Când coada crește, pe ecranul de lângă ea apare o ofertă de 15 minute care se folosește doar în zona liberă, cu stoc cât mai încape acolo. O prognoză îi avertizează pe organizatori cu 15–30 de minute înainte. Merge și fără semnal pe telefon.
+
+**Cel mai rapid mod de a-l vedea:** https://nibiru-pulse.vercel.app/tur, un tur ghidat de 3 minute prin toate ecranele, live.
 
 Proiect făcut la HACKSTAGE, 12–13 decembrie 2026. Toate datele sunt simulate și fictive.
 
@@ -12,6 +14,7 @@ Proiect făcut la HACKSTAGE, 12–13 decembrie 2026. Toate datele sunt simulate 
 
 | Ecran | Pentru cine | Link |
 |---|---|---|
+| Turul de 3 minute | juriu, prima vizită | https://nibiru-pulse.vercel.app/tur |
 | Pagina proiectului | juriu | https://nibiru-pulse.vercel.app |
 | `/app` | fanul, pe telefon | https://nibiru-pulse.vercel.app/app |
 | `/display/mainstage` | ecranul de lângă coadă | https://nibiru-pulse.vercel.app/display/mainstage |
