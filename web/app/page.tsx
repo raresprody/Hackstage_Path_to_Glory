@@ -72,7 +72,7 @@ const SCREENS = [
     title: "Billboard-ul",
     body: "Ecranul mare din festival cu clipurile aprobate și flash-urile live.",
     cta: "Deschide billboard-ul",
-    size: "",
+    size: "lp-screen--wide",
   },
 ];
 
@@ -178,15 +178,30 @@ export default function Home() {
             </p>
           </div>
         </div>
+        <div className="lp-compare lp-compare--ads">
+          <div className="lp-compare__col">
+            <h3 className="lp-compare__h">Clipurile publicului</h3>
+            <p className="lp-compare__row">
+              <span className="lp-compare__n lp-free pulse-num">460.000</span>
+              <span className="lp-body">vizualizări organice pe seară, din challenge-urile video</span>
+            </p>
+          </div>
+          <div className="lp-compare__col">
+            <h3 className="lp-compare__h">Față de reclama plătită</h3>
+            <p className="lp-compare__row">
+              <span className="lp-compare__n lp-free pulse-num">−95%</span>
+              <span className="lp-body">cost de promovare: 950 lei în premii, în loc de peste 18.000 lei</span>
+            </p>
+          </div>
+        </div>
         <p className="lp-body lp-note">
-          Media pe 10 seri simulate cu participanți fictivi. Chiar dacă oamenii ar răspunde la oferte de două ori mai rar, se salvează 48.713 lei pe seară.
-          Prognoza de coadă la 15 minute greșește în medie cu 0,76 minute, față de 1,28 minute cu o regulă bazată doar pe program.
+          Media pe 10 seri simulate, cu participanți fictivi. Reclama plătită e estimată de noi la 40 lei pentru 1.000 de vizualizări.
         </p>
       </section>
 
       <section className="lp-section" id="ecrane">
         <h2 className="pulse-display lp-h2">
-          Patru ecrane, aceeași <span className="pulse-accent">seară</span>
+          Șase ecrane, aceeași <span className="pulse-accent">seară</span>
         </h2>
         <div className="lp-screens pulse-grid-1px">
           {SCREENS.map((s) => (
@@ -216,7 +231,7 @@ export default function Home() {
 
       <footer className="lp-footer">
         <PulseLogo />
-        <span className="lp-body">Festival flow engine &amp; auto-dispatch</span>
+        <span className="lp-body">Fluxul festivalului, echilibrat în timp real</span>
         <span className="lp-body lp-footer__right">HACKSTAGE, decembrie 2026</span>
       </footer>
     </main>

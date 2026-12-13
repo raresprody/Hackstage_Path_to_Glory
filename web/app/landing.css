@@ -122,6 +122,7 @@
 .lp-crowd { color: var(--pulse-crowd); }
 .lp-free { color: var(--pulse-free); }
 .lp-note { margin-top: 32px; max-width: 80ch; }
+.lp-compare--ads { margin-top: 8px; }
 
 /* ecranele */
 .lp-screens { grid-template-columns: repeat(5, minmax(0, 1fr)); }
