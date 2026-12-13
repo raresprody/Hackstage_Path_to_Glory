@@ -17,14 +17,30 @@ import { useFestivalSim, type Drop, type LogEntry } from "./useFestivalSim";
 const mapIdOf = (wire: string) => ZONES.find((z) => z.simId === wire)?.id ?? wire;
 const WHO: Record<string, LogEntry["who"]> = { engine: "Autopilot", operator: "Operator", system: "Sistem" };
 
-/** Rulează o comandă de admin; la 401/403 cere token-ul o dată și reîncearcă. */
-/** Rulează o comandă de admin; la 401/403 cere token-ul o dată și reîncearcă. */
+/** Un vizitator a apăsat o comandă rezervată echipei; ecranele arată un mesaj în loc de o fereastră cu token. */
+export const ADMIN_NEEDED_EVENT = "pulse:admin-needed";
+
+/** Echipa intră o dată cu ?admin în adresă; după asta token-ul stă salvat pe laptop. */
+function isOperator(): boolean {
+  if (getAdminToken()) return true;
+  try {
+    return new URLSearchParams(window.location.search).has("admin");
+  } catch {
+    return false;
+  }
+}
+
+/** Rulează o comandă de admin. Vizitatorii primesc un mesaj; echipa (token salvat sau ?admin) e întrebată de token. */
 export async function admin<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (e) {
     if (!(e instanceof ApiError) || (e.status !== 401 && e.status !== 403)) throw e;
-    const t = window.prompt(getAdminToken() ? "Token-ul de admin nu e bun. Introdu-l din nou:" : "Token-ul de admin pentru command center:");
+    if (!isOperator()) {
+      window.dispatchEvent(new Event(ADMIN_NEEDED_EVENT));
+      throw e;
+    }
+    const t = window.prompt(getAdminToken() ? "Token-ul echipei nu e bun. Introdu-l din nou:" : "Token-ul echipei pentru comenzile demo (rămâne salvat pe acest laptop):");
     if (!t) throw e;
     setAdminToken(t.trim());
     return fn();

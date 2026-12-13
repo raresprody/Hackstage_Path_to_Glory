@@ -10,7 +10,7 @@ import { IsoMap, type IsoMapHandle } from "./IsoMap";
 import { SectorDrawer, type ChallengeDraft } from "./SectorDrawer";
 import { walkMinutes, zone } from "./festival-map";
 import { publish, type ChallengeBroadcast } from "./pulse-bus";
-import { admin, useFestival } from "./useFestival";
+import { ADMIN_NEEDED_EVENT, admin, useFestival } from "./useFestival";
 
 const CHALLENGE_SECONDS = 180; // 30 de minute de festival, la viteza 10x
 
@@ -64,6 +64,20 @@ export function CommandCenter() {
   const adsSaved = useCountUp(views * RON_PER_VIEW);
   const revenue = useCountUp(sim.saved + extra.revenue);
   const reach = useCountUp(views);
+  const [teamOnly, setTeamOnly] = useState(false);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const show = () => {
+      setTeamOnly(true);
+      clearTimeout(t);
+      t = setTimeout(() => setTeamOnly(false), 6000);
+    };
+    window.addEventListener(ADMIN_NEEDED_EVENT, show);
+    return () => {
+      window.removeEventListener(ADMIN_NEEDED_EVENT, show);
+      clearTimeout(t);
+    };
+  }, []);
   const runScene = async (s: "rush" | "calm") => {
     setScene(s);
     try {
@@ -171,6 +185,11 @@ export function CommandCenter() {
         <div className="cc-mapwrap">
           <IsoMap ref={map} occ={sim.occ} drop={d} selected={selected} onSelect={setSelected} />
 
+          {teamOnly && (
+            <p className="cc-float cc-teamonly" role="status">
+              Comenzile demo sunt rezervate echipei. Seara rulează singură, pe autopilot.
+            </p>
+          )}
           {sim.onBackend && (
             <div className="cc-float cc-scenes" role="group" aria-label="Scenarii demo">
               <button type="button" className="cc-btn" disabled={!!scene} onClick={() => runScene("rush")}>
